@@ -842,7 +842,7 @@ function renderS() {
       <td class="num kmcol">${s.target_km != null ? Number(s.target_km).toLocaleString('id-ID') : '-'}</td>
       <td class="nowrap">${s.tgl_realisasi ? tgl(s.tgl_realisasi) : '-'}</td>
       <td class="num kmcol">${s.odometer != null ? Number(s.odometer).toLocaleString('id-ID') : '-'}</td>
-      <td>${esc(s.jenis || '-')}${s.bengkel ? `<small>${esc(s.bengkel)}</small>` : ''}</td>
+      <td>${esc(s.jenis || '-')}</td>
       <td>${s.komponen ? esc(s.komponen).replace(/\n/g, '<br>') : '-'}</td>
       <td class="num">${s.biaya != null ? rp(s.biaya) : '-'}</td>
       <td><span class="badge ${x.cls}">${x.label}</span>${ket}</td>
@@ -979,12 +979,11 @@ function cetakServis() {
   const bulan = byBulan(k);
   const body = rows.length ? rows.map((s, i) => {
     const x = svStatus(s);
-    const ket = x.label === 'Selesai' ? (x.tel > 0 ? `<small>telat ${x.tel} hari</small>` : x.tel < 0 ? `<small>lebih awal ${-x.tel} hari</small>` : '') : `<small>${sisaTxt(x.sisa)}</small>`;
     return `<tr><td class="c">${i + 1}</td><td>${s.target_tgl ? tgl(s.target_tgl) : '-'}</td>${bulan ? '' : `<td class="r">${num(s.target_km)}</td>`}
       <td>${s.tgl_realisasi ? tgl(s.tgl_realisasi) : '-'}</td>${bulan ? '' : `<td class="r">${num(s.odometer)}</td>`}
-      <td>${esc(s.jenis || '-')}${s.bengkel ? `<small>${esc(s.bengkel)}</small>` : ''}</td>
+      <td>${esc(s.jenis || '-')}</td>
       <td>${s.komponen ? esc(s.komponen).replace(/\n/g, '<br>') : '-'}</td>
-      <td class="r">${s.biaya != null ? rp(s.biaya) : '-'}</td><td><b>${x.label}</b>${ket}</td></tr>`;
+      <td class="r">${s.biaya != null ? rp(s.biaya) : '-'}</td><td><b>${x.label}</b></td></tr>`;
   }).join('') : `<tr><td colspan="${bulan ? 7 : 9}" class="c">Belum ada jadwal pada tahun ini.</td></tr>`;
   const biaya = rows.reduce((a, s) => a + Number(s.biaya || 0), 0);
   cetakHTML(cetakHead(`Jadwal Servis Kendaraan Tahun ${svYear}`, `<div>Modul Kendaraan · Kendaraan Milik Perusahaan</div>`) +
