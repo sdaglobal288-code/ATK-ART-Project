@@ -22,6 +22,7 @@ textarea{resize:none;overflow:hidden;display:block}
 th{background:var(--p2);font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--mu)}td input,td textarea{background:#fff}
 .dt{display:flex;gap:4px;margin-top:5px}.dt input{padding:4px 5px;font-size:11px}.sm{font-size:12px;color:var(--mu);margin-top:6px}.sm select{width:auto;padding:4px 6px;font-size:12px}
 .hist{display:none;background:var(--p);border:1px solid var(--ln);border-radius:12px;padding:14px 18px;font-size:13px}.hist div{padding:7px 0;border-bottom:1px solid var(--ln)}
+.smc{padding:14px 18px;display:flex;gap:28px;flex-wrap:wrap;align-items:center;margin-bottom:12px}.smc b{font-size:26px}.smc .nm{flex:1;min-width:260px}
 #paper{display:none}
 @media print{@page{size:A4 landscape;margin:8mm}body{background:#fff;padding:0}.w{display:none}
  #paper{display:block;border:2px solid #000;font:14px 'Times New Roman',serif;color:#000}
@@ -34,7 +35,7 @@ th{background:var(--p2);font-size:11px;text-transform:uppercase;letter-spacing:.
 <h1>FQMR 018 – Sasaran Mutu Departemen</h1><div class="mu">Isi di sini; tampilan kertas resmi muncul otomatis saat dicetak. Setiap perubahan tercatat.</div>
 <div class="bar"><select id="sel" onchange="pilih(this.value)"></select><button class="b s" onclick="baru()">+ Dokumen baru</button><button class="b" onclick="simpan()">Simpan</button>
 <button class="b s" onclick="riwayat()">Riwayat</button><button class="b s" onclick="cetak()">Cetak</button><button class="b s r" onclick="hapus()">Hapus</button><span id="msg"></span></div>
-<div id="ui"></div><div class="hist" id="hist"></div></div>
+<div id="smbox"></div><div id="ui"></div><div class="hist" id="hist"></div></div>
 <div id="paper"></div>
 <script>
 const KODE='FQMR 018', U=JSON.parse(sessionStorage.getItem('user')||'null'); if(!U) location.href='login.html';
@@ -45,11 +46,16 @@ const baruDoc=()=>({departemen:'HCS',periode:`Januari - Desember ${Y}`,cols:[{l:
  sasaran:[{no:'1',nama:'Penilaian Kompetensi Karyawan',target:'100%',cap:[],ket:'',files:[],sumber:''},{no:'2',nama:'Realisasi Program Pelatihan',target:'100%',cap:[],ket:'',files:[],sumber:''}],
  rencana:[{no:'',nama:'Meningkatkan kemampuan SDM dengan cara training dan pembinaan agar dapat mencapai target yang telah ditetapkan',pel:'HCS',waktu:'',ket:''}],
  distribusi:'- MR (copy)',dibuat:'',disetujui:'',revisi:'00',berlaku:'03 Februari 2025',hal:'Hal 1 dari 1',nf:'ISO/SDA-001/Form'});
-function set(p,v){const k=p.split('.');let o=DOC;for(let i=0;i<k.length-1;i++)o=o[k[i]];o[k[k.length-1]]=v}
+function set(p,v){const k=p.split('.');let o=DOC;for(let i=0;i<k.length-1;i++)o=o[k[i]];o[k[k.length-1]]=v;if(p.startsWith('sasaran'))SM()}
+function SM(){const d=DOC;if(!d||!window.smbox)return;
+ smbox.innerHTML=d.sasaran.map(x=>{const cap=(x.cap||[]),idx=cap.map((v,j)=>v?j:-1).filter(j=>j>=0),last=idx.length?cap[idx[idx.length-1]]:'—';
+  const det=idx.length?idx.map(j=>esc((d.cols[j]||{}).l||'')+': '+esc(cap[j])).join(' · '):'belum ada pencapaian terisi';
+  return `<div class="card smc"><div class="nm">Sasaran mutu: <b>${esc(x.nama)||'(belum diisi)'}</b><div class="mu">${x.sumber?'Dihitung otomatis dari '+esc(x.sumber):'Diisi manual'}${x.ket?' · '+esc(x.ket):''}</div></div><div>Target <b>${esc(x.target)||'—'}</b></div><div>Pencapaian <b>${esc(last)}</b> <span class="mu">(${det})</span></div></div>`}).join('')}
+
 const ah=e=>{e.style.height='auto';e.style.height=e.scrollHeight+'px'};
 const I=(p,v,ph='')=>`<input value="${esc(v)}" placeholder="${ph}" oninput="set('${p}',this.value)">`;
 const T=(p,v)=>`<textarea rows=1 oninput="set('${p}',this.value);ah(this)">${esc(v)}</textarea>`;
-function R(){const d=DOC;
+function R(){const d=DOC;SM();
  ui.innerHTML=`<div class="card"><h3>Informasi dokumen</h3><div class="grid">
   <label>Departemen${I('departemen',d.departemen)}</label><label class="sp2">Periode${I('periode',d.periode)}</label><label>Revisi${I('revisi',d.revisi)}</label>
   <label>Berlaku${I('berlaku',d.berlaku)}</label><label>No. formulir (NF)${I('nf',d.nf)}</label><label>Dibuat oleh (nama)${I('dibuat',d.dibuat)}</label><label>Disetujui oleh (nama)${I('disetujui',d.disetujui)}</label>
