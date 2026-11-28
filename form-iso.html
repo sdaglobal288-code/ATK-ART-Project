@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Formulir ISO</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script src="supabase/config.js"></script>
+<style>
+  :root{ --bg:#1c1410; --panel:#2b2018; --panel-2:#241a13; --line:#3d2f22; --text:#f3ebe0; --muted:#a8967d; --dim:#7d6d58;
+         --teal:#4dd0c4; --orange:#f0913f; --pink:#e5708f; --ac:#d4a24c; --r:12px; }
+  *{ box-sizing:border-box; }
+  body{ margin:0; background:radial-gradient(1200px 500px at 80% -10%, rgba(212,162,76,.09), transparent 60%), var(--bg); color:var(--text);
+        font-family:'Inter','Segoe UI',system-ui,sans-serif; font-size:14px; line-height:1.45; padding:32px 24px 80px; }
+  .wrap{ max-width:1480px; margin:0 auto; }
+  .topbar{ display:flex; justify-content:space-between; align-items:flex-end; gap:16px; flex-wrap:wrap; margin-bottom:24px; padding-bottom:22px; border-bottom:1px solid var(--line); }
+  .back{ display:inline-block; color:var(--muted); text-decoration:none; font-size:12.5px; margin-bottom:14px; } .back:hover{ color:var(--ac); }
+  .title{ display:flex; align-items:center; gap:14px; }
+  .title .ico{ width:46px; height:46px; border-radius:12px; display:grid; place-items:center; font-size:22px; background:linear-gradient(135deg,rgba(212,162,76,.28),rgba(212,162,76,.08)); border:1px solid rgba(212,162,76,.4); }
+  h1{ font-size:24px; margin:0; font-weight:700; } .muted{ color:var(--muted); font-size:13px; margin-top:2px; }
+  .btn{ display:inline-flex; align-items:center; gap:8px; background:linear-gradient(135deg,#e2b865,#c98a2e); color:#241a12; border:none; padding:10px 18px; border-radius:9px; font-weight:700; font-size:13px; cursor:pointer; font-family:inherit; }
+  .btn:hover{ filter:brightness(1.07); } .btn:disabled{ opacity:.6; cursor:wait; }
+  .btn.secondary{ background:transparent; border:1px solid var(--line); color:var(--text); } .btn.secondary:hover{ background:var(--panel-2); }
+  .btn.sm{ padding:6px 12px; font-size:12px; }
+  .stats{ display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin-bottom:22px; }
+  @media(max-width:900px){ .stats{ grid-template-columns:repeat(2,1fr); } }
+  .stat{ position:relative; background:var(--panel); border:1px solid var(--line); border-radius:var(--r); padding:16px 18px 16px 22px; overflow:hidden; }
+  .stat::before{ content:''; position:absolute; left:0; top:0; bottom:0; width:4px; background:var(--c,var(--ac)); }
+  .stat:nth-child(2){ --c:var(--teal);} .stat:nth-child(3){ --c:var(--orange);} .stat:nth-child(4){ --c:var(--pink);}
+  .stat .l{ font-size:11.5px; color:var(--muted); font-weight:600; text-transform:uppercase; letter-spacing:.04em; }
+  .stat .n{ font-size:28px; font-weight:700; margin-top:6px; line-height:1.1; } .stat .n small{ font-size:13px; color:var(--muted); font-weight:500; }
+  .tabs{ display:flex; gap:6px; flex-wrap:wrap; margin-bottom:16px; }
+  .tab{ background:transparent; border:1px solid var(--line); color:var(--muted); padding:8px 16px; border-radius:9px; font-size:13px; font-weight:600; cursor:pointer; font-family:inherit; }
+  .tab.on{ background:rgba(212,162,76,.14); color:var(--ac); border-color:var(--ac); }
+  .bar{ display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-bottom:14px; }
+  input,select,textarea{ background:var(--panel-2); border:1px solid var(--line); color:var(--text); padding:10px 12px; border-radius:9px; font-size:13.5px; font-family:inherit; width:100%; }
+  input:focus,select:focus,textarea:focus{ outline:none; border-color:var(--ac); box-shadow:0 0 0 3px rgba(212,162,76,.18); }
+  .bar input[type=text]{ flex:1; min-width:200px; width:auto; } .bar select{ width:auto; min-width:130px; }
+  .chk{ display:inline-flex; align-items:center; gap:8px; font-size:12.5px; color:var(--muted); cursor:pointer; margin:0; } .chk input{ width:auto; }
+  .count{ margin-left:auto; color:var(--muted); font-size:12.5px; }
+  .note{ background:rgba(212,162,76,.08); border:1px solid rgba(212,162,76,.3); color:var(--text); border-radius:10px; padding:10px 14px; font-size:12.5px; margin-bottom:14px; }
+  .card{ background:var(--panel); border:1px solid var(--line); border-radius:var(--r); overflow-x:auto; box-shadow:0 8px 30px rgba(0,0,0,.25); }
+  table{ width:100%; border-collapse:collapse; min-width:900px; }
+  th{ text-align:left; padding:12px; font-size:11px; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:.06em; background:var(--panel-2); border-bottom:1px solid var(--line); white-space:nowrap; }
+  td{ padding:12px; font-size:12.5px; border-bottom:1px solid var(--line); vertical-align:middle; }
+  tbody tr:last-child td{ border-bottom:none; } tbody tr:hover{ background:rgba(255,255,255,.03); } tr.off{ opacity:.55; }
+  td small{ display:block; color:var(--muted); font-size:11.5px; margin-top:2px; } td.num{ font-variant-numeric:tabular-nums; }
+  .badge{ display:inline-flex; align-items:center; gap:4px; white-space:nowrap; padding:3px 10px; border-radius:20px; font-size:11.5px; font-weight:600; }
+  .b-ok{ background:rgba(77,208,196,.13); color:var(--teal);} .b-low{ background:rgba(240,145,63,.14); color:var(--orange);} .b-out{ background:rgba(229,112,143,.14); color:var(--pink);} .b-mute{ background:rgba(255,255,255,.07); color:var(--muted);}
+  .size{ display:inline-block; min-width:34px; text-align:center; background:rgba(212,162,76,.14); color:var(--ac); font-weight:800; padding:3px 8px; border-radius:7px; }
+  .kode{ font-weight:800; color:var(--ac); white-space:nowrap; }
+  .lnk{ color:var(--ac); cursor:pointer; text-decoration:none; font-weight:600; } .lnk:hover{ text-decoration:underline; }
+  .fchip{ display:inline-flex; align-items:center; gap:5px; background:rgba(255,255,255,.06); border:1px solid var(--line); color:var(--text); border-radius:8px; padding:3px 9px; font-size:12px; font-weight:600; cursor:pointer; margin:0 6px 4px 0; text-decoration:none; max-width:260px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .fchip:hover{ border-color:var(--ac); color:var(--ac); }
+  .mx{ text-align:center; color:var(--dim); font-variant-numeric:tabular-nums; padding:12px 6px; } .mx.on{ background:rgba(77,208,196,.10); } .mx a{ color:var(--teal); font-weight:800; cursor:pointer; text-decoration:none; display:block; }
+  .empty{ padding:48px 20px; text-align:center; color:var(--muted); }
+  .del{ background:transparent; border:1px solid var(--line); color:var(--muted); border-radius:8px; padding:5px 10px; cursor:pointer; font-size:12px; font-family:inherit; } .del:hover{ color:var(--pink); border-color:var(--pink); }
+  .del.pos:hover{ color:var(--ac); border-color:var(--ac); }
+  .overlay{ position:fixed; inset:0; background:rgba(10,6,3,.72); backdrop-filter:blur(3px); display:none; align-items:flex-start; justify-content:center; padding:32px 16px; overflow-y:auto; z-index:50; }
+  .overlay.show{ display:flex; }
+  .modal{ background:var(--panel); border:1px solid var(--line); border-radius:16px; width:100%; max-width:640px; padding:26px 28px; box-shadow:0 24px 70px rgba(0,0,0,.55); }
+  .modal.wide{ max-width:900px; } .modal h2{ margin:0 0 4px; font-size:19px; }
+  .modal table{ min-width:0; }
+  .fg{ display:grid; grid-template-columns:1fr 1fr; gap:16px 18px; margin-top:20px; } @media(max-width:600px){ .fg{ grid-template-columns:1fr; } }
+  .full{ grid-column:1/-1; } label{ display:block; font-size:12px; color:var(--muted); font-weight:600; margin-bottom:6px; }
+  .foot{ display:flex; justify-content:flex-end; gap:10px; margin-top:24px; padding-top:18px; border-top:1px solid var(--line); }
+  .hid{ display:none !important; }
+  .rv-h{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin:16px 0 8px; padding-top:12px; border-top:1px solid var(--line); } .rv-h:first-child{ border-top:none; padding-top:0; margin-top:6px; }
+  .fl{ display:flex; align-items:center; gap:10px; background:var(--panel-2); border:1px solid var(--line); border-radius:9px; padding:8px 12px; margin-bottom:6px; font-size:12.5px; }
+  .fl .nm{ flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .fl small{ color:var(--muted); font-size:11.5px; white-space:nowrap; }
+  .updbox{ margin-top:18px; padding:16px; border:1px dashed rgba(212,162,76,.45); border-radius:12px; background:rgba(212,162,76,.05); }
+  .updbox-h{ font-weight:700; margin-bottom:2px; }
+  #toasts{ position:fixed; right:20px; bottom:20px; display:flex; flex-direction:column; gap:10px; z-index:200; width:min(380px, calc(100vw - 40px)); }
+  .toast{ display:flex; gap:10px; align-items:flex-start; background:var(--panel); border:1px solid var(--line); border-left:4px solid var(--teal); border-radius:10px; padding:12px 14px; box-shadow:0 12px 36px rgba(0,0,0,.5); font-size:13px; cursor:pointer; animation:tin .22s ease-out; }
+  .toast.err{ border-left-color:var(--pink); } .toast.warn{ border-left-color:var(--orange); }
+  .toast .ti{ font-size:16px; line-height:1.2; } .toast b{ display:block; margin-bottom:2px; } .toast span{ color:var(--muted); word-break:break-word; }
+  @keyframes tin{ from{ opacity:0; transform:translateY(10px);} to{ opacity:1; transform:none;} }
+  .paper{ background:#fff; color:#111; width:100%; border-radius:10px; padding:30px 36px 26px; font-family:'Segoe UI',Arial,sans-serif; box-shadow:0 24px 70px rgba(0,0,0,.55); -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+  .tt-head{ display:flex; align-items:center; justify-content:space-between; gap:20px; padding-bottom:14px; border-bottom:3px double #111; }
+  .tt-head img{ height:46px; width:auto; display:block; }
+  .tt-ttl{ text-align:right; } .tt-ttl h2{ margin:0; font-size:19px; letter-spacing:.06em; color:#111; } .tt-ttl .nodok{ font-size:12.5px; color:#444; margin-top:4px; font-weight:600; }
+  .paper table{ min-width:0; width:100%; border-collapse:collapse; margin-top:16px; }
+  .paper th,.paper td{ border:1px solid #999; padding:6px 8px; font-size:11.5px; color:#111; background:none; vertical-align:top; }
+  .paper th{ background:#eee; text-align:left; font-size:10.5px; text-transform:uppercase; letter-spacing:.03em; white-space:normal; }
+  .paper td.c{ text-align:center; } .paper tr:hover{ background:none; }
+  .tt-foot{ margin-top:18px; padding-top:8px; border-top:1px solid #ccc; font-size:11px; color:#777; text-align:center; }
+  .tt-actions{ display:flex; justify-content:flex-end; gap:10px; margin-top:16px; }
+  @media print{
+    @page{ size:A4 landscape; margin:12mm; }
+    body{ background:#fff !important; padding:0 !important; } .wrap, .overlay:not(#ovPrint), .tt-actions, #toasts{ display:none !important; }
+    #ovPrint{ position:static !important; display:block !important; background:none !important; padding:0 !important; backdrop-filter:none !important; }
+    #ovPrint > div{ max-width:none !important; }
+    .paper{ box-shadow:none !important; padding:0 !important; border-radius:0 !important; }
+    .paper tr{ break-inside:avoid; } .paper thead{ display:table-header-group; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <div>
+      <a class="back" href="pilih-modul.html">← Kembali ke pilih modul</a>
+      <div class="title"><div class="ico">🗂️</div><div><h1>Formulir ISO</h1>
+        <div class="muted">Daftar induk formulir (FHCS), file template per revisi, dan arsip rekaman, siap ditunjukkan saat audit.</div></div></div>
+    </div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+      <button class="btn secondary" onclick="ekspor()">⬇ Ekspor Excel</button>
+      <button class="btn secondary" onclick="cetak(tab === 'audit' ? 'audit' : 'induk')">🖨 Cetak</button>
+      <button class="btn secondary" onclick="bukaBulk()">⬆ Upload Massal File</button>
+      <button class="btn secondary" onclick="bukaForm()">＋ Form Baru</button>
+      <button class="btn" onclick="bukaRek()">＋ Catat Rekaman</button>
+    </div>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><div class="l">Form Aktif</div><div class="n" id="sForm">-</div></div>
+    <div class="stat"><div class="l">Sudah Ada File Template</div><div class="n" id="sTpl">-</div></div>
+    <div class="stat"><div class="l">Belum Ada File Template</div><div class="n" id="sBelum">-</div></div>
+    <div class="stat"><div class="l" id="lRek">Rekaman Tahun Ini</div><div class="n" id="sRek">-</div></div>
+  </div>
+
+  <div class="tabs" id="tabs">
+    <button class="tab on" data-t="induk">Daftar Induk Form</button>
+    <button class="tab" data-t="arsip">Arsip Rekaman</button>
+    <button class="tab" data-t="audit">Kesiapan Audit</button>
+  </div>
+
+  <div class="bar">
+    <input type="text" id="cari" placeholder="Cari kode, nama form, nomor referensi..." oninput="render()">
+    <select id="fKat" onchange="render()"></select>
+    <select id="fForm" onchange="render()"></select>
+    <select id="fTahun" onchange="render()"></select>
+    <select id="fTahunA" onchange="render()"></select>
+    <select id="fBulan" onchange="render()"></select>
+    <select id="fDep" onchange="render()"></select>
+    <label class="chk" id="lblNon"><input type="checkbox" id="chkNon" onchange="render()"> Tampilkan form non-aktif</label>
+    <span class="count" id="count"></span>
+  </div>
+  <div class="note hid" id="note"></div>
+  <div class="card"><table><thead id="head"></thead><tbody id="body"><tr><td class="empty">Memuat data...</td></tr></tbody></table></div>
+</div>
+
+<div id="toasts"></div>
+<datalist id="dlKat"></datalist><datalist id="dlDep"></datalist><datalist id="dlArea"></datalist>
+
+<!-- Form baru / edit -->
+<div class="overlay" id="ovForm"><div class="modal">
+  <h2 id="f_title">Form Baru</h2><div class="muted">Kolom bertanda * wajib diisi.</div>
+  <div class="fg">
+    <div><label>Kode Form *</label><input id="f_kode" placeholder="mis. FHCS 028"></div>
+    <div><label>Revisi *</label><input id="f_rev" placeholder="mis. 00, 01, 02"></div>
+    <div class="full"><label>Nama Form *</label><input id="f_nama"></div>
+    <div><label>Kategori</label><input id="f_kat" list="dlKat" placeholder="pilih atau ketik baru"></div>
+    <div><label>Tanggal Berlaku Revisi</label><input type="date" id="f_tgl"></div>
+    <div><label>PIC / Penanggung Jawab</label><input id="f_pic" placeholder="mis. HCS"></div>
+    <div><label>Masa Simpan Rekaman</label><input id="f_ret" placeholder="mis. 3 tahun"></div>
+    <div class="full"><label>Lokasi Penyimpanan Rekaman</label><input id="f_lok" placeholder="mis. Lemari HCS rak 2, atau folder server"></div>
+    <div class="full"><label>Halaman Form Digital di Sistem (opsional)</label><input id="f_link" placeholder="mis. permintaan-atk-art.html"></div>
+    <div class="full"><label>Keterangan</label><textarea id="f_ket" rows="2"></textarea></div>
+    <div class="full" id="f_aktifWrap"><label class="chk"><input type="checkbox" id="f_aktif" checked> Form masih dipakai (hilangkan centang bila form sudah tidak berlaku)</label></div>
+  </div>
+  <div class="foot"><button class="btn secondary" onclick="tutup('ovForm')">Batal</button><button class="btn" id="btnForm" onclick="simpanForm()">Simpan</button></div>
+</div></div>
+
+<!-- File & revisi -->
+<div class="overlay" id="ovVersi"><div class="modal wide">
+  <h2 id="v_title">File &amp; Revisi</h2><div class="muted" id="v_info"></div>
+  <div id="v_list" style="margin-top:14px"></div>
+  <div class="updbox">
+    <div class="updbox-h">Upload file template</div><div class="muted">Boleh pilih beberapa file sekaligus (mis. Word + PDF dari revisi yang sama). File revisi lama tetap tersimpan sebagai arsip.</div>
+    <div class="fg">
+      <div><label>Revisi *</label><input id="v_rev"></div>
+      <div><label>Tanggal Berlaku</label><input type="date" id="v_tgl"></div>
+      <div class="full"><label>Catatan perubahan (opsional)</label><input id="v_cat" placeholder="mis. menambah kolom tanda tangan"></div>
+      <div class="full"><input type="file" id="v_files" multiple accept=".doc,.docx,.xls,.xlsx,.xlsm,.pdf"></div>
+      <div class="full"><label class="chk"><input type="checkbox" id="v_set" checked> Jadikan revisi ini sebagai revisi yang berlaku saat ini</label></div>
+    </div>
+    <div class="foot" style="margin-top:14px;padding-top:14px"><button class="btn secondary" onclick="tutup('ovVersi')">Tutup</button><button class="btn" id="btnVersi" onclick="simpanVersi()">Upload</button></div>
+  </div>
+</div></div>
+
+<!-- Rekaman -->
+<div class="overlay" id="ovRek"><div class="modal">
+  <h2 id="r_title">Catat Rekaman</h2><div class="muted">Simpan form yang sudah diisi (hasil scan atau file) agar mudah dicari saat audit.</div>
+  <div class="fg">
+    <div class="full"><label>Form *</label><select id="r_form"></select></div>
+    <div><label>Tanggal *</label><input type="date" id="r_tgl"></div>
+    <div><label>No. Referensi / Nama Terkait</label><input id="r_ref" placeholder="mis. nama karyawan, nomor surat"></div>
+    <div><label>Departemen</label><input id="r_dep" list="dlDep"></div>
+    <div><label>Area</label><input id="r_area" list="dlArea"></div>
+    <div class="full"><label>Keterangan</label><textarea id="r_ket" rows="2"></textarea></div>
+    <div class="full"><label>Lampiran (scan / file)</label><div id="r_exist"></div><input type="file" id="r_files" multiple accept=".pdf,.png,.jpg,.jpeg,.doc,.docx,.xls,.xlsx,.xlsm"></div>
+  </div>
+  <div class="foot"><button class="btn secondary" onclick="tutup('ovRek')">Batal</button><button class="btn" id="btnRek" onclick="simpanRek()">Simpan</button></div>
+</div></div>
+
+<!-- Upload massal -->
+<div class="overlay" id="ovBulk"><div class="modal wide">
+  <h2>Upload Massal File Template</h2>
+  <div class="muted">Pilih semua file formulir sekaligus (atau satu folder). Sistem mencocokkan otomatis lewat kode di awal nama file, mis. &quot;FHCS 016A - Evaluasi Pelatihan.xlsx&quot;.</div>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px">
+    <button class="btn secondary" type="button" onclick="$('bk_files').click()">Pilih File...</button>
+    <button class="btn secondary" type="button" onclick="$('bk_dir').click()">Pilih Folder...</button>
+    <input type="file" id="bk_files" multiple accept=".doc,.docx,.xls,.xlsx,.xlsm,.pdf" hidden onchange="analisaBulk(this.files)">
+    <input type="file" id="bk_dir" webkitdirectory hidden onchange="analisaBulk(this.files)">
+  </div>
+  <div class="note" id="bk_info" style="margin-top:14px">Belum ada file dipilih.</div>
+  <div class="card" style="max-height:48vh;overflow-y:auto"><table><thead><tr><th></th><th>File</th><th>Form</th><th>Format</th><th>Revisi</th><th>Status</th></tr></thead><tbody id="bk_body"></tbody></table></div>
+  <div class="foot"><button class="btn secondary" onclick="tutup('ovBulk')">Batal</button><button class="btn" id="btnBulk" onclick="simpanBulk()" disabled>Upload</button></div>
+</div></div>
+
+<!-- Cetak -->
+<div class="overlay" id="ovPrint"><div style="width:100%;max-width:1100px;margin:0 auto">
+  <div class="paper" id="paper"></div>
+  <div class="tt-actions"><button class="btn secondary" onclick="tutup('ovPrint')">Tutup</button><button class="btn" onclick="window.print()">🖨 Cetak / Simpan PDF</button></div>
+</div></div>
+
+<script>
+const user = JSON.parse(sessionStorage.getItem('user') || 'null');
+if (!user) location.href = 'login.html';
+
+const BUCKET = 'iso-forms';
+const KATEGORI_DEFAULT = ['Rekrutmen & Kepegawaian', 'Kehadiran & Disiplin', 'Pelatihan & Kompetensi', 'Umum & Aset', 'K3 & Tanggap Darurat'];
+const BLN = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+const BLN_PANJANG = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+const FMT = {Word:'📘', Excel:'📗', PDF:'📕', Gambar:'🖼️', Lainnya:'📎'};
+const MIME = {pdf:'application/pdf', doc:'application/msword', docx:'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+  xls:'application/vnd.ms-excel', xlsx:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', xlsm:'application/vnd.ms-excel.sheet.macroEnabled.12',
+  png:'image/png', jpg:'image/jpeg', jpeg:'image/jpeg'};
+const thNow = new Date().getFullYear();
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const tgl = d => d ? new Date(d + 'T00:00:00').toLocaleDateString('id-ID', {day:'numeric', month:'short', year:'numeric'}) : '-';
+const today = () => new Date().toLocaleDateString('sv-SE');
+const rapih = v => String(v || '').trim().replace(/\s+/g, ' ');
+const ext = n => String(n || '').split('.').pop().toLowerCase();
+const formatDari = n => ({doc:'Word', docx:'Word', xls:'Excel', xlsx:'Excel', xlsm:'Excel', pdf:'PDF', png:'Gambar', jpg:'Gambar', jpeg:'Gambar'}[ext(n)] || 'Lainnya');
+const bisaInline = n => ['pdf', 'png', 'jpg', 'jpeg'].includes(ext(n));
+const ukur = b => b == null ? '' : b < 1048576 ? Math.max(1, Math.round(b / 1024)) + ' KB' : (b / 1048576).toFixed(1) + ' MB';
+const aman = s => String(s).replace(/[^A-Za-z0-9._-]+/g, '_');
+const oleh = () => user.username || user.nama || null;
+// "FHCS 016A - Evaluasi.xlsx" -> "FHCS 016A"; dipakai untuk mencocokkan nama file dengan kode form
+const normKode = s => { const m = /FHCS[\s_-]*0*(\d{1,3})([A-Z])?(?![A-Za-z0-9])/i.exec(s || ''); return m ? 'FHCS ' + String(m[1]).padStart(3, '0') + (m[2] || '').toUpperCase() : null; };
+const kodeKey = k => { const m = /(\d+)([A-Z]?)/i.exec(k || ''); return m ? Number(m[1]) * 100 + (m[2] ? m[2].toUpperCase().charCodeAt(0) - 64 : 0) : 1e9; };
+const byKode = (a, b) => kodeKey(a.kode) - kodeKey(b.kode) || a.kode.localeCompare(b.kode);
+
+function toast(msg, type = 'ok', ms) {
+  const t = {ok:['✔', 'Berhasil'], err:['✖', 'Gagal'], warn:['⚠', 'Perhatian']}[type], el = document.createElement('div');
+  el.className = 'toast ' + type;
+  el.innerHTML = `<div class="ti">${t[0]}</div><div><b>${t[1]}</b><span>${esc(msg)}</span></div>`;
+  el.onclick = () => el.remove(); $('toasts').appendChild(el);
+  setTimeout(() => el.remove(), ms || (type === 'ok' ? 4000 : 8000));
+}
+const toastOk = m => toast(m, 'ok'), toastErr = m => toast(m, 'err'), toastWarn = m => toast(m, 'warn');
+const tutup = id => $(id).classList.remove('show');
+
+let forms = [], files = [], rek = [], deps = [], areas = [], tab = 'induk', ready = false;
+
+// Supabase membatasi 1000 baris per permintaan, jadi diambil bertahap
+async function semua(mk) {
+  let out = [], from = 0;
+  for (;;) {
+    const { data, error } = await mk().range(from, from + 999);
+    if (error) throw error;
+    out = out.concat(data || []);
+    if (!data || data.length < 1000) return out;
+    from += 1000;
+  }
+}
+
+// File yang berlaku: file pada revisi aktif; bila belum ada, file terbaru per format
+const pilihPerFormat = arr => { const m = {}; arr.forEach(x => { m[x.format] ??= x; }); return Object.values(m); };
+function fileAktif(f) {
+  const fs = files.filter(x => x.form_id === f.id), cur = fs.filter(x => x.revisi === f.revisi);
+  return pilihPerFormat(cur.length ? cur : fs);
+}
+const cntRek = () => { const c = {}; rek.forEach(r => c[r.form_id] = (c[r.form_id] || 0) + 1); return c; };
+const formMap = () => Object.fromEntries(forms.map(f => [f.id, f]));
+const kategoriAll = () => [...new Set([...KATEGORI_DEFAULT, ...forms.map(f => f.kategori)].filter(Boolean))];
+
+async function load() {
+  try {
+    const [f, fl, rk, kr] = await Promise.all([
+      semua(() => supabaseClient.from('iso_form').select('*').order('kode')),
+      semua(() => supabaseClient.from('iso_form_file').select('*').order('created_at', {ascending:false})),
+      semua(() => supabaseClient.from('iso_rekaman').select('*').order('tanggal', {ascending:false}).order('created_at', {ascending:false})),
+      semua(() => supabaseClient.from('master_karyawan').select('departemen,area').eq('status', 'Aktif').order('departemen')).catch(() => [])]);
+    forms = f.sort(byKode); files = fl; rek = rk;
+    deps = [...new Set([...kr.map(x => x.departemen), ...rek.map(x => x.departemen)].filter(Boolean))].sort();
+    areas = [...new Set([...kr.map(x => x.area), ...rek.map(x => x.area)].filter(Boolean))].sort();
+  } catch (e) {
+    console.error(e);
+    if (!ready) $('body').innerHTML = '<tr><td class="empty">Gagal memuat data. Jalankan iso_form_schema.sql di Supabase (SQL Editor) terlebih dulu.</td></tr>';
+    toastErr('Data formulir ISO tidak dapat dimuat: ' + (e.message || e));
+    return;
+  }
+  ready = true;
+  const keep = id => $(id).value;
+  const set = (id, html, v) => { $(id).innerHTML = html; if ([...$(id).options].some(o => o.value === v)) $(id).value = v; };
+  set('fKat', '<option value="">Semua Kategori</option>' + kategoriAll().map(k => `<option>${esc(k)}</option>`).join(''), keep('fKat'));
+  set('fForm', '<option value="">Semua Form</option>' + forms.map(x => `<option value="${x.id}">${esc(x.kode)} · ${esc(x.nama)}</option>`).join(''), keep('fForm'));
+  const thn = [...new Set([thNow, ...rek.map(x => Number(x.tanggal.slice(0, 4)))])].sort((a, b) => b - a);
+  set('fTahun', '<option value="">Semua Tahun</option>' + thn.map(t => `<option>${t}</option>`).join(''), keep('fTahun'));
+  const ta = keep('fTahunA') || String(thNow);
+  set('fTahunA', thn.map(t => `<option>${t}</option>`).join(''), ta);
+  set('fBulan', '<option value="">Semua Bulan</option>' + BLN_PANJANG.map((b, i) => `<option value="${i + 1}">${b}</option>`).join(''), keep('fBulan'));
+  set('fDep', '<option value="">Semua Departemen</option>' + deps.map(d => `<option>${esc(d)}</option>`).join(''), keep('fDep'));
+  $('dlKat').innerHTML = kategoriAll().map(k => `<option value="${esc(k)}">`).join('');
+  $('dlDep').innerHTML = deps.map(d => `<option value="${esc(d)}">`).join('');
+  $('dlArea').innerHTML = areas.map(d => `<option value="${esc(d)}">`).join('');
+  render();
+}
+
+function pindahTab(t) { tab = t; document.querySelectorAll('.tab').forEach(b => b.classList.toggle('on', b.dataset.t === t)); }
+$('tabs').addEventListener('click', e => { const b = e.target.closest('.tab'); if (b) { pindahTab(b.dataset.t); render(); } });
+
+function lihatRek(id, th, bl) {
+  pindahTab('arsip'); $('cari').value = ''; $('fDep').value = '';
+  $('fForm').value = id || ''; $('fTahun').value = th ? String(th) : ''; $('fBulan').value = bl ? String(bl) : '';
+  render(); window.scrollTo({top:0, behavior:'smooth'});
+}
+
+function render() {
+  const aktif = forms.filter(f => f.aktif), cnt = cntRek();
+  const tpl = aktif.filter(f => fileAktif(f).length).length;
+  $('sForm').textContent = aktif.length;
+  $('sTpl').innerHTML = `${tpl} <small>dari ${aktif.length}</small>`;
+  $('sBelum').textContent = aktif.length - tpl;
+  $('lRek').textContent = 'Rekaman Tahun ' + thNow;
+  $('sRek').textContent = rek.filter(r => Number(r.tanggal.slice(0, 4)) === thNow).length;
+
+  const show = {fKat:['induk', 'audit'], fForm:['arsip'], fTahun:['arsip'], fTahunA:['audit'], fBulan:['arsip'], fDep:['arsip'], lblNon:['induk']};
+  Object.entries(show).forEach(([id, ts]) => $(id).classList.toggle('hid', !ts.includes(tab)));
+  const q = $('cari').value.toLowerCase().trim(), has = (arr) => arr.some(v => String(v || '').toLowerCase().includes(q));
+  let h = '', rows = '', n = 0;
+  $('note').classList.add('hid');
+
+  if (tab === 'induk') {
+    const kat = $('fKat').value, non = $('chkNon').checked;
+    const l = forms.filter(f => (non || f.aktif) && (!kat || f.kategori === kat) && has([f.kode, f.nama, f.kategori, f.pic, f.lokasi_simpan, f.keterangan])); n = l.length;
+    h = '<tr><th>Kode</th><th>Nama Form</th><th>Kategori</th><th>Rev.</th><th>Berlaku</th><th>PIC</th><th>Masa Simpan</th><th>File Template</th><th>Rekaman</th><th></th></tr>';
+    rows = l.map(f => {
+      const fa = fileAktif(f);
+      const chips = fa.length ? fa.map(x => `<a class="fchip" onclick="unduhFile('${x.id}')" title="${esc(x.nama_file)}">${FMT[x.format] || '📎'} ${esc(x.format)}</a>`).join('') : '<span class="badge b-low">Belum ada file</span>';
+      return `<tr class="${f.aktif ? '' : 'off'}"><td class="kode">${esc(f.kode)}</td>
+        <td><b>${esc(f.nama)}</b>${f.aktif ? '' : '<small>Non-aktif</small>'}${f.link_modul ? `<small><a class="lnk" href="${esc(f.link_modul)}">↗ Form digital di sistem</a></small>` : ''}${f.keterangan ? `<small>${esc(f.keterangan)}</small>` : ''}</td>
+        <td>${esc(f.kategori || '-')}</td><td><span class="size">${esc(f.revisi)}</span></td><td>${tgl(f.tgl_berlaku)}</td><td>${esc(f.pic || '-')}</td>
+        <td>${esc(f.retensi || '-')}${f.lokasi_simpan ? `<small>${esc(f.lokasi_simpan)}</small>` : ''}</td><td>${chips}</td>
+        <td class="num"><a class="lnk" onclick="lihatRek('${f.id}')" title="Lihat rekaman form ini">${cnt[f.id] || 0}</a></td>
+        <td style="white-space:nowrap"><button class="btn sm" onclick="bukaRek('${f.id}')">＋ Rekaman</button> <button class="del pos" onclick="bukaVersi('${f.id}')">File &amp; Revisi</button> <button class="del pos" onclick="bukaForm('${f.id}')">Edit</button></td></tr>`;
+    }).join('');
+  } else if (tab === 'arsip') {
+    const fid = $('fForm').value, th = Number($('fTahun').value) || 0, bl = Number($('fBulan').value) || 0, dep = $('fDep').value, fm = formMap();
+    const l = rek.filter(r => (!fid || r.form_id === fid) && (!th || Number(r.tanggal.slice(0, 4)) === th) && (!bl || Number(r.tanggal.slice(5, 7)) === bl) && (!dep || r.departemen === dep)
+      && has([(fm[r.form_id] || {}).kode, (fm[r.form_id] || {}).nama, r.no_ref, r.departemen, r.area, r.keterangan, ...(r.files || []).map(x => x.nama)])); n = l.length;
+    h = '<tr><th>Tanggal</th><th>Form</th><th>No. Referensi</th><th>Departemen</th><th>Keterangan</th><th>Lampiran</th><th>Dicatat oleh</th><th></th></tr>';
+    rows = l.map(r => { const f = fm[r.form_id] || {kode:'?', nama:'(form dihapus)'};
+      const lamp = (r.files || []).map((x, i) => `<a class="fchip" onclick="unduhRek('${r.id}', ${i})" title="${esc(x.nama)}">${FMT[formatDari(x.nama)] || '📎'} ${esc(x.nama)}</a>`).join('') || '<small>Tanpa lampiran</small>';
+      return `<tr><td style="white-space:nowrap">${tgl(r.tanggal)}</td><td><span class="kode">${esc(f.kode)}</span><small>${esc(f.nama)}</small></td><td>${esc(r.no_ref || '-')}</td>
+        <td>${esc(r.departemen || '-')}${r.area ? `<small>${esc(r.area)}</small>` : ''}</td><td>${esc(r.keterangan || '')}</td><td>${lamp}</td><td>${esc(r.created_by || '-')}</td>
+        <td style="white-space:nowrap"><button class="del pos" onclick="bukaRek(null, '${r.id}')">Edit</button> <button class="del" onclick="hapusRek('${r.id}')">Hapus</button></td></tr>`; }).join('');
+  } else {
+    const th = Number($('fTahunA').value) || thNow, kat = $('fKat').value, m = {};
+    rek.forEach(r => { if (Number(r.tanggal.slice(0, 4)) !== th) return; (m[r.form_id] ??= Array(12).fill(0))[Number(r.tanggal.slice(5, 7)) - 1]++; });
+    const l = aktif.filter(f => (!kat || f.kategori === kat) && has([f.kode, f.nama, f.kategori])); n = l.length;
+    const adaRek = l.filter(f => m[f.id]).length, noTpl = l.filter(f => !fileAktif(f).length).length;
+    $('note').innerHTML = `<b>Tahun ${th}:</b> ${adaRek} dari ${l.length} form punya rekaman tercatat · ${noTpl} form belum punya file template. Tanda “–” berarti belum ada rekaman; sebagian form memang hanya dipakai bila ada kejadian. Klik angka untuk membuka rekamannya.`;
+    $('note').classList.remove('hid');
+    h = '<tr><th>Kode</th><th>Nama Form</th><th>Rev.</th><th>Template</th>' + BLN.map(b => `<th style="text-align:center">${b}</th>`).join('') + '<th style="text-align:center">Total</th></tr>';
+    rows = l.map(f => { const a = m[f.id] || Array(12).fill(0), tot = a.reduce((x, y) => x + y, 0);
+      return `<tr><td class="kode">${esc(f.kode)}</td><td><b>${esc(f.nama)}</b></td><td><span class="size">${esc(f.revisi)}</span></td>
+        <td>${fileAktif(f).length ? '<span class="badge b-ok">✔ Ada</span>' : '<span class="badge b-low">Belum</span>'}</td>
+        ${a.map((c, i) => c ? `<td class="mx on"><a onclick="lihatRek('${f.id}', ${th}, ${i + 1})">${c}</a></td>` : '<td class="mx">–</td>').join('')}
+        <td class="mx" style="color:var(--text);font-weight:800">${tot}</td></tr>`; }).join('');
+  }
+  $('head').innerHTML = h; $('count').textContent = n + ' data';
+  $('body').innerHTML = rows || `<tr><td class="empty" colspan="16">${forms.length ? 'Tidak ada data.' : 'Belum ada form. Jalankan iso_form_schema.sql di Supabase untuk memuat daftar FHCS 001–027, atau tambahkan lewat tombol “Form Baru”.'}</td></tr>`;
+}
+
+// ===== Membuka file dari Storage (tautan sementara 10 menit) =====
+async function unduhPath(path, nama) {
+  const inline = bisaInline(nama);
+  const { data, error } = await supabaseClient.storage.from(BUCKET).createSignedUrl(path, 600, inline ? undefined : {download:nama});
+  if (error || !data) return toastErr('File tidak dapat dibuka. ' + (error ? error.message : ''));
+  const a = document.createElement('a'); a.href = data.signedUrl;
+  if (inline) { a.target = '_blank'; a.rel = 'noopener'; } else a.download = nama;
+  document.body.appendChild(a); a.click(); a.remove();
+}
+const unduhFile = id => { const x = files.find(f => f.id === id); if (x) unduhPath(x.path, x.nama_file); };
+const unduhRek = (id, i) => { const r = rek.find(x => x.id === id), x = r && (r.files || [])[i]; if (x) unduhPath(x.path, x.nama); };
+async function unggah(file, folder, uploaded) {
+  const path = `${folder}/${Date.now()}_${Math.random().toString(36).slice(2, 6)}_${aman(file.name)}`;
+  const { error } = await supabaseClient.storage.from(BUCKET).upload(path, file, {contentType:file.type || MIME[ext(file.name)] || 'application/octet-stream', upsert:false});
+  if (error) throw error;
+  uploaded.push(path); return path;
+}
+const hapusStorage = paths => paths.length ? supabaseClient.storage.from(BUCKET).remove(paths) : Promise.resolve();
+
+// ===== Form baru / edit =====
+let editFormId = null;
+function bukaForm(id) {
+  editFormId = id || null; const f = id ? forms.find(x => x.id === id) : null;
+  $('f_title').textContent = f ? 'Edit Form ' + f.kode : 'Form Baru';
+  $('f_kode').value = f ? f.kode : ''; $('f_rev').value = f ? f.revisi : '00'; $('f_nama').value = f ? f.nama : ''; $('f_kat').value = f ? f.kategori || '' : '';
+  $('f_tgl').value = f ? f.tgl_berlaku || '' : ''; $('f_pic').value = f ? f.pic || '' : 'HCS'; $('f_ret').value = f ? f.retensi || '' : ''; $('f_lok').value = f ? f.lokasi_simpan || '' : '';
+  $('f_link').value = f ? f.link_modul || '' : ''; $('f_ket').value = f ? f.keterangan || '' : ''; $('f_aktif').checked = f ? f.aktif : true;
+  $('f_aktifWrap').classList.toggle('hid', !f); $('ovForm').classList.add('show');
+}
+async function simpanForm() {
+  const p = {kode:rapih($('f_kode').value).toUpperCase(), nama:rapih($('f_nama').value), kategori:rapih($('f_kat').value) || null, revisi:rapih($('f_rev').value),
+    tgl_berlaku:$('f_tgl').value || null, pic:rapih($('f_pic').value) || null, retensi:rapih($('f_ret').value) || null, lokasi_simpan:rapih($('f_lok').value) || null,
+    link_modul:rapih($('f_link').value) || null, keterangan:$('f_ket').value.trim() || null, aktif:editFormId ? $('f_aktif').checked : true};
+  if (!p.kode || !p.nama || !p.revisi) return toastWarn('Kode, nama, dan revisi wajib diisi.');
+  const nk = normKode(p.kode) || p.kode;
+  if (forms.some(x => x.id !== editFormId && (normKode(x.kode) || x.kode) === nk)) return toastWarn('Kode ' + p.kode + ' sudah dipakai form lain.');
+  $('btnForm').disabled = true;
+  try {
+    const { error } = editFormId ? await supabaseClient.from('iso_form').update(p).eq('id', editFormId) : await supabaseClient.from('iso_form').insert({...p, created_by:oleh()});
+    if (error) throw error;
+    tutup('ovForm'); toastOk('Form ' + p.kode + ' tersimpan.'); await load();
+  } catch (e) { console.error(e); toastErr('Form tidak tersimpan. ' + (e.message || e)); }
+  finally { $('btnForm').disabled = false; }
+}
+
+// ===== File template & revisi =====
+let verId = null, verRevs = [];
+function bukaVersi(id) {
+  verId = id; const f = forms.find(x => x.id === id);
+  $('v_title').textContent = f.kode + ' · ' + f.nama;
+  $('v_rev').value = f.revisi; $('v_tgl').value = ''; $('v_cat').value = ''; $('v_files').value = ''; $('v_set').checked = true;
+  renderVersi(); $('ovVersi').classList.add('show');
+}
+function renderVersi() {
+  const f = forms.find(x => x.id === verId); if (!f) return;
+  $('v_info').textContent = `Revisi berlaku saat ini: ${f.revisi}${f.tgl_berlaku ? ' (sejak ' + tgl(f.tgl_berlaku) + ')' : ''}`;
+  const fs = files.filter(x => x.form_id === verId), grp = {};
+  fs.forEach(x => (grp[x.revisi] ??= []).push(x));
+  const revs = verRevs = Object.keys(grp).sort((a, b) => (grp[b][0].created_at || '').localeCompare(grp[a][0].created_at || ''));
+  $('v_list').innerHTML = revs.length ? revs.map((r, ri) => { const g = grp[r], cur = r === f.revisi, cat = g.find(x => x.catatan);
+    return `<div class="rv-h"><b>Revisi ${esc(r)}</b>${cur ? '<span class="badge b-ok">Berlaku saat ini</span>' : `<button class="del pos" onclick="jadikanBerlaku(${ri})">Jadikan berlaku</button>`}
+      ${g.find(x => x.tgl_berlaku) ? `<small style="color:var(--muted)">berlaku ${tgl(g.find(x => x.tgl_berlaku).tgl_berlaku)}</small>` : ''}${cat ? `<small style="color:var(--muted)">· ${esc(cat.catatan)}</small>` : ''}</div>` +
+      g.map(x => `<div class="fl"><span>${FMT[x.format] || '📎'}</span><span class="nm" title="${esc(x.nama_file)}">${esc(x.nama_file)}</span>
+        <small>${ukur(x.ukuran)}${x.tgl_file ? ' · diubah ' + tgl(x.tgl_file) : ''}${x.uploaded_by ? ' · ' + esc(x.uploaded_by) : ''}</small>
+        <button class="del pos" onclick="unduhFile('${x.id}')">Buka</button><button class="del" onclick="hapusFile('${x.id}')">Hapus</button></div>`).join(''); }).join('')
+    : '<div class="empty" style="padding:24px">Belum ada file template untuk form ini.</div>';
+}
+async function simpanVersi() {
+  const f = forms.find(x => x.id === verId), fl = [...$('v_files').files], rev = rapih($('v_rev').value);
+  if (!rev) return toastWarn('Revisi wajib diisi.');
+  if (!fl.length) return toastWarn('Pilih minimal satu file.');
+  const tb = $('v_tgl').value || null, cat = rapih($('v_cat').value) || null, uploaded = [], rows = [];
+  $('btnVersi').disabled = true;
+  try {
+    for (let i = 0; i < fl.length; i++) {
+      $('btnVersi').textContent = `Mengunggah ${i + 1}/${fl.length}...`;
+      const file = fl[i], path = await unggah(file, `template/${aman(f.kode)}/R${aman(rev)}`, uploaded);
+      rows.push({form_id:f.id, revisi:rev, format:formatDari(file.name), nama_file:file.name, path, ukuran:file.size,
+        tgl_file:new Date(file.lastModified).toLocaleDateString('sv-SE'), tgl_berlaku:tb, catatan:cat, uploaded_by:oleh()});
+    }
+    const { error } = await supabaseClient.from('iso_form_file').insert(rows); if (error) throw error;
+    if ($('v_set').checked && (rev !== f.revisi || (tb && tb !== f.tgl_berlaku))) {
+      const u = await supabaseClient.from('iso_form').update({revisi:rev, tgl_berlaku:tb || (rev === f.revisi ? f.tgl_berlaku : null)}).eq('id', f.id);
+      if (u.error) toastWarn('File tersimpan, tetapi revisi berlaku gagal diperbarui: ' + u.error.message);
+    }
+    toastOk(`${fl.length} file diunggah ke ${f.kode} revisi ${rev}.`); $('v_files').value = ''; await load(); renderVersi();
+    const nf = forms.find(x => x.id === verId); if (nf) $('v_rev').value = nf.revisi;
+  } catch (e) { console.error(e); await hapusStorage(uploaded).catch(() => {}); toastErr('Upload gagal. ' + (e.message || e)); }
+  finally { $('btnVersi').disabled = false; $('btnVersi').textContent = 'Upload'; }
+}
+async function jadikanBerlaku(ri) {
+  const rev = verRevs[ri]; if (rev === undefined) return;
+  const f = forms.find(x => x.id === verId), tb = (files.find(x => x.form_id === verId && x.revisi === rev && x.tgl_berlaku) || {}).tgl_berlaku || null;
+  if (!confirm(`Jadikan revisi ${rev} sebagai revisi yang berlaku untuk ${f.kode}?`)) return;
+  const { error } = await supabaseClient.from('iso_form').update({revisi:rev, tgl_berlaku:tb}).eq('id', verId);
+  if (error) return toastErr('Gagal memperbarui revisi. ' + error.message);
+  toastOk(`${f.kode} sekarang memakai revisi ${rev}.`); await load(); renderVersi();
+}
+async function hapusFile(id) {
+  const x = files.find(f => f.id === id); if (!x || !confirm(`Hapus file "${x.nama_file}" (revisi ${x.revisi})? File tidak bisa dikembalikan.`)) return;
+  try {
+    const { error } = await supabaseClient.from('iso_form_file').delete().eq('id', id); if (error) throw error;
+    await hapusStorage([x.path]).catch(console.error);
+    toastOk('File dihapus.'); await load(); renderVersi();
+  } catch (e) { console.error(e); toastErr('File tidak terhapus. ' + (e.message || e)); }
+}
+
+// ===== Arsip rekaman =====
+let rekEdit = null;   // {id, files:[...tersisa], hapus:[path]}
+function bukaRek(formId, id) {
+  const r = id ? rek.find(x => x.id === id) : null;
+  rekEdit = {id:id || null, files:r ? [...(r.files || [])] : [], hapus:[]};
+  const aktif = forms.filter(f => f.aktif || (r && f.id === r.form_id));
+  $('r_form').innerHTML = '<option value="">-- Pilih form --</option>' + aktif.map(f => `<option value="${f.id}">${esc(f.kode)} · ${esc(f.nama)}</option>`).join('');
+  $('r_form').value = r ? r.form_id : (formId || '');
+  $('r_title').textContent = r ? 'Edit Rekaman' : 'Catat Rekaman';
+  $('r_tgl').value = r ? r.tanggal : today(); $('r_ref').value = r ? r.no_ref || '' : ''; $('r_dep').value = r ? r.departemen || '' : ''; $('r_area').value = r ? r.area || '' : '';
+  $('r_ket').value = r ? r.keterangan || '' : ''; $('r_files').value = ''; renderExist(); $('ovRek').classList.add('show');
+}
+function renderExist() {
+  $('r_exist').innerHTML = rekEdit.files.map((x, i) => `<div class="fl"><span>${FMT[formatDari(x.nama)] || '📎'}</span><span class="nm">${esc(x.nama)}</span><small>${ukur(x.ukuran)}</small>
+    <button class="del" type="button" onclick="lepasLamp(${i})" title="Hapus lampiran">✕</button></div>`).join('');
+}
+function lepasLamp(i) { rekEdit.hapus.push(rekEdit.files[i].path); rekEdit.files.splice(i, 1); renderExist(); }
+async function simpanRek() {
+  const p = {form_id:$('r_form').value, tanggal:$('r_tgl').value, no_ref:rapih($('r_ref').value) || null, departemen:rapih($('r_dep').value) || null,
+    area:rapih($('r_area').value) || null, keterangan:$('r_ket').value.trim() || null};
+  if (!p.form_id || !p.tanggal) return toastWarn('Form dan tanggal wajib diisi.');
+  const f = forms.find(x => x.id === p.form_id), fl = [...$('r_files').files], uploaded = [];
+  $('btnRek').disabled = true;
+  try {
+    const baru = [];
+    for (let i = 0; i < fl.length; i++) {
+      $('btnRek').textContent = `Mengunggah ${i + 1}/${fl.length}...`;
+      baru.push({path:await unggah(fl[i], `rekaman/${aman(f.kode)}/${p.tanggal.slice(0, 4)}`, uploaded), nama:fl[i].name, ukuran:fl[i].size});
+    }
+    p.files = [...rekEdit.files, ...baru];
+    const { error } = rekEdit.id ? await supabaseClient.from('iso_rekaman').update(p).eq('id', rekEdit.id) : await supabaseClient.from('iso_rekaman').insert({...p, created_by:oleh()});
+    if (error) throw error;
+    await hapusStorage(rekEdit.hapus).catch(console.error);
+    tutup('ovRek'); toastOk(`Rekaman ${f.kode} tersimpan.`); await load();
+  } catch (e) { console.error(e); await hapusStorage(uploaded).catch(() => {}); toastErr('Rekaman tidak tersimpan. ' + (e.message || e)); }
+  finally { $('btnRek').disabled = false; $('btnRek').textContent = 'Simpan'; }
+}
+async function hapusRek(id) {
+  const r = rek.find(x => x.id === id), f = formMap()[r.form_id]; if (!r || !confirm(`Hapus rekaman ${f ? f.kode : ''} tanggal ${tgl(r.tanggal)} beserta lampirannya? Tidak bisa dikembalikan.`)) return;
+  try {
+    const { error } = await supabaseClient.from('iso_rekaman').delete().eq('id', id); if (error) throw error;
+    await hapusStorage((r.files || []).map(x => x.path)).catch(console.error);
+    toastOk('Rekaman dihapus.'); await load();
+  } catch (e) { console.error(e); toastErr('Rekaman tidak terhapus. ' + (e.message || e)); }
+}
+
+// ===== Upload massal =====
+let bulk = [];
+function analisaBulk(list) {
+  bulk = [...list].filter(f => !f.name.startsWith('~$') && ['doc', 'docx', 'xls', 'xlsx', 'xlsm', 'pdf'].includes(ext(f.name))).map(file => {
+    const k = normKode(file.name), f = k && forms.find(x => normKode(x.kode) === k);
+    const b = {file, formId:f ? f.id : '', rev:f ? f.revisi : '', include:false}; b.include = !!f && !dupBulk(b); return b; })
+    .sort((a, b) => a.file.name.localeCompare(b.file.name, undefined, {numeric:true}));
+  renderBulk();
+}
+const dupBulk = b => !!b.formId && files.some(x => x.form_id === b.formId && x.revisi === b.rev && x.nama_file === b.file.name);
+function renderBulk() {
+  const cocok = bulk.filter(b => b.formId).length, dup = bulk.filter(dupBulk).length, pakai = bulk.filter(b => b.include && b.formId).length;
+  $('bk_info').innerHTML = bulk.length ? `<b>${bulk.length}</b> file dibaca: <b>${cocok}</b> cocok dengan kode form${bulk.length - cocok ? `, <b>${bulk.length - cocok}</b> tidak dikenali (pilih form manual atau biarkan)` : ''}${dup ? `, <b>${dup}</b> sudah pernah diunggah` : ''}. Revisi diisi sesuai revisi berlaku form; ubah bila file ini revisi lain.`
+    : 'Belum ada file dipilih (hanya Word, Excel, dan PDF yang dibaca).';
+  $('bk_body').innerHTML = bulk.map((b, i) => `<tr><td><input type="checkbox" style="width:auto" ${b.include ? 'checked' : ''} ${b.formId ? '' : 'disabled'} onchange="bulk[${i}].include = this.checked; renderBulk()"></td>
+    <td style="word-break:break-word"><b>${esc(b.file.name)}</b><small>${ukur(b.file.size)}</small></td>
+    <td><select style="min-width:200px" onchange="bkForm(${i}, this.value)"><option value="">— tidak diunggah —</option>${forms.map(f => `<option value="${f.id}" ${f.id === b.formId ? 'selected' : ''}>${esc(f.kode)} · ${esc(f.nama)}</option>`).join('')}</select></td>
+    <td><span class="badge b-mute">${FMT[formatDari(b.file.name)]} ${formatDari(b.file.name)}</span></td>
+    <td><input style="width:80px" value="${esc(b.rev)}" ${b.formId ? '' : 'disabled'} onchange="bulk[${i}].rev = rapih(this.value); renderBulk()"></td>
+    <td>${!b.formId ? '<span class="badge b-out">Tidak cocok</span>' : dupBulk(b) ? '<span class="badge b-mute">Sudah ada</span>' : '<span class="badge b-ok">Baru</span>'}</td></tr>`).join('');
+  $('btnBulk').disabled = !pakai; $('btnBulk').textContent = pakai ? `Upload ${pakai} File` : 'Upload';
+}
+function bkForm(i, id) { const b = bulk[i], f = forms.find(x => x.id === id); b.formId = id; b.rev = f ? f.revisi : ''; b.include = !!f && !dupBulk(b); renderBulk(); }
+function bukaBulk() { bulk = []; $('bk_files').value = ''; $('bk_dir').value = ''; renderBulk(); $('ovBulk').classList.add('show'); }
+async function simpanBulk() {
+  const todo = bulk.filter(b => b.include && b.formId && b.rev), fm = formMap();
+  if (!todo.length) return toastWarn('Tidak ada file yang dipilih untuk diunggah.');
+  $('btnBulk').disabled = true; let ok = 0; const gagal = [];
+  for (let i = 0; i < todo.length; i++) {
+    const b = todo[i], f = fm[b.formId], up = [];
+    $('btnBulk').textContent = `Mengunggah ${i + 1}/${todo.length}...`;
+    try {
+      const path = await unggah(b.file, `template/${aman(f.kode)}/R${aman(b.rev)}`, up);
+      const { error } = await supabaseClient.from('iso_form_file').insert({form_id:f.id, revisi:b.rev, format:formatDari(b.file.name), nama_file:b.file.name, path, ukuran:b.file.size,
+        tgl_file:new Date(b.file.lastModified).toLocaleDateString('sv-SE'), uploaded_by:oleh()});
+      if (error) throw error; ok++;
+    } catch (e) { console.error(e); await hapusStorage(up).catch(() => {}); gagal.push(b.file.name + ' (' + (e.message || e) + ')'); }
+  }
+  tutup('ovBulk'); await load();
+  if (ok) toastOk(`${ok} file template berhasil diunggah.`);
+  if (gagal.length) toastErr(`${gagal.length} file gagal: ${gagal.slice(0, 3).join('; ')}${gagal.length > 3 ? '; ...' : ''}`);
+}
+
+// ===== Cetak & ekspor =====
+function cetak(jenis) {
+  const fm = formMap(), cnt = cntRek(), kop = ttl => `<div class="tt-head"><img src="images/logo-sda-global.png" alt="" onerror="this.remove()"><div class="tt-ttl"><h2>${ttl}</h2><div class="nodok">Dicetak ${tgl(today())}</div></div></div>`;
+  const foot = `<div class="tt-foot">Dicetak dari Sistem Internal${user.nama || user.username ? ' oleh ' + esc(user.nama || user.username) : ''}</div>`;
+  if (jenis === 'induk') {
+    const l = forms.filter(f => f.aktif);
+    $('paper').innerHTML = kop('DAFTAR INDUK FORMULIR') + `<table><thead><tr><th>No</th><th>Kode</th><th>Nama Form</th><th>Kategori</th><th>Rev.</th><th>Tgl Berlaku</th><th>PIC</th><th>Masa Simpan</th><th>Lokasi Simpan</th></tr></thead><tbody>` +
+      l.map((f, i) => `<tr><td class="c">${i + 1}</td><td><b>${esc(f.kode)}</b></td><td>${esc(f.nama)}</td><td>${esc(f.kategori || '')}</td><td class="c">${esc(f.revisi)}</td><td>${f.tgl_berlaku ? tgl(f.tgl_berlaku) : ''}</td><td>${esc(f.pic || '')}</td><td>${esc(f.retensi || '')}</td><td>${esc(f.lokasi_simpan || '')}</td></tr>`).join('') + `</tbody></table>` + foot;
+  } else {
+    const th = Number($('fTahunA').value) || thNow, m = {};
+    rek.forEach(r => { if (Number(r.tanggal.slice(0, 4)) !== th) return; (m[r.form_id] ??= Array(12).fill(0))[Number(r.tanggal.slice(5, 7)) - 1]++; });
+    $('paper').innerHTML = kop('REKAP REKAMAN FORMULIR TAHUN ' + th) + `<table><thead><tr><th>Kode</th><th>Nama Form</th><th>Rev.</th>${BLN.map(b => `<th class="c">${b}</th>`).join('')}<th class="c">Total</th></tr></thead><tbody>` +
+      forms.filter(f => f.aktif).map(f => { const a = m[f.id] || Array(12).fill(0); return `<tr><td><b>${esc(f.kode)}</b></td><td>${esc(f.nama)}</td><td class="c">${esc(f.revisi)}</td>${a.map(c => `<td class="c">${c || '-'}</td>`).join('')}<td class="c"><b>${a.reduce((x, y) => x + y, 0)}</b></td></tr>`; }).join('') + `</tbody></table>` + foot;
+  }
+  $('ovPrint').classList.add('show');
+}
+function ekspor() {
+  if (!window.XLSX) return toastErr('Pustaka Excel belum termuat. Periksa koneksi internet lalu muat ulang halaman.');
+  const fm = formMap(), cnt = cntRek(), wb = XLSX.utils.book_new();
+  const ind = forms.map(f => ({'Kode':f.kode, 'Nama Form':f.nama, 'Kategori':f.kategori || '', 'Revisi':f.revisi, 'Tgl Berlaku':f.tgl_berlaku || '', 'PIC':f.pic || '', 'Masa Simpan':f.retensi || '',
+    'Lokasi Simpan':f.lokasi_simpan || '', 'Status':f.aktif ? 'Aktif' : 'Non-aktif', 'Jumlah Rekaman':cnt[f.id] || 0, 'File Template':fileAktif(f).map(x => x.nama_file).join('; ')}));
+  const rk = rek.map(r => { const f = fm[r.form_id] || {}; return {'Tanggal':r.tanggal, 'Kode Form':f.kode || '', 'Nama Form':f.nama || '', 'No. Referensi':r.no_ref || '', 'Departemen':r.departemen || '', 'Area':r.area || '',
+    'Keterangan':r.keterangan || '', 'Lampiran':(r.files || []).map(x => x.nama).join('; '), 'Dicatat oleh':r.created_by || ''}; });
+  const s1 = XLSX.utils.json_to_sheet(ind), s2 = XLSX.utils.json_to_sheet(rk.length ? rk : [{'Tanggal':''}]);
+  s1['!cols'] = [10, 40, 24, 8, 12, 8, 14, 24, 10, 10, 50].map(w => ({wch:w}));
+  s2['!cols'] = [12, 10, 38, 24, 18, 14, 36, 50, 14].map(w => ({wch:w}));
+  XLSX.utils.book_append_sheet(wb, s1, 'Daftar Induk'); XLSX.utils.book_append_sheet(wb, s2, 'Rekaman');
+  XLSX.writeFile(wb, `Formulir-ISO_${today()}.xlsx`);
+}
+
+load();
+</script>
+</body>
+</html>

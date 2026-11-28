@@ -414,6 +414,17 @@
       <div class="go"><span>Buka modul</span><span class="arr">→</span></div>
     </a>
 
+    <a class="card" data-modul="iso" href="form-iso.html" style="--accent:#d4a24c; --accent-soft: rgba(212,162,76,0.14);">
+      <span class="tag">Audit</span>
+      <div class="icon-box">🗂️<span class="notif-badge" hidden></span></div>
+      <div>
+        <h2>Formulir ISO</h2>
+        <p>Daftar induk formulir FHCS, file template per revisi, dan arsip rekaman. Siap ditunjukkan saat audit.</p>
+      </div>
+      <div class="notif-line"></div>
+      <div class="go"><span>Buka modul</span><span class="arr">→</span></div>
+    </a>
+
   </div>
 
   <div class="footer-note">Data karyawan bersumber dari database yang sama untuk semua modul.</div>
@@ -530,6 +541,17 @@
       if (hcs) parts.push(hcs + ' menunggu HCS');
       if (nilai) parts.push(nilai + ' menunggu penilaian');
       return { count: hcs + nilai, text: '⏳ ' + parts.join(' · ') };
+    },
+    // Formulir ISO: form aktif yang belum punya file template (kesiapan audit)
+    iso: async () => {
+      const [f, t] = await Promise.all([
+        supabaseClient.from('iso_form').select('id').eq('aktif', true),
+        supabaseClient.from('iso_form_file').select('form_id')
+      ]);
+      if (f.error) throw f.error; if (t.error) throw t.error;
+      const ada = new Set((t.data || []).map(x => x.form_id));
+      const belum = (f.data || []).filter(x => !ada.has(x.id)).length;
+      return { count: belum, text: '📎 ' + belum + ' form belum punya file template' };
     },
     // Penilaian Tahunan: penilaian yang masih dalam proses approval
     penilaian: async () => {
