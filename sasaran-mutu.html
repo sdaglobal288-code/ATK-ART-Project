@@ -38,7 +38,7 @@ th{background:var(--p2);font-size:11px;text-transform:uppercase;letter-spacing:.
 <button class="b s" onclick="editMode()">Edit dokumen</button><button class="b s" onclick="cetak()">Cetak</button><button class="b s" onclick="ekspor()">Unduh Excel</button><span class="msg" id="msgL"></span></div>
 <div class="bar" id="barE" style="display:none"><button class="b s" onclick="kembali()">← Kembali</button><button class="b" onclick="simpan()">Simpan</button>
 <button class="b s" onclick="riwayat()">Riwayat</button><button class="b s" onclick="cetak()">Cetak</button><button class="b s r" onclick="hapus()">Hapus</button><span class="msg" id="msgE"></span></div>
-<div id="lv"><div id="smbox"></div><div class="card"><div class="tw"><table id="lt"></table></div></div></div>
+<div id="lv"><div class="card"><div class="tw"><table id="lt"></table></div></div></div>
 <div id="ui"></div><div class="hist" id="hist"></div></div>
 <div id="paper"></div>
 <script>
@@ -54,15 +54,12 @@ function set(p,v){const k=p.split('.');let o=DOC;for(let i=0;i<k.length-1;i++)o=
 let MODE='list';
 const num=v=>parseFloat(String(v||'').replace(',','.'));
 function renderList(){const d=DOC;
- if(!d||!ID){smbox.innerHTML='';lt.innerHTML='<tr><td class="mu" style="padding:30px;text-align:center">Belum ada dokumen pada tahun ini. Klik "+ Dokumen baru".</td></tr>';return}
- smbox.innerHTML=d.sasaran.map(x=>{const cap=(x.cap||[]),idx=cap.map((v,j)=>v?j:-1).filter(j=>j>=0),last=idx.length?cap[idx[idx.length-1]]:'—';
-  const det=idx.length?idx.map(j=>esc((d.cols[j]||{}).l||'')+': '+esc(cap[j])).join(' · '):'belum ada pencapaian terisi';
-  return `<div class="card smc"><div class="nm">Sasaran mutu: <b>${esc(x.nama)||'(belum diisi)'}</b><div class="mu">${x.sumber?'Dihitung otomatis dari '+esc(x.sumber):'Diisi manual'}${x.ket?' · '+esc(x.ket):''}</div></div><div>Target <b>${esc(x.target)||'—'}</b></div><div>Pencapaian <b>${esc(last)}</b> <span class="mu">(${det})</span></div></div>`}).join('');
+ if(!d||!ID){lt.innerHTML='<tr><td class="mu" style="padding:30px;text-align:center">Belum ada dokumen pada tahun ini. Klik "+ Dokumen baru".</td></tr>';return}
  lt.innerHTML='<thead><tr><th>No.</th><th>Sasaran mutu</th><th>Target</th>'+d.cols.map(c=>`<th>${esc(c.l)}</th>`).join('')+'<th>Keterangan</th><th>Status</th><th>Lampiran</th></tr></thead><tbody>'+
   d.sasaran.map((x,i)=>{const cap=x.cap||[],idx=cap.map((v,j)=>v?j:-1).filter(j=>j>=0),last=idx.length?cap[idx[idx.length-1]]:'',st=!last?'–':(num(last)>=num(x.target)?'OK':'Belum tercapai');
    return `<tr><td>${esc(x.no)}</td><td>${esc(x.nama)}</td><td>${esc(x.target)}</td>${d.cols.map((c,j)=>`<td>${esc(cap[j]||'–')}</td>`).join('')}<td>${esc(x.ket)}</td><td class="${st=='OK'?'ok':st=='–'?'':'no'}">${st}</td>
    <td>${(x.files||[]).length?(x.files).map((f,k)=>`<a href="#" onclick="bukaF(${i},${k});return false">📎 ${esc(f.nama)}</a>`).join('<br>'):'–'}</td></tr>`}).join('')+'</tbody>'}
-function show(){const e=MODE=='edit';barL.style.display=e?'none':'flex';barE.style.display=e?'flex':'none';lv.style.display=e?'none':'block';ui.style.display=e?'block':'none';hist.style.display='none';
+function show(){const e=MODE=='edit';barL.style.display=e?'none':'flex';barE.style.display=e?'flex':'none';lv.style.display=e?'none':'block';ui.style.display=e?'block':'none';hist.style.display='none';if(!e)info('');
  if(e)R();else renderList()}
 function editMode(){if(!ID)return info('Belum ada dokumen untuk diedit.',1);MODE='edit';show()}
 async function kembali(){if(JSON.stringify(DOC)!=ORIG&&!confirm('Perubahan belum disimpan akan dibuang. Lanjut?'))return;MODE='list';if(ID)await pilih(ID);else await init()}
