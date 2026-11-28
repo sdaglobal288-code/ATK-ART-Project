@@ -37,7 +37,7 @@ th{background:var(--p2);font-size:11px;text-transform:uppercase;letter-spacing:.
 <div class="bar" id="barL"><button class="b" onclick="baru()">+ Dokumen baru</button><select id="fy" onchange="gantiTahun()"></select><select id="sel" onchange="pilih(this.value)"></select>
 <button class="b s" onclick="editMode()">Edit dokumen</button><button class="b s" onclick="cetak()">Cetak</button><button class="b s" onclick="ekspor()">Unduh Excel</button><span class="msg" id="msgL"></span></div>
 <div class="bar" id="barE" style="display:none"><button class="b s" onclick="kembali()">← Kembali</button><button class="b" onclick="simpan()">Simpan</button>
-<button class="b s" onclick="riwayat()">Riwayat</button><button class="b s" onclick="cetak()">Cetak</button><button class="b s r" onclick="hapus()">Hapus</button><span class="msg" id="msgE"></span></div>
+<span class="msg" id="msgE"></span></div>
 <div id="lv"><div class="card"><div class="tw"><table id="lt"></table></div></div></div>
 <div id="ui"></div><div class="hist" id="hist"></div></div>
 <div id="paper"></div>
@@ -68,12 +68,14 @@ function ekspor(){if(!DOC)return;const d=DOC,A=[['No.','Sasaran mutu','Target',.
  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(A),'FQMR 018');XLSX.writeFile(wb,`FQMR018_${String(d.periode||'').replace(/[^\w-]+/g,'_')}.xlsx`)}
 const ah=e=>{e.style.height='auto';e.style.height=e.scrollHeight+'px'};
 const I=(p,v,ph='')=>`<input value="${esc(v)}" placeholder="${ph}" oninput="set('${p}',this.value)">`;
+const RO=v=>`<input value="${esc(v)}" readonly tabindex="-1" title="Terkunci" style="background:#eceff3;color:#6b7280;cursor:not-allowed">`;
+const ROT=v=>`<textarea rows=1 readonly tabindex="-1" title="Terkunci" style="background:#eceff3;color:#6b7280;cursor:not-allowed">${esc(v)}</textarea>`;
 const T=(p,v)=>`<textarea rows=1 oninput="set('${p}',this.value);ah(this)">${esc(v)}</textarea>`;
 function R(){const d=DOC;
  ui.innerHTML=`<div class="card"><h3>Informasi dokumen</h3><div class="grid">
-  <label>Departemen${I('departemen',d.departemen)}</label><label class="sp2">Periode${I('periode',d.periode)}</label><label>Revisi${I('revisi',d.revisi)}</label>
-  <label>Berlaku${I('berlaku',d.berlaku)}</label><label>No. formulir (NF)${I('nf',d.nf)}</label><label>Dibuat oleh (nama)${I('dibuat',d.dibuat)}</label><label>Disetujui oleh (nama)${I('disetujui',d.disetujui)}</label>
-  <label class="sp2">Distribusi${T('distribusi',d.distribusi)}</label></div></div>
+  <label>Departemen${I('departemen',d.departemen)}</label><label class="sp2">Periode${I('periode',d.periode)}</label><label>Revisi${RO(d.revisi)}</label>
+  <label>Berlaku${RO(d.berlaku)}</label><label>No. formulir (NF)${RO(d.nf)}</label><label>Dibuat oleh (nama)${I('dibuat',d.dibuat)}</label><label>Disetujui oleh (nama)${I('disetujui',d.disetujui)}</label>
+  <label class="sp2">Distribusi${ROT(d.distribusi)}</label></div></div>
  <div class="card"><h3>Sasaran mutu <span><button class="b s" onclick="tambahKol()">+ Kolom periode</button> <button class="b s" onclick="tambah('sasaran')">+ Sasaran mutu</button></span></h3><div class="tw"><table>
   <tr><th style="width:56px">No.</th><th>Sasaran mutu</th><th style="width:90px">Target</th>${d.cols.map((c,j)=>`<th style="width:150px">${I(`cols.${j}.l`,c.l)}<div class="dt"><input type="date" value="${esc(c.dari)}" title="Dihitung dari" oninput="set('cols.${j}.dari',this.value)"><input type="date" value="${esc(c.sampai)}" title="Sampai" oninput="set('cols.${j}.sampai',this.value)"></div><div class="sm"><a href="#" onclick="hpsKol(${j});return false">hapus kolom</a></div></th>`).join('')}<th style="width:200px">Keterangan</th><th style="width:210px">Sumber &amp; lampiran</th></tr>
   ${d.sasaran.map((s,i)=>`<tr><td>${I(`sasaran.${i}.no`,s.no)}</td><td>${T(`sasaran.${i}.nama`,s.nama)}</td><td>${I(`sasaran.${i}.target`,s.target)}</td>
