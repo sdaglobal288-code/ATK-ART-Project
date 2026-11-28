@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Isi Formulir ISO</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script src="supabase/config.js"></script>
+<script src="js/iso-forms.js"></script>
+<style>
+:root{--bg:#1c1410;--p:#2b2018;--p2:#241a13;--ln:#3d2f22;--tx:#f3ebe0;--mu:#a8967d;--ac:#d4a24c;--ok:#4dd0c4;--no:#e5708f}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.45 'Segoe UI',system-ui,sans-serif;padding:28px 24px 80px}
+.w{max-width:1300px;margin:0 auto}a{color:var(--ac);text-decoration:none}h1{margin:8px 0 2px;font-size:22px}.mu{color:var(--mu);font-size:13px}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:16px 0}
+input,select,textarea{background:var(--p2);border:1px solid var(--ln);color:var(--tx);padding:9px 11px;border-radius:8px;font:inherit;width:100%}
+.bar select,.bar input{width:auto}
+.b{background:linear-gradient(135deg,#e2b865,#c98a2e);color:#241a12;border:0;padding:9px 16px;border-radius:8px;font-weight:700;cursor:pointer}
+.b.s{background:transparent;border:1px solid var(--ln);color:var(--tx);padding:5px 10px;font-weight:500;font-size:12px}
+.card{background:var(--p);border:1px solid var(--ln);border-radius:12px;overflow-x:auto;margin-bottom:18px}
+table{width:100%;border-collapse:collapse;min-width:760px}th,td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--ln);font-size:12.5px}
+th{background:var(--p2);color:var(--mu);font-size:11px;text-transform:uppercase}
+.ok{color:var(--ok);font-weight:700}.no{color:var(--no);font-weight:700}
+.sm{padding:14px 18px;display:flex;gap:28px;flex-wrap:wrap;align-items:center}.sm b{font-size:26px}
+.ov{position:fixed;inset:0;background:rgba(10,6,3,.75);display:none;justify-content:center;align-items:flex-start;padding:28px 14px;overflow:auto;z-index:9}
+.md{background:var(--p);border:1px solid var(--ln);border-radius:14px;padding:22px;width:100%;max-width:640px}
+.md label{display:block;font-size:12px;color:var(--mu);margin:12px 0 4px}
+.hist div{padding:8px 0;border-bottom:1px solid var(--ln);font-size:12.5px}
+</style></head><body><div class="w">
+<a href="form-iso.html">← Formulir ISO</a>
+<h1 id="jd">…</h1><div class="mu" id="sub"></div>
+<div class="bar"><button class="b" onclick="buka()">+ Isi form baru</button>
+ <select id="fy" onchange="muat()"></select><select id="fp" onchange="muat()"></select>
+ <button class="b s" onclick="ekspor()">Unduh Excel</button></div>
+<div id="smbox"></div>
+<div class="card"><table><thead id="th"></thead><tbody id="tb"></tbody></table></div>
+</div>
+<div class="ov" id="ov"><div class="md" id="md"></div></div>
+<script>
+const KODE=new URLSearchParams(location.search).get('f')||'FHCS 001', DEF=ISO_FORMS[KODE];
+const U=JSON.parse(sessionStorage.getItem('user')||'null'); if(!U) location.href='login.html';
+const WHO=U?(U.nama||U.username):'', esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const tgl=d=>d?new Date(d+'T00:00').toLocaleDateString('id-ID',{day:'2-digit',month:'short',year:'numeric'}):'';
+const PER={'Tahun penuh':[0,11],'Jan–Mar':[0,2],'Apr–Jun':[3,5],'Jul–Sep':[6,8],'Okt–Des':[9,11]};
+let rows=[], cur=null;
+function addM(d,n){const x=new Date(d+'T00:00');x.setMonth(x.getMonth()+n);return x.toISOString().slice(0,10)}
+function statusSM(r){const d=r.data; if(!DEF.sm||!d.tgl_pengajuan) return null; const batas=addM(d.tgl_pengajuan,DEF.sm.bulanBatas);
+ return {batas, st:!d.tgl_masuk?'Belum':(d.tgl_masuk<=batas?'OK':'Tidak OK')}}
+function init(){ if(!DEF){document.body.innerHTML='Form '+esc(KODE)+' belum didigitalkan.';return}
+ jd.textContent=KODE+' – '+DEF.nama; sub.textContent='Diisi langsung di sistem; setiap perubahan tercatat (siapa, kapan, apa).';
+ const y=new Date().getFullYear(); fy.innerHTML=[y+1,y,y-1,y-2].map(v=>`<option ${v==y?'selected':''}>${v}</option>`).join('');
+ fp.innerHTML=Object.keys(PER).map(v=>`<option>${v}</option>`).join('');
+ th.innerHTML='<tr><th>Tanggal</th>'+DEF.fields.filter(f=>f.list).map(f=>`<th>${esc(f.label.split(' (')[0])}</th>`).join('')+(DEF.sm?'<th>Batas (3 bln)</th><th>Status</th>':'')+'<th>Lampiran</th><th></th></tr>'; muat() }
+async function muat(){ const [a,b]=PER[fp.value], y=+fy.value, p=n=>String(n+1).padStart(2,'0');
+ const s=`${y}-${p(a)}-01`, e=new Date(y,b+1,0).toISOString().slice(0,10);
+ const {data,error}=await supabaseClient.from('iso_isian').select('*').eq('form_kode',KODE).gte('tanggal',s).lte('tanggal',e).order('tanggal',{ascending:true});
+ if(error){tb.innerHTML=`<tr><td colspan=9>Gagal memuat: ${esc(error.message)}. Pastikan sql/iso_isian_schema.sql sudah dijalankan.</td></tr>`;return}
+ rows=data||[]; tb.innerHTML=rows.length?rows.map((r,i)=>{const t=statusSM(r),d=r.data;
+  return `<tr><td>${tgl(r.tanggal)}</td>`+DEF.fields.filter(f=>f.list).map(f=>`<td>${esc(f.t=='date'?tgl(d[f.k]):d[f.k])}</td>`).join('')+
+  (t?`<td>${tgl(t.batas)}</td><td class="${t.st=='OK'?'ok':t.st=='Belum'?'':'no'}">${t.st}</td>`:'')+
+  `<td>${(r.files||[]).length?'📎 '+r.files.length:'–'}</td><td><button class="b s" onclick="buka(${i})">Buka</button> <button class="b s" onclick="cetak(${i})">Cetak</button></td></tr>`}).join(''):'<tr><td colspan=9 class="mu" style="padding:30px;text-align:center">Belum ada isian pada periode ini.</td></tr>';
+ const st=rows.map(statusSM).filter(Boolean), ok=st.filter(x=>x.st=='OK').length, sel=st.filter(x=>x.st!='Belum').length;
+ smbox.innerHTML=DEF.sm?`<div class="card sm"><div>Sasaran mutu: <b>${esc(DEF.sm.nama)}</b><div class="mu">Dihitung otomatis dari form ini</div></div><div>Target <b>${DEF.sm.target*100}%</b></div><div>Pencapaian <b>${sel?Math.round(ok/sel*100)+'%':'–'}</b> <span class="mu">(${ok} OK dari ${sel} selesai, ${st.length-sel} belum realisasi)</span></div></div>`:'' }
+function buka(i){ cur=i==null?null:rows[i]; const d=cur?cur.data:{};
+ md.innerHTML=`<h2 style="margin:0">${KODE} – ${esc(DEF.nama)}</h2>`+DEF.fields.map(f=>`<label>${esc(f.label)}${f.req?' *':''}</label>`+
+  (f.t=='textarea'?`<textarea id="f_${f.k}" rows=3>${esc(d[f.k])}</textarea>`:f.t=='select'?`<select id="f_${f.k}"><option></option>${f.opts.map(o=>`<option ${d[f.k]==o?'selected':''}>${o}</option>`).join('')}</select>`:
+  `<input id="f_${f.k}" type="${f.t}" value="${esc(d[f.k])}">`)).join('')+
+  `<label>Lampiran (bukti / scan pendukung)</label><input type="file" id="fl" multiple>`+
+  (cur&&(cur.files||[]).length?`<div class="mu" style="margin-top:6px">${cur.files.map((f,j)=>`<a href="#" onclick="unduh(${j});return false">📎 ${esc(f.nama)}</a>`).join(' · ')}</div>`:'')+
+  `<div style="display:flex;gap:8px;margin-top:18px"><button class="b" onclick="simpan()">Simpan</button><button class="b s" onclick="tutup()">Batal</button>`+
+  (cur?`<button class="b s" onclick="riwayat()">Riwayat</button><button class="b s" style="margin-left:auto;color:var(--no)" onclick="hapus()">Hapus</button>`:'')+`</div><div id="hs" class="hist"></div>`; ov.style.display='flex' }
+const tutup=()=>ov.style.display='none';
+async function simpan(){ const data={}; for(const f of DEF.fields){const v=document.getElementById('f_'+f.k).value.trim(); if(f.req&&!v) return alert(f.label+' wajib diisi'); if(v) data[f.k]=f.t=='number'?+v:v}
+ const files=[...(cur?.files||[])]; for(const fl of document.getElementById('fl').files){ const path=`isian/${KODE.replace(' ','')}/${Date.now()}_${fl.name.replace(/[^\w.\-]/g,'_')}`;
+  const {error}=await supabaseClient.storage.from('iso-forms').upload(path,fl); if(error) return alert('Gagal unggah '+fl.name+': '+error.message); files.push({path,nama:fl.name,ukuran:fl.size}) }
+ const tg=data[DEF.dateKey]||new Date().toISOString().slice(0,10), now={tanggal:tg,data,files,updated_by:WHO,updated_at:new Date().toISOString()};
+ let id=cur?.id, q; if(cur) q=await supabaseClient.from('iso_isian').update(now).eq('id',id).select().single();
+ else q=await supabaseClient.from('iso_isian').insert({...now,form_kode:KODE,created_by:WHO}).select().single();
+ if(q.error) return alert('Gagal simpan: '+q.error.message);
+ await supabaseClient.from('iso_isian_log').insert({isian_id:q.data.id,form_kode:KODE,aksi:cur?'Ubah':'Buat',oleh:WHO,sebelum:cur?cur.data:null,sesudah:data});
+ tutup(); muat() }
+async function hapus(){ if(!confirm('Hapus isian ini? Penghapusan tetap tercatat di riwayat.')) return;
+ await supabaseClient.from('iso_isian_log').insert({isian_id:cur.id,form_kode:KODE,aksi:'Hapus',oleh:WHO,sebelum:cur.data,sesudah:null});
+ await supabaseClient.from('iso_isian').delete().eq('id',cur.id); tutup(); muat() }
+async function riwayat(){ const {data}=await supabaseClient.from('iso_isian_log').select('*').eq('isian_id',cur.id).order('waktu',{ascending:false});
+ hs.innerHTML='<h3>Riwayat perubahan</h3>'+(data||[]).map(l=>{const a=l.sebelum||{},b=l.sesudah||{},ch=[...new Set([...Object.keys(a),...Object.keys(b)])].filter(k=>a[k]!=b[k]).map(k=>{const f=DEF.fields.find(x=>x.k==k);return `${esc(f?f.label.split(' (')[0]:k)}: ${esc(a[k]??'–')} → ${esc(b[k]??'–')}`});
+  return `<div><b>${l.aksi}</b> oleh ${esc(l.oleh)} · <span class="mu">${new Date(l.waktu).toLocaleString('id-ID')}</span>${l.aksi=='Ubah'?'<br>'+ch.join('<br>'):''}</div>`}).join('') }
+async function unduh(j){ const {data}=await supabaseClient.storage.from('iso-forms').createSignedUrl(cur.files[j].path,120); if(data) window.open(data.signedUrl) }
+function cetak(i){ const r=rows[i],d=r.data,w=window.open('','_blank');
+ w.document.write(`<title>${KODE}</title><body style="font:13px Arial;padding:30px"><table style="width:100%;border-collapse:collapse;margin-bottom:16px" border=1 cellpadding=8><tr><td><b>PT. SDA GLOBAL</b></td><td style="text-align:center"><b>${esc(DEF.nama.toUpperCase())}</b></td><td>${KODE}</td></tr></table><table style="width:100%;border-collapse:collapse" border=1 cellpadding=8>`+
+  DEF.fields.map(f=>`<tr><td width=35%>${esc(f.label)}</td><td>${esc(f.t=='date'?tgl(d[f.k]):d[f.k])}</td></tr>`).join('')+`</table><p style="margin-top:40px;font-size:11px;color:#666">Dicetak dari sistem ${new Date().toLocaleString('id-ID')} oleh ${esc(WHO)}</p><script>print()<\/script>`); w.document.close() }
+function ekspor(){ const H=['Tanggal',...DEF.fields.map(f=>f.label)].concat(DEF.sm?['Batas','Status']:[]);
+ const A=[H,...rows.map(r=>{const t=statusSM(r);return [r.tanggal,...DEF.fields.map(f=>r.data[f.k]??''),...(t?[t.batas,t.st]:[])]})];
+ const wb=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(A),'Lampiran'); XLSX.writeFile(wb,`${KODE.replace(' ','')}_${fy.value}_${fp.value}.xlsx`) }
+init();
+</script></body></html>
