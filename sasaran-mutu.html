@@ -22,8 +22,10 @@ table{border-collapse:collapse;width:100%}td,th{border:1px solid #000;padding:0;
 .add{margin:6px 18px;font:12px 'Segoe UI',sans-serif}
 .hist{background:#fff;width:1080px;max-width:calc(100% - 24px);margin:0 auto;padding:14px 18px;border-radius:8px;font-size:13px;display:none}
 .hist div{padding:7px 0;border-bottom:1px solid #e5e7eb}
+html.emb .tool>a{display:none}
 @media print{@page{size:A4 landscape;margin:8mm}body{background:#fff}.np,.tool,.hist{display:none!important}.paper{margin:0;width:100%;max-width:none}}
 </style></head><body>
+<script>if(self!==top)document.documentElement.classList.add('emb')</script>
 <div class="tool np"><a href="form-iso.html">← Formulir ISO</a>
  <select id="sel" onchange="pilih(this.value)"></select>
  <button class="btn g" onclick="baru()">+ Dokumen baru</button><button class="btn" onclick="simpan()">Simpan</button>

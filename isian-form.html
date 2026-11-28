@@ -6,9 +6,9 @@
 <script src="supabase/config.js"></script>
 <script src="js/iso-forms.js"></script>
 <style>
-:root{--bg:#1c1410;--p:#2b2018;--p2:#241a13;--ln:#3d2f22;--tx:#f3ebe0;--mu:#a8967d;--ac:#d4a24c;--ok:#4dd0c4;--no:#e5708f}
+:root{--bg:#eef1f5;--p:#ffffff;--p2:#f6f8fa;--ln:#dfe3e8;--tx:#1f2937;--mu:#6b7280;--ac:#b4690e;--ok:#0f766e;--no:#be123c}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.45 'Segoe UI',system-ui,sans-serif;padding:28px 24px 80px}
-.w{max-width:1300px;margin:0 auto}a{color:var(--ac);text-decoration:none}h1{margin:8px 0 2px;font-size:22px}.mu{color:var(--mu);font-size:13px}
+.w{max-width:1300px;margin:0 auto}html.emb .bk{display:none}html.emb body{padding-top:18px}a{color:var(--ac);text-decoration:none}h1{margin:8px 0 2px;font-size:22px}.mu{color:var(--mu);font-size:13px}
 .bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:16px 0}
 input,select,textarea{background:var(--p2);border:1px solid var(--ln);color:var(--tx);padding:9px 11px;border-radius:8px;font:inherit;width:100%}
 .bar select,.bar input{width:auto}
@@ -19,12 +19,12 @@ table{width:100%;border-collapse:collapse;min-width:760px}th,td{padding:10px 12p
 th{background:var(--p2);color:var(--mu);font-size:11px;text-transform:uppercase}
 .ok{color:var(--ok);font-weight:700}.no{color:var(--no);font-weight:700}
 .sm{padding:14px 18px;display:flex;gap:28px;flex-wrap:wrap;align-items:center}.sm b{font-size:26px}
-.ov{position:fixed;inset:0;background:rgba(10,6,3,.75);display:none;justify-content:center;align-items:flex-start;padding:28px 14px;overflow:auto;z-index:9}
+.ov{position:fixed;inset:0;background:rgba(15,27,45,.55);display:none;justify-content:center;align-items:flex-start;padding:28px 14px;overflow:auto;z-index:9}
 .md{background:var(--p);border:1px solid var(--ln);border-radius:14px;padding:22px;width:100%;max-width:640px}
 .md label{display:block;font-size:12px;color:var(--mu);margin:12px 0 4px}
 .hist div{padding:8px 0;border-bottom:1px solid var(--ln);font-size:12.5px}
-</style></head><body><div class="w">
-<a href="form-iso.html">← Formulir ISO</a>
+</style></head><body><script>if(self!==top)document.documentElement.classList.add('emb')</script><div class="w">
+<a href="form-iso.html" class="bk">← Formulir ISO</a>
 <h1 id="jd">…</h1><div class="mu" id="sub"></div>
 <div class="bar"><button class="b" onclick="buka()">+ Isi form baru</button>
  <select id="fy" onchange="muat()"></select><select id="fp" onchange="muat()"></select>
