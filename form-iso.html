@@ -7,6 +7,8 @@
 aside{width:272px;flex:none;background:var(--nav);color:#cbd5e1;display:flex;flex-direction:column;height:100vh;position:sticky;top:0}
 .brand{padding:20px 20px 14px;display:flex;gap:12px;align-items:center;border-bottom:1px solid #22344f}
 .brand img{height:26px;width:84px;object-fit:contain;background:#fff;border-radius:6px;padding:4px 6px}.brand b{display:block;color:#fff;font-size:15px;white-space:nowrap}.brand small{white-space:nowrap}.brand small{color:#8aa0bd;font-size:11.5px}
+.back{display:block;margin:14px 16px 0;padding:10px 14px;background:var(--nav2);border:1px solid #2a3f5e;border-radius:8px;color:#fff;text-decoration:none;font-size:13.5px;font-weight:600}.back:hover{border-color:var(--ac);color:var(--ac)}
+.tb{background:#0f1b2d;color:#fff;text-decoration:none;font-size:13px;font-weight:600;padding:8px 14px;border-radius:8px}.tb:hover{background:#1d3557}
 .srch{padding:14px 16px 6px}.srch input{width:100%;background:var(--nav2);border:1px solid #2a3f5e;color:#fff;padding:9px 12px;border-radius:8px;font:inherit;font-size:13px}.srch input::placeholder{color:#7f93ad}
 nav{flex:1;overflow:auto;padding:6px 10px 16px}.grp{font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;color:#7f93ad;padding:16px 10px 6px;font-weight:700}
 nav a{display:flex;gap:10px;align-items:center;padding:9px 10px;border-radius:8px;color:#cbd5e1;text-decoration:none;font-size:13.5px;cursor:pointer;border-left:3px solid transparent}
@@ -30,9 +32,10 @@ main{flex:1;min-width:0;display:flex;flex-direction:column;height:100vh}
 @media(max-width:860px){aside{position:fixed;z-index:20;left:-290px;transition:.2s}aside.open{left:0}.burger{display:block}#home{padding:20px 16px}}
 </style></head><body>
 <aside id="sb"><div class="brand"><img src="images/logo-sda-global.png" alt=""><div><b>Formulir ISO</b><small>PT. SDA Global · HCS</small></div></div>
+<a class="back" href="pilih-modul.html">← Kembali ke Pilih Modul</a>
 <div class="srch"><input id="q" placeholder="Cari form…" oninput="menu()"></div><nav id="nav"></nav>
 <div class="foot"><a href="pilih-modul.html">← Kembali ke pilih modul</a></div></aside>
-<main><div class="top"><button class="burger" onclick="sb.classList.toggle('open')">☰</button><h2 id="ttl">Beranda</h2><span class="bc" id="bc"></span><span class="sp"></span><span class="usr" id="usr"></span></div>
+<main><div class="top"><button class="burger" onclick="sb.classList.toggle('open')">☰</button><h2 id="ttl">Beranda</h2><span class="bc" id="bc"></span><span class="sp"></span><span class="usr" id="usr"></span><a class="tb" href="pilih-modul.html">⌂ Pilih Modul</a></div>
 <div id="home"></div><iframe id="fr" title="Form"></iframe></main>
 <script>
 // DAFTAR MENU. Form baru = tambahkan satu baris di sini (setelah halamannya dibuat).
