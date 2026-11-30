@@ -464,7 +464,7 @@
 <body>
 <div class="content">
   <h2>📊 Master Sasaran Mutu</h2>
-  <p class="page-subtitle">Sasaran mutu per departemen: target, periode (3 atau 6 bulan), dan pencapaian per periode. Dasar formulir FQMR 018.</p>
+  <p class="page-subtitle">Sasaran mutu per departemen: target dan periode (3 atau 6 bulan). Dasar formulir FQMR 018.</p>
   <br>
   <div class="toolbar">
     <button class="btn-dashboard" onclick="location.href='pilih-modul.html'">← Kembali ke Pilih Modul</button>
@@ -479,13 +479,12 @@
     <h3>Daftar Sasaran Mutu <span class="total-badge" id="totalBadge">0 item</span></h3>
     <div class="filter">
       <select id="fDept"></select>
-      <select id="fTahun" title="Tahun pencapaian"></select>
       <input type="text" id="cari" class="search-box" placeholder="🔍 Cari sasaran mutu...">
     </div>
     <div class="table-wrap">
       <table id="tableSM">
-        <thead><tr><th width="50">No.</th><th width="120">Departemen</th><th>Sasaran mutu</th><th width="90">Target</th><th width="100">Periode</th><th>Pencapaian</th><th width="130">Status</th><th width="170">Aksi</th></tr></thead>
-        <tbody><tr><td colspan="8" class="loading-state"><span class="spinner"></span> Memuat data...</td></tr></tbody>
+        <thead><tr><th width="50">No.</th><th width="120">Departemen</th><th>Sasaran mutu</th><th width="90">Target</th><th width="100">Periode</th><th width="170">Aksi</th></tr></thead>
+        <tbody><tr><td colspan="6" class="loading-state"><span class="spinner"></span> Memuat data...</td></tr></tbody>
       </table>
     </div>
   </div>
