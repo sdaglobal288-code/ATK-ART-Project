@@ -34,7 +34,7 @@ th{background:var(--p2);font-size:11px;text-transform:uppercase;letter-spacing:.
 <script>if(self!==top)document.documentElement.classList.add('emb')</script>
 <div class="w"><a class="bk" href="form-iso.html">← Formulir ISO</a>
 <h1>FQMR 018 – Sasaran Mutu Departemen</h1><div class="mu">Isi di sini; tampilan kertas resmi muncul otomatis saat dicetak. Setiap perubahan tercatat.</div>
-<div class="bar" id="barL"><button class="b" onclick="baru()">+ Dokumen baru</button><select id="fy" onchange="gantiTahun()"></select><select id="sel" onchange="pilih(this.value)"></select>
+<div class="bar" id="barL"><button class="b" onclick="baru()">+ Dokumen baru</button><select id="fy" onchange="gantiTahun()"></select><select id="sel" onchange="pilih(this.value)" style="display:none"></select>
 <button class="b s" onclick="editMode()">Edit dokumen</button><button class="b s" onclick="cetak()">Cetak</button><button class="b s" onclick="ekspor()">Unduh Excel</button><span class="msg" id="msgL"></span></div>
 <div class="bar" id="barE" style="display:none"><button class="b s" onclick="kembali()">← Kembali</button><button class="b" onclick="simpan()">Simpan</button>
 <span class="msg" id="msgE"></span></div>
@@ -53,9 +53,10 @@ const baruDoc=()=>({departemen:'HCS',periode:`Januari - Desember ${Y}`,cols:[{l:
 function set(p,v){const k=p.split('.');let o=DOC;for(let i=0;i<k.length-1;i++)o=o[k[i]];o[k[k.length-1]]=v}
 let MODE='list';
 const num=v=>parseFloat(String(v||'').replace(',','.'));
+const tgl=v=>new Date(v+'T00:00').toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'});
 function renderList(){const d=DOC;
  if(!d||!ID){lt.innerHTML='<tr><td class="mu" style="padding:30px;text-align:center">Belum ada dokumen pada tahun ini. Klik "+ Dokumen baru".</td></tr>';return}
- lt.innerHTML='<thead><tr><th>No.</th><th>Sasaran mutu</th><th>Target</th>'+d.cols.map(c=>`<th>${esc(c.l)}</th>`).join('')+'<th>Keterangan</th><th>Status</th><th>Lampiran</th></tr></thead><tbody>'+
+ lt.innerHTML='<thead><tr><th>No.</th><th>Sasaran mutu</th><th>Target</th>'+d.cols.map(c=>`<th>${esc(c.l)}${c.dari&&c.sampai?`<div class="mu" style="font-weight:400;text-transform:none;letter-spacing:0;font-size:11px">${tgl(c.dari)} – ${tgl(c.sampai)}</div>`:''}</th>`).join('')+'<th>Keterangan</th><th>Status</th><th>Lampiran</th></tr></thead><tbody>'+
   d.sasaran.map((x,i)=>{const cap=x.cap||[],idx=cap.map((v,j)=>v?j:-1).filter(j=>j>=0),last=idx.length?cap[idx[idx.length-1]]:'',st=!last?'–':(num(last)>=num(x.target)?'OK':'Belum tercapai');
    return `<tr><td>${esc(x.no)}</td><td>${esc(x.nama)}</td><td>${esc(x.target)}</td>${d.cols.map((c,j)=>`<td>${esc(cap[j]||'–')}</td>`).join('')}<td>${esc(x.ket)}</td><td class="${st=='OK'?'ok':st=='–'?'':'no'}">${st}</td>
    <td>${(x.files||[]).length?(x.files).map((f,k)=>`<a href="#" onclick="bukaF(${i},${k});return false">📎 ${esc(f.nama)}</a>`).join('<br>'):'–'}</td></tr>`}).join('')+'</tbody>'}

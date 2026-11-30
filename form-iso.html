@@ -34,15 +34,13 @@ main{flex:1;min-width:0;display:flex;flex-direction:column;height:100vh}
 <aside id="sb"><div class="brand"><img src="images/logo-sda-global.png" alt=""><div><b>Formulir ISO</b><small>PT. SDA Global · HCS</small></div></div>
 <a class="back" href="pilih-modul.html">← Kembali ke Pilih Modul</a>
 <div class="srch"><input id="q" placeholder="Cari form…" oninput="menu()"></div><nav id="nav"></nav>
-<div class="foot"><a href="pilih-modul.html">← Kembali ke pilih modul</a></div></aside>
+</aside>
 <main><div class="top"><button class="burger" onclick="sb.classList.toggle('open')">☰</button><h2 id="ttl">Beranda</h2><span class="bc" id="bc"></span><span class="sp"></span><span class="usr" id="usr"></span></div>
 <div id="home"></div><iframe id="fr" title="Form"></iframe></main>
 <script>
 // DAFTAR MENU. Form baru = tambahkan satu baris di sini (setelah halamannya dibuat).
 const MENU=[
- {grup:'Sasaran Mutu',item:[{id:'fqmr-018',kode:'FQMR 018',nama:'Sasaran Mutu Departemen',desc:'Target dan pencapaian departemen per periode, lengkap dengan lampiran bukti.',url:'sasaran-mutu.html'}]},
- {grup:'Rekrutmen & Kepegawaian',item:[{id:'fhcs-001',kode:'FHCS 001',nama:'Permintaan Tenaga Karyawan',desc:'Permintaan karyawan baru; menjadi dasar sasaran mutu Recruitment.',url:'isian-form.html?f=FHCS%20001'}]},
- {grup:'Kehadiran & Disiplin',item:[{id:'fhcs-004',kode:'FHCS 004',nama:'Izin Keluar Kantor',desc:'Pencatatan izin keluar kantor karyawan.',url:'isian-form.html?f=FHCS%20004'}]}
+ {grup:'Sasaran Mutu',item:[{id:'fqmr-018',kode:'FQMR 018',nama:'Sasaran Mutu Departemen',desc:'Target dan pencapaian departemen per periode, lengkap dengan lampiran bukti.',url:'sasaran-mutu.html'}]}
 ];
 const U=JSON.parse(sessionStorage.getItem('user')||'null'); if(!U) location.href='login.html';
 usr.textContent=U?(U.nama||U.username):'';
