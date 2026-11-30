@@ -1,6 +1,6 @@
 // =====================================
 // MASTER SASARAN MUTU (FQMR 018)
-// Tabel: master_sasaran_mutu, sasaran_mutu_capaian (sql/master_sasaran_mutu_schema.sql)
+// Tabel: master_sasaran_mutu (sql/master_sasaran_mutu_schema.sql)
 // =====================================
 const user = JSON.parse(sessionStorage.getItem("user"));
 if (!user) location.href = "login.html";
@@ -9,15 +9,7 @@ const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "
 const norm = s => String(s ?? "").replace(/\s+/g, " ").trim();
 const num = v => parseFloat(String(v ?? "").replace("%", "").replace(",", "."));
 
-// label kolom periode: 6 bulan = 2 kolom, 3 bulan = 4 kolom
-const BLN = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
-function kolom(bulan) {
-  const n = 12 / bulan;
-  return Array.from({ length: n }, (_, i) => ({ ke: i + 1, label: `${BLN[i * bulan]}–${BLN[i * bulan + bulan - 1]}` }));
-}
-
-let SM = [], CAP = {}, editId = null;      // CAP["sasaranId|tahun|ke"] = {nilai}
-const Y = new Date().getFullYear();
+let SM = [], editId = null;
 
 function tutup() { $("modalSM").classList.remove("active"); editId = null; }
 $("modalSM").addEventListener("click", e => { if (e.target === $("modalSM")) tutup(); });
@@ -26,56 +18,32 @@ document.addEventListener("keydown", e => { if (e.key === "Escape") tutup(); });
 async function muat() {
   const a = await supabaseClient.from("master_sasaran_mutu").select("*").order("urutan", { ascending: true });
   if (a.error) {
-    $("tableSM").querySelector("tbody").innerHTML = `<tr><td colspan="8" class="empty-state">⚠ Gagal memuat: ${esc(a.error.message)}<br>Sudah menjalankan sql/master_sasaran_mutu_schema.sql?</td></tr>`;
+    $("tableSM").querySelector("tbody").innerHTML = `<tr><td colspan="6" class="empty-state">⚠ Gagal memuat: ${esc(a.error.message)}<br>Sudah menjalankan sql/master_sasaran_mutu_schema.sql?</td></tr>`;
     return;
   }
   SM = a.data || [];
-  const b = await supabaseClient.from("sasaran_mutu_capaian").select("*");
-  CAP = {}; (b.data || []).forEach(r => CAP[`${r.sasaran_id}|${r.tahun}|${r.periode_ke}`] = r);
-  // filter departemen & tahun
+  // filter departemen
   const dept = [...new Set(SM.map(x => x.departemen))].sort(), pd = $("fDept").value;
   $("fDept").innerHTML = `<option value="">Semua departemen</option>` + dept.map(d => `<option ${d === pd ? "selected" : ""}>${esc(d)}</option>`).join("");
-  const ty = [...new Set([Y, ...(b.data || []).map(r => r.tahun)])].sort().reverse(), pt = $("fTahun").value || String(Y);
-  $("fTahun").innerHTML = ty.map(t => `<option ${String(t) === pt ? "selected" : ""}>${t}</option>`).join("");
   let dl = [...dept];
   try { const d = await supabaseClient.from("master_departemen").select("nama_departemen"); dl = [...new Set([...dl, ...(d.data || []).map(x => x.nama_departemen)])]; } catch (e) {}
   $("dlDept").innerHTML = dl.map(x => `<option value="${esc(x)}">`).join("");
   gambar();
 }
 
-function status(x, tahun) {
-  const ks = kolom(x.periode_bulan).map(k => CAP[`${x.id}|${tahun}|${k.ke}`]?.nilai).filter(v => v !== undefined && v !== null && v !== "");
-  if (!ks.length) return "–";
-  return num(ks[ks.length - 1]) >= num(x.target) ? "OK" : "Belum tercapai";
-}
-const kelas = (nilai, target) => !nilai ? "" : (num(nilai) >= num(target) ? "ok" : "no");
-
 function gambar() {
-  const q = $("cari").value.trim().toLowerCase(), d = $("fDept").value, tahun = $("fTahun").value || String(Y);
+  const q = $("cari").value.trim().toLowerCase(), d = $("fDept").value;
   const list = SM.filter(x => (!d || x.departemen === d) && (!q || x.nama.toLowerCase().includes(q)));
   $("totalBadge").textContent = `${list.length} item`;
   const tb = $("tableSM").querySelector("tbody");
-  if (!list.length) { tb.innerHTML = `<tr><td colspan="8" class="empty-state">${SM.length ? "Tidak ada yang cocok." : "Belum ada sasaran mutu. Klik “Tambah Sasaran Mutu” atau Import Excel."}</td></tr>`; return; }
+  if (!list.length) { tb.innerHTML = `<tr><td colspan="6" class="empty-state">${SM.length ? "Tidak ada yang cocok." : "Belum ada sasaran mutu. Klik “Tambah Sasaran Mutu” atau Import Excel."}</td></tr>`; return; }
   tb.innerHTML = list.map((x, i) => {
-    const st = status(x, tahun);
     return `<tr><td class="no">${i + 1}</td><td>${esc(x.departemen)}</td><td>${esc(x.nama)}</td><td>${esc(x.target)}</td>
      <td><span class="pill">${x.periode_bulan} bulan</span></td>
-     <td><div class="cap">${kolom(x.periode_bulan).map(k => { const v = CAP[`${x.id}|${tahun}|${k.ke}`]?.nilai ?? "";
-        return `<label>${k.label}<input class="${kelas(v, x.target)}" value="${esc(v)}" placeholder="–" data-id="${x.id}" data-ke="${k.ke}" onchange="simpanCap(this)"></label>`; }).join("")}</div></td>
-     <td class="${st === "OK" ? "st-ok" : st === "–" ? "" : "st-no"}">${st}</td>
      <td><div class="actions-cell"><button class="btn-edit" onclick="ubah('${x.id}')">✏ Edit</button><button class="btn-delete" onclick="hapus('${x.id}')">🗑 Hapus</button></div></td></tr>`;
   }).join("");
 }
-["cari", "fDept", "fTahun"].forEach(id => $(id).addEventListener("input", gambar));
-
-// pencapaian disimpan saat kolom ditinggalkan
-async function simpanCap(el) {
-  const id = el.dataset.id, ke = +el.dataset.ke, tahun = +$("fTahun").value, nilai = norm(el.value);
-  const { data, error } = await supabaseClient.from("sasaran_mutu_capaian")
-    .upsert({ sasaran_id: id, tahun, periode_ke: ke, nilai, updated_by: user.nama, updated_at: new Date().toISOString() }, { onConflict: "sasaran_id,tahun,periode_ke" }).select();
-  if (error) { alert("Gagal simpan pencapaian: " + error.message); return; }
-  CAP[`${id}|${tahun}|${ke}`] = { nilai }; gambar();
-}
+["cari", "fDept"].forEach(id => $(id).addEventListener("input", gambar));
 
 // ---------- tambah / edit ----------
 function bukaTambah() {
@@ -101,7 +69,7 @@ $("formSM").addEventListener("submit", async e => {
   } catch (err) { alert(err.message); } finally { b.disabled = false; }
 });
 async function hapus(id) {
-  if (!confirm("Hapus sasaran mutu ini beserta seluruh pencapaiannya?")) return;
+  if (!confirm("Hapus sasaran mutu ini ?")) return;
   const { error } = await supabaseClient.from("master_sasaran_mutu").delete().eq("id", id);
   if (error) return alert(error.message); await muat();
 }
@@ -109,11 +77,9 @@ async function hapus(id) {
 // ---------- excel ----------
 function exportExcel() {
   if (!SM.length) return alert("Belum ada data untuk diexport.");
-  const tahun = $("fTahun").value || String(Y);
-  const rows = SM.map(x => { const r = { DEPARTEMEN: x.departemen, "SASARAN MUTU": x.nama, TARGET: x.target, "PERIODE (BULAN)": x.periode_bulan };
-    kolom(x.periode_bulan).forEach(k => r[`${k.label} ${tahun}`] = CAP[`${x.id}|${tahun}|${k.ke}`]?.nilai ?? ""); return r; });
+  const rows = SM.map(x => ({ DEPARTEMEN: x.departemen, "SASARAN MUTU": x.nama, TARGET: x.target, "PERIODE (BULAN)": x.periode_bulan }));
   const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows), "Sasaran Mutu");
-  XLSX.writeFile(wb, `Master_Sasaran_Mutu_${tahun}.xlsx`);
+  XLSX.writeFile(wb, `Master_Sasaran_Mutu_${new Date().toISOString().slice(0, 10)}.xlsx`);
 }
 function unduhTemplate() {
   const wb = XLSX.utils.book_new();
