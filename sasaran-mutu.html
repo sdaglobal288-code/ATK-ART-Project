@@ -7,131 +7,169 @@
 <style>
 :root{--bg:#eef1f5;--p:#fff;--p2:#f6f8fa;--ln:#dfe3e8;--tx:#1f2937;--mu:#6b7280;--ac:#b4690e;--no:#be123c}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.45 'Segoe UI',Inter,system-ui,sans-serif;padding:28px 24px 80px}
-.w{max-width:1300px;margin:0 auto}a{color:var(--ac);text-decoration:none}h1{margin:8px 0 2px;font-size:22px}.mu{color:var(--mu);font-size:13px}
+.w{max-width:1100px;margin:0 auto}a{color:var(--ac);text-decoration:none}h1{margin:8px 0 2px;font-size:22px}.mu{color:var(--mu);font-size:13px}
 html.emb .bk{display:none}html.emb body{padding-top:18px}
-.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:16px 0}.bar select{width:auto;max-width:340px}#msgL,#msgE{margin-left:auto;font-size:12.5px;color:#0f766e}
-input,select,textarea{background:var(--p2);border:1px solid var(--ln);color:var(--tx);padding:9px 11px;border-radius:8px;font:inherit;width:100%}
-input:focus,select:focus,textarea:focus{outline:none;border-color:var(--ac);box-shadow:0 0 0 3px rgba(180,105,14,.15)}
-textarea{resize:none;overflow:hidden;display:block}
-.b{background:linear-gradient(135deg,#e2b865,#c98a2e);color:#241a12;border:0;padding:9px 16px;border-radius:8px;font-weight:700;cursor:pointer;font:inherit;font-weight:700;width:auto}
-.b.s{background:#fff;border:1px solid var(--ln);color:var(--tx);font-weight:500;padding:6px 11px;font-size:12.5px}.b.r{color:var(--no)}
-.card{background:var(--p);border:1px solid var(--ln);border-radius:12px;margin-bottom:18px;box-shadow:0 4px 18px rgba(15,27,45,.05)}
-.card>h3{margin:0;padding:14px 18px;font-size:14px;border-bottom:1px solid var(--ln);display:flex;justify-content:space-between;align-items:center}
-.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;padding:16px 18px}.grid label,.f label{font-size:12px;color:var(--mu);font-weight:600}.grid input,.grid textarea{margin-top:4px}.sp2{grid-column:span 2}
-@media(max-width:900px){.grid{grid-template-columns:1fr 1fr}}
-.tw{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:860px}th,td{padding:8px 10px;border-bottom:1px solid var(--ln);vertical-align:top;text-align:left}
-th{background:var(--p2);font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--mu)}td input,td textarea{background:#fff}
-.dt{display:flex;gap:4px;margin-top:5px}.dt input{padding:4px 5px;font-size:11px}.sm{font-size:12px;color:var(--mu);margin-top:6px}.sm select{width:auto;padding:4px 6px;font-size:12px}
-.hist{display:none;background:var(--p);border:1px solid var(--ln);border-radius:12px;padding:14px 18px;font-size:13px}.hist div{padding:7px 0;border-bottom:1px solid var(--ln)}
-.ok{color:#0f766e;font-weight:700}.no{color:var(--no);font-weight:700}.smc{padding:14px 18px;display:flex;gap:28px;flex-wrap:wrap;align-items:center;margin-bottom:12px}.smc b{font-size:26px}.smc .nm{flex:1;min-width:260px}
-#paper{display:none}
-@media print{@page{size:A4 landscape;margin:8mm}body{background:#fff;padding:0}.w{display:none}
- #paper{display:block;border:2px solid #000;font:14px 'Times New Roman',serif;color:#000}
- #paper table{min-width:0;width:100%}#paper td,#paper th{border:1px solid #000;padding:5px 8px;background:#fff;color:#000;font-size:14px;text-transform:none;letter-spacing:0}#paper th{text-align:center}
- #paper td.t{font-size:22px}#paper .nb td{border:0}#paper .hd td{border:0;border-bottom:2px solid #000}.t{text-align:center;font-weight:700;font-size:21px;vertical-align:middle}.c{text-align:center}.bd{font-weight:700}
- #paper .sig{width:300px;margin:6px 24px 10px auto}#paper .sig td{text-align:center}#paper .sig .box{height:80px}}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:16px 0}
+select{background:var(--p2);border:1px solid var(--ln);color:var(--tx);padding:9px 11px;border-radius:8px;font:inherit}
+.b{background:linear-gradient(135deg,#e2b865,#c98a2e);color:#241a12;border:0;padding:9px 16px;border-radius:8px;font:inherit;font-weight:700;cursor:pointer}
+.b.s{background:#fff;border:1px solid var(--ln);color:var(--tx);font-weight:500;padding:7px 12px;font-size:12.5px}.b.r{color:var(--no)}
+#msg{margin-left:auto;font-size:12.5px;color:#0f766e}
+.card{background:var(--p);border:1px solid var(--ln);border-radius:12px;margin:18px auto;box-shadow:0 4px 18px rgba(15,27,45,.05);max-width:1100px}
+.card>h3{margin:0;padding:12px 18px;font-size:14px;border-bottom:1px solid var(--ln)}
+.lr{display:flex;gap:12px;align-items:flex-start;padding:10px 18px;border-bottom:1px solid var(--ln);font-size:13px}.lr:last-child{border:0}.lr>b{flex:1}
+.hist{display:none;max-width:1100px;margin:0 auto;background:var(--p);border:1px solid var(--ln);border-radius:12px;padding:14px 18px;font-size:13px}.hist div{padding:7px 0;border-bottom:1px solid var(--ln)}
+.kosong{max-width:1100px;margin:30px auto;text-align:center;color:var(--mu);padding:40px;background:var(--p);border:1px dashed var(--ln);border-radius:12px}
+
+/* ===== LEMBAR FORMULIR (sama di layar & cetak) ===== */
+#paper{max-width:1100px;margin:0 auto;background:#fff;border:2px solid #000;color:#000;font:14px/1.35 'Times New Roman',Times,serif}
+#paper table{width:100%;border-collapse:collapse}
+#paper .hd td{border-right:2px solid #000;border-bottom:2px solid #000;padding:4px 8px;vertical-align:middle}
+#paper .hd td:last-child{border-right:0}
+#paper .hd .lg{width:36%;border-bottom:1px solid #000;padding:6px 8px 4px}#paper .hd .lg img{height:44px;display:block}
+#paper .hd .nm{width:36%;font-weight:700;padding:3px 8px;font-size:14px}
+#paper .hd .tt{text-align:center;font-weight:700;font-size:21px;letter-spacing:.2px}
+#paper .hd .dk{width:19%;text-align:center;font-weight:700}
+#paper .hd .dk.t{border-bottom:1px solid #000}
+#paper .info{padding:14px 16px 6px;font-weight:700;font-size:15px}
+#paper .info div{display:flex;gap:6px;margin-bottom:6px}#paper .info .ed{font-weight:700;flex:1}
+#paper .box{padding:6px 14px}
+#paper .dt th,#paper .dt td{border:1px solid #000;padding:5px 8px;vertical-align:top}
+#paper .dt th{text-align:center;font-weight:700;font-size:14.5px;vertical-align:middle}
+#paper .dt th.sub{font-size:11px;font-weight:400;padding:2px 4px}
+#paper .dt td.c{text-align:center}#paper .dt tr.rw td{height:74px}
+#paper .dt td.n{text-align:center;width:44px}
+#paper .ft{display:flex;justify-content:space-between;align-items:flex-end;padding:10px 16px 8px}
+#paper .sig{width:310px;table-layout:fixed}#paper .sig td{border:1px solid #000;text-align:center;padding:3px 4px}
+#paper .sig .bx{height:62px}#paper .sig .nmk{display:flex;justify-content:space-between;padding:2px 8px}#paper .sig .nmk .ed{flex:1;text-align:center}
+#paper .meta td{border-top:1px solid #000;padding:2px 6px;font-size:13.5px}#paper .meta td+td{border-left:1px solid #000}
+.ed{min-height:1.35em;outline:none;white-space:pre-wrap;word-break:break-word}
+.ctl{display:inline-block;margin-left:8px;font-size:12px;font-family:'Segoe UI',system-ui,sans-serif;color:var(--no);cursor:pointer;text-decoration:underline}
+.add{margin:0 14px 8px;font:12.5px 'Segoe UI',system-ui,sans-serif}
+@media screen{.ed{background:#fffbe6;border-bottom:1px dashed #d4b100}.ed:focus{background:#fff2b8}}
+@media print{@page{size:A4 landscape;margin:8mm}
+ html,body{background:#fff!important}body{padding:0}.noprint{display:none!important}
+ #paper{max-width:none;border:2px solid #000;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ .ed{background:none!important;border:0!important}.ctl,.add{display:none!important}tr{break-inside:avoid}.ft{break-inside:avoid}
+ #paper{font-size:13px}#paper .dt tr.rw td{height:50px;padding:3px 7px}#paper .dt th{padding:3px 6px}#paper .info{padding:8px 16px 0}#paper .info div{margin-bottom:3px}
+ #paper .box{padding:4px 14px}#paper .ft{padding:6px 16px 6px}#paper .sig .bx{height:46px}#paper .hd .lg img{height:38px}}
 </style></head><body>
 <script>if(self!==top)document.documentElement.classList.add('emb')</script>
-<div class="w"><a class="bk" href="form-iso.html">← Formulir ISO</a>
-<h1>FQMR 018 – Sasaran Mutu Departemen</h1><div class="mu">Isi di sini; tampilan kertas resmi muncul otomatis saat dicetak. Setiap perubahan tercatat.</div>
-<div class="bar" id="barL"><button class="b" onclick="baru()">+ Dokumen baru</button><select id="fy" onchange="gantiTahun()"></select><select id="sel" onchange="pilih(this.value)" style="display:none"></select>
-<button class="b s" onclick="editMode()">Edit dokumen</button><button class="b s" onclick="cetak()">Cetak</button><button class="b s" onclick="ekspor()">Unduh Excel</button><span class="msg" id="msgL"></span></div>
-<div class="bar" id="barE" style="display:none"><button class="b s" onclick="kembali()">← Kembali</button><button class="b" onclick="simpan()">Simpan</button>
-<span class="msg" id="msgE"></span></div>
-<div id="lv"><div class="card"><div class="tw"><table id="lt"></table></div></div></div>
-<div id="ui"></div><div class="hist" id="hist"></div></div>
+<div class="w noprint"><a class="bk" href="form-iso.html">← Formulir ISO</a>
+<h1>FQMR 018 – Sasaran Mutu Departemen</h1>
+<div class="mu">Isi pencapaian, keterangan, dan rencana tindakan langsung di lembar di bawah (kotak kuning). Sasaran mutu dan target diambil dari Master Sasaran Mutu. Hasil cetak sama dengan tampilan lembar.</div>
+<div class="bar"><select id="fy" onchange="ganti()"></select><select id="fd" onchange="ganti()"></select>
+<button class="b" onclick="simpan()">Simpan</button><button class="b s" onclick="sinkron()">Sinkron dari master</button><button class="b s" onclick="cetak()">Cetak</button><button class="b s" onclick="ekspor()">Unduh Excel</button><button class="b s" onclick="riwayat()">Riwayat</button><button class="b s r" onclick="hapus()">Hapus dokumen</button><span id="msg"></span></div></div>
 <div id="paper"></div>
+<div class="card noprint" id="lamp"></div>
+<div class="hist noprint" id="hist"></div>
 <script>
 const KODE='FQMR 018', U=JSON.parse(sessionStorage.getItem('user')||'null'); if(!U) location.href='login.html';
-const WHO=U?(U.nama||U.username):'', esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-let DOC, ID=null, ORIG='null';
-const Y=new Date().getFullYear(), yy=String(Y).slice(2);
-const baruDoc=()=>({departemen:'HCS',periode:`Januari - Desember ${Y}`,cols:[{l:`Jan-Jun ${yy}`,dari:`${Y}-01-01`,sampai:`${Y}-06-30`}],
- sasaran:[{no:'1',nama:'Penilaian Kompetensi Karyawan',target:'100%',cap:[],ket:'',files:[],sumber:''},{no:'2',nama:'Realisasi Program Pelatihan',target:'100%',cap:[],ket:'',files:[],sumber:''}],
- rencana:[{no:'',nama:'Meningkatkan kemampuan SDM dengan cara training dan pembinaan agar dapat mencapai target yang telah ditetapkan',pel:'HCS',waktu:'',ket:''}],
+const WHO=U?(U.nama||U.username):'', $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const num=v=>parseFloat(String(v??'').replace('%','').replace(',','.'));
+const Y=new Date().getFullYear();
+let MASTER=[], ALLD=[], DOC=null, ID=null, ORIG='null';
+const BLN=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+const lbl=(bulan,i)=>`${BLN[i*bulan]}–${BLN[i*bulan+bulan-1]}`;
+
+// ---------- data ----------
+const yrOf=r=>String(r.data.tahun||(String(r.data.periode||'').match(/20\d\d/)||[String(r.tanggal).slice(0,4)])[0]);
+async function muat(){
+ const m=await supabaseClient.from('master_sasaran_mutu').select('*').order('urutan',{ascending:true});
+ if(m.error){paper.innerHTML=`<div class="kosong">Gagal memuat Master Sasaran Mutu: ${esc(m.error.message)}<br>Sudah menjalankan sql/master_sasaran_mutu_schema.sql?</div>`;return}
+ MASTER=m.data||[];
+ const d=await supabaseClient.from('iso_isian').select('id,tanggal,data').eq('form_kode',KODE).order('tanggal',{ascending:false});ALLD=d.data||[];
+ isiPilihan();await buka();
+}
+function isiPilihan(thn,dep){
+ const ys=[...new Set([String(Y),...ALLD.map(yrOf)])].sort().reverse(), cur=thn||$('fy').value||String(Y);
+ $('fy').innerHTML=ys.map(y=>`<option ${y==cur?'selected':''}>${y}</option>`).join('');
+ const ds=[...new Set([...MASTER.map(x=>x.departemen),...ALLD.map(r=>r.data.departemen)])].filter(Boolean).sort(), cd=dep||$('fd').value||ds[0];
+ $('fd').innerHTML=ds.map(x=>`<option ${x==cd?'selected':''}>${esc(x)}</option>`).join('');
+}
+const baris=(dep)=>MASTER.filter(m=>m.departemen==dep).map((m,i)=>({id:m.id,no:String(i+1),nama:m.nama,target:m.target,bulan:m.periode_bulan,cap:[],ket:'',files:[]}));
+const draft=(dep,thn)=>({departemen:dep,tahun:thn,periode:`Januari - Desember ${thn}`,sasaran:baris(dep),
+ rencana:[{no:'1',nama:'',pel:dep,waktu:'',ket:''},{no:'2',nama:'',pel:dep,waktu:'',ket:''}],
  distribusi:'- MR (copy)',dibuat:'',disetujui:'',revisi:'00',berlaku:'03 Februari 2025',hal:'Hal 1 dari 1',nf:'ISO/SDA-001/Form'});
-function set(p,v){const k=p.split('.');let o=DOC;for(let i=0;i<k.length-1;i++)o=o[k[i]];o[k[k.length-1]]=v}
-let MODE='list';
-const num=v=>parseFloat(String(v||'').replace(',','.'));
-const tgl=v=>new Date(v+'T00:00').toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'});
-function renderList(){const d=DOC;
- if(!d||!ID){lt.innerHTML='<tr><td class="mu" style="padding:30px;text-align:center">Belum ada dokumen pada tahun ini. Klik "+ Dokumen baru".</td></tr>';return}
- lt.innerHTML='<thead><tr><th>No.</th><th>Sasaran mutu</th><th>Target</th>'+d.cols.map(c=>`<th>${esc(c.l)}${c.dari&&c.sampai?`<div class="mu" style="font-weight:400;text-transform:none;letter-spacing:0;font-size:11px">${tgl(c.dari)} – ${tgl(c.sampai)}</div>`:''}</th>`).join('')+'<th>Keterangan</th><th>Status</th><th>Lampiran</th></tr></thead><tbody>'+
-  d.sasaran.map((x,i)=>{const cap=x.cap||[],idx=cap.map((v,j)=>v?j:-1).filter(j=>j>=0),last=idx.length?cap[idx[idx.length-1]]:'',st=!last?'–':(num(last)>=num(x.target)?'OK':'Belum tercapai');
-   return `<tr><td>${esc(x.no)}</td><td>${esc(x.nama)}</td><td>${esc(x.target)}</td>${d.cols.map((c,j)=>`<td>${esc(cap[j]||'–')}</td>`).join('')}<td>${esc(x.ket)}</td><td class="${st=='OK'?'ok':st=='–'?'':'no'}">${st}</td>
-   <td>${(x.files||[]).length?(x.files).map((f,k)=>`<a href="#" onclick="bukaF(${i},${k});return false">📎 ${esc(f.nama)}</a>`).join('<br>'):'–'}</td></tr>`}).join('')+'</tbody>'}
-function show(){const e=MODE=='edit';barL.style.display=e?'none':'flex';barE.style.display=e?'flex':'none';lv.style.display=e?'none':'block';ui.style.display=e?'block':'none';hist.style.display='none';if(!e)info('');
- if(e)R();else renderList()}
-function editMode(){if(!ID)return info('Belum ada dokumen untuk diedit.',1);MODE='edit';show()}
-async function kembali(){if(JSON.stringify(DOC)!=ORIG&&!confirm('Perubahan belum disimpan akan dibuang. Lanjut?'))return;MODE='list';if(ID)await pilih(ID);else await init()}
-async function gantiTahun(){const L=await daftar(sel);if(L.length){sel.value=L[0].id;await pilih(L[0].id)}else{ID=null;DOC=null;show()}}
-function ekspor(){if(!DOC)return;const d=DOC,A=[['No.','Sasaran mutu','Target',...d.cols.map(c=>c.l),'Keterangan'],...d.sasaran.map(x=>[x.no,x.nama,x.target,...d.cols.map((c,j)=>(x.cap||[])[j]||''),x.ket])];
- const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(A),'FQMR 018');XLSX.writeFile(wb,`FQMR018_${String(d.periode||'').replace(/[^\w-]+/g,'_')}.xlsx`)}
-const ah=e=>{e.style.height='auto';e.style.height=e.scrollHeight+'px'};
-const I=(p,v,ph='')=>`<input value="${esc(v)}" placeholder="${ph}" oninput="set('${p}',this.value)">`;
-const RO=v=>`<input value="${esc(v)}" readonly tabindex="-1" title="Terkunci" style="background:#eceff3;color:#6b7280;cursor:not-allowed">`;
-const ROT=v=>`<textarea rows=1 readonly tabindex="-1" title="Terkunci" style="background:#eceff3;color:#6b7280;cursor:not-allowed">${esc(v)}</textarea>`;
-const T=(p,v)=>`<textarea rows=1 oninput="set('${p}',this.value);ah(this)">${esc(v)}</textarea>`;
-function R(){const d=DOC;
- ui.innerHTML=`<div class="card"><h3>Informasi dokumen</h3><div class="grid">
-  <label>Departemen${I('departemen',d.departemen)}</label><label class="sp2">Periode${I('periode',d.periode)}</label><label>Revisi${RO(d.revisi)}</label>
-  <label>Berlaku${RO(d.berlaku)}</label><label>No. formulir (NF)${RO(d.nf)}</label><label>Dibuat oleh (nama)${I('dibuat',d.dibuat)}</label><label>Disetujui oleh (nama)${I('disetujui',d.disetujui)}</label>
-  <label class="sp2">Distribusi${ROT(d.distribusi)}</label></div></div>
- <div class="card"><h3>Sasaran mutu <span><button class="b s" onclick="tambahKol()">+ Kolom periode</button> <button class="b s" onclick="tambah('sasaran')">+ Sasaran mutu</button></span></h3><div class="tw"><table>
-  <tr><th style="width:56px">No.</th><th>Sasaran mutu</th><th style="width:90px">Target</th>${d.cols.map((c,j)=>`<th style="width:150px">${I(`cols.${j}.l`,c.l)}<div class="dt"><input type="date" value="${esc(c.dari)}" title="Dihitung dari" oninput="set('cols.${j}.dari',this.value)"><input type="date" value="${esc(c.sampai)}" title="Sampai" oninput="set('cols.${j}.sampai',this.value)"></div><div class="sm"><a href="#" onclick="hpsKol(${j});return false">hapus kolom</a></div></th>`).join('')}<th style="width:200px">Keterangan</th><th style="width:210px">Sumber &amp; lampiran</th></tr>
-  ${d.sasaran.map((s,i)=>`<tr><td>${I(`sasaran.${i}.no`,s.no)}</td><td>${T(`sasaran.${i}.nama`,s.nama)}</td><td>${I(`sasaran.${i}.target`,s.target)}</td>
-   ${d.cols.map((c,j)=>`<td>${I(`sasaran.${i}.cap.${j}`,(s.cap||[])[j]||'','mis. 100%')}${s.sumber&&c.dari?`<div class="sm"><a href="#" onclick="hitung(${i},${j});return false">⚡ hitung dari ${esc(s.sumber)}</a></div>`:''}</td>`).join('')}
-   <td>${T(`sasaran.${i}.ket`,s.ket)}</td><td><select onchange="set('sasaran.${i}.sumber',this.value);R()"><option value="">Hitung otomatis: tidak</option><option ${s.sumber=='FHCS 001'?'selected':''}>FHCS 001</option></select>
-    <div class="sm"><a href="#" onclick="lampir(${i});return false">📎 Lampiran (${(s.files||[]).length})</a> · <a href="#" style="color:var(--no)" onclick="hpsBaris('sasaran',${i});return false">hapus baris</a></div>
-    <div class="sm">${(s.files||[]).map((f,k)=>`<a href="#" onclick="bukaF(${i},${k});return false">${esc(f.nama)}</a>`).join('<br>')}</div></td></tr>`).join('')}</table></div></div>
- <div class="card"><h3>Rencana tindakan <button class="b s" onclick="tambah('rencana')">+ Rencana tindakan</button></h3><div class="tw"><table>
-  <tr><th style="width:56px">No.</th><th>Rencana tindakan</th><th style="width:180px">Pelaksanaan</th><th style="width:220px">Waktu</th><th style="width:200px">Keterangan</th><th style="width:60px"></th></tr>
-  ${d.rencana.map((r,i)=>`<tr><td>${I(`rencana.${i}.no`,r.no)}</td><td>${T(`rencana.${i}.nama`,r.nama)}</td><td>${I(`rencana.${i}.pel`,r.pel)}</td><td>${T(`rencana.${i}.waktu`,r.waktu)}</td><td>${T(`rencana.${i}.ket`,r.ket)}</td><td><a href="#" style="color:var(--no)" onclick="hpsBaris('rencana',${i});return false">hapus</a></td></tr>`).join('')}</table></div></div>`;
- ui.querySelectorAll('textarea').forEach(ah)}
-// ===== TAMPILAN KERTAS (hanya saat cetak) =====
-function P(){const d=DOC,n=Math.max(d.cols.length,1),t=s=>esc(s).replace(/\n/g,'<br>');
- paper.innerHTML=`<table class="hd"><tr><td style="width:40%"><img src="images/logo-sda-global.png" style="height:46px"><div class="bd">PT. SDA GLOBAL</div></td><td class="t">SASARAN MUTU DEPARTEMEN</td><td class="c" style="width:20%;padding:0"><div class="bd" style="padding:8px;border-bottom:1px solid #000">NO. DOKUMEN</div><div class="bd" style="padding:5px">FQMR – 018</div></td></tr></table>
- <div style="padding:12px 18px 4px" class="bd">Departemen : ${t(d.departemen)}<br>Periode : ${t(d.periode)}</div>
- <div style="padding:6px 18px"><table><tr><th rowspan=2 style="width:44px">No.</th><th rowspan=2>Sasaran Mutu</th><th rowspan=2 style="width:80px">Target</th><th colspan=${n}>Pencapaian</th><th rowspan=2 style="width:160px">Keterangan</th></tr>
- <tr>${d.cols.length?d.cols.map(c=>`<th style="width:90px">${t(c.l)}</th>`).join(''):'<th></th>'}</tr>
- ${d.sasaran.map(s=>`<tr><td class="c">${t(s.no)}</td><td>${t(s.nama)}</td><td class="c">${t(s.target)}</td>${(d.cols.length?d.cols:[0]).map((c,j)=>`<td class="c">${t((s.cap||[])[j]||'')}</td>`).join('')}<td>${t(s.ket)}</td></tr>`).join('')}</table></div>
- <div style="padding:6px 18px"><table><tr><th style="width:44px">No.</th><th>Rencana Tindakan</th><th style="width:170px">Pelaksanaan</th><th style="width:210px">Waktu</th><th style="width:160px">Keterangan</th></tr>
- ${d.rencana.map(r=>`<tr><td class="c">${t(r.no)}</td><td>${t(r.nama)}</td><td class="c bd">${t(r.pel)}</td><td>${t(r.waktu)}</td><td>${t(r.ket)}</td></tr>`).join('')}</table></div>
- <div style="display:flex;justify-content:space-between;align-items:flex-end;padding:10px 18px 0"><div>Distribusi :<br>${t(d.distribusi)}</div>
- <table class="sig"><tr><td>Dibuat Oleh</td><td>Disetujui Oleh</td></tr><tr><td class="box"></td><td class="box"></td></tr><tr><td>( ${t(d.dibuat)} )</td><td>( ${t(d.disetujui)} )</td></tr></table></div>
- <table class="nb" style="margin-top:4px;border-top:1px solid #000"><tr><td style="border-right:1px solid #000;width:50%">Revisi &nbsp;: ${t(d.revisi)}</td><td>${t(d.hal)}</td></tr><tr><td style="border-right:1px solid #000;border-top:1px solid #000">Berlaku : ${t(d.berlaku)}</td><td style="border-top:1px solid #000">NF : ${t(d.nf)}</td></tr></table>`}
-const cetak=()=>{P();print()};addEventListener('beforeprint',P);
-function tambah(k){DOC[k].push(k=='sasaran'?{no:String(DOC.sasaran.length+1),nama:'',target:'100%',cap:[],ket:'',files:[],sumber:''}:{no:'',nama:'',pel:'HCS',waktu:'',ket:''});R()}
-function hpsBaris(k,i){if(confirm('Hapus baris ini?')){DOC[k].splice(i,1);R()}}
-function tambahKol(){DOC.cols.push({l:'Periode baru',dari:'',sampai:''});R()}
-function hpsKol(j){if(confirm('Hapus kolom periode ini?')){DOC.cols.splice(j,1);DOC.sasaran.forEach(s=>(s.cap||[]).splice(j,1));R()}}
-async function hitung(i,j){const c=DOC.cols[j];if(!c.dari||!c.sampai)return info('Isi tanggal awal dan akhir kolom periode dulu.',1);
- const {data,error}=await supabaseClient.from('iso_isian').select('data').eq('form_kode','FHCS 001').gte('tanggal',c.dari).lte('tanggal',c.sampai);
- if(error) return info('Gagal hitung: '+error.message,1); let ok=0,sel=0;
- (data||[]).forEach(r=>{const d=r.data;if(!d.tgl_pengajuan||!d.tgl_masuk)return;const x=new Date(d.tgl_pengajuan+'T00:00');x.setMonth(x.getMonth()+3);sel++;if(d.tgl_masuk<=x.toISOString().slice(0,10))ok++});
- if(!sel) return info('Belum ada FHCS 001 yang selesai pada periode ini.',1); DOC.sasaran[i].cap[j]=Math.round(ok/sel*100)+'%';R();info(`${ok} OK dari ${sel} permintaan (FHCS 001)`)}
+async function ganti(){if(JSON.stringify(DOC)!=ORIG&&!confirm('Perubahan belum disimpan akan dibuang. Lanjut?')){isiPilihan(DOC?.tahun,DOC?.departemen);return}await buka()}
+async function buka(){
+ const thn=$('fy').value,dep=$('fd').value; if(!dep){DOC=null;ID=null;R();return}
+ const r=ALLD.find(x=>x.data.departemen==dep&&yrOf(x)==thn);
+ if(r){const {data}=await supabaseClient.from('iso_isian').select('*').eq('id',r.id).single();ID=r.id;DOC=data.data;DOC.tahun=DOC.tahun||thn;ORIG=JSON.stringify(DOC);info('')}
+ else{ID=null;DOC=draft(dep,thn);ORIG='null';info('Dokumen baru (belum disimpan) – klik Simpan')}
+ R();
+}
+function sinkron(){if(!DOC)return;const ms=baris(DOC.departemen);let reset=0;
+ const hasil=ms.map(m=>{const o=DOC.sasaran.find(s=>s.id==m.id);if(!o)return m;if(o.bulan!=m.bulan){if((o.cap||[]).some(Boolean))reset++;o.cap=[]}return{...o,no:m.no,nama:m.nama,target:m.target,bulan:m.bulan}});
+ const hilang=DOC.sasaran.filter(s=>!ms.some(m=>m.id==s.id)).length;
+ if(hilang&&!confirm(`${hilang} sasaran mutu sudah tidak ada di master dan akan dihapus dari dokumen ini. Lanjut?`))return;
+ DOC.sasaran=hasil;R();info('Disinkronkan dari master'+(reset?` – periode ${reset} sasaran berubah, pencapaiannya dikosongkan`:'')+' – klik Simpan',reset)}
+
+// ---------- lembar ----------
+function set(p,v){const k=p.split('.');let o=DOC;for(let i=0;i<k.length-1;i++){if(o[k[i]]==null)o[k[i]]=/^\d+$/.test(k[i+1])?[]:{};o=o[k[i]]}o[k[k.length-1]]=v}
+function ed(el){set(el.dataset.p,el.innerText.replace(/\n+$/,''))}
+function pst(e){e.preventDefault();document.execCommand('insertText',false,e.clipboardData.getData('text/plain'))}
+const E=(p,v,cls='')=>`<div class="ed ${cls}" contenteditable="true" data-p="${p}" oninput="ed(this)" onpaste="pst(event)">${esc(v)}</div>`;
+const t=s=>esc(s).replace(/\n/g,'<br>');
+function R(){
+ const d=DOC; if(!d){paper.innerHTML='<div class="kosong">Belum ada departemen. Isi dulu di Master Sasaran Mutu.</div>';$('lamp').style.display='none';return}
+ const q=d.sasaran.some(s=>s.bulan==3), n=q?4:2, hd=Array.from({length:n},(_,i)=>lbl(q?3:6,i));
+ const rowCap=(s,i)=>{const b=s.bulan==3?3:6,m=12/b;let h='';for(let j=0;j<m;j++)h+=`<td class="c" ${(q&&b==6)?'colspan="2"':''}>${E(`sasaran.${i}.cap.${j}`,(s.cap||[])[j]||'','c')}</td>`;return h};
+ const kosong=d.sasaran.length?'':`<tr class="rw"><td class="n"></td><td colspan="${n+3}" style="color:#777;text-align:center;vertical-align:middle">Belum ada sasaran mutu untuk departemen ini di Master Sasaran Mutu.</td></tr>`;
+ paper.innerHTML=`<table class="hd"><tr><td class="lg"><img src="images/logo-sda-global.png" alt="SDA"></td><td class="tt" rowspan="2">SASARAN MUTU DEPARTEMEN</td><td class="dk t">NO. DOKUMEN</td></tr>
+ <tr><td class="nm">PT. SDA GLOBAL</td><td class="dk">FQMR – 018</td></tr></table>
+ <div class="info"><div>Departemen : <span>${t(d.departemen)}</span></div><div>Periode : ${E('periode',d.periode)}</div></div>
+ <div class="box"><table class="dt"><tr><th rowspan="2" style="width:44px">No.</th><th rowspan="2">Sasaran Mutu</th><th rowspan="2" style="width:90px">Target</th><th colspan="${n}">Pencapaian</th><th rowspan="2" style="width:170px">Keterangan</th></tr>
+ <tr>${hd.map(h=>`<th class="sub" style="width:84px">${h}</th>`).join('')}</tr>
+ ${d.sasaran.map((s,i)=>`<tr class="rw"><td class="n">${t(s.no)}</td><td>${t(s.nama)}</td><td class="c">${t(s.target)}</td>${rowCap(s,i)}<td>${E(`sasaran.${i}.ket`,s.ket)}</td></tr>`).join('')}${kosong}</table></div>
+ <div class="box"><table class="dt"><tr><th style="width:44px">No.</th><th>Rencana Tindakan</th><th style="width:210px">Pelaksanaan</th><th style="width:250px">Waktu</th><th style="width:170px">Keterangan</th></tr>
+ ${d.rencana.map((r,i)=>`<tr class="rw"><td class="n">${E(`rencana.${i}.no`,r.no,'c')}<span class="ctl" onclick="hpsR(${i})">hapus</span></td><td>${E(`rencana.${i}.nama`,r.nama)}</td><td>${E(`rencana.${i}.pel`,r.pel)}</td><td>${E(`rencana.${i}.waktu`,r.waktu)}</td><td>${E(`rencana.${i}.ket`,r.ket)}</td></tr>`).join('')}</table>
+ <div class="add"><a href="#" onclick="tambahR();return false">+ Tambah baris rencana tindakan</a></div></div>
+ <div class="ft"><div>Distribusi :<br>${t(d.distribusi)}</div>
+ <table class="sig"><tr><td>Dibuat Oleh</td><td>Disetujui Oleh</td></tr><tr><td class="bx"></td><td class="bx"></td></tr>
+ <tr><td><div class="nmk">(${E('dibuat',d.dibuat,'c')})</div></td><td><div class="nmk">(${E('disetujui',d.disetujui,'c')})</div></td></tr></table></div>
+ <table class="meta"><tr><td style="width:75px">Revisi</td><td style="width:42%">: ${t(d.revisi)}</td><td>${t(d.hal)}</td></tr><tr><td>Berlaku</td><td>: ${t(d.berlaku)}</td><td>NF : ${t(d.nf)}</td></tr><tr><td colspan="3" style="height:6px;padding:0"></td></tr></table>`;
+ // lampiran (tidak ikut tercetak)
+ $('lamp').style.display='block';
+ $('lamp').innerHTML='<h3>Lampiran bukti per sasaran mutu</h3>'+(d.sasaran.length?d.sasaran.map((s,i)=>`<div class="lr"><b>${esc(s.no)}. ${esc(s.nama)}</b><span>${(s.files||[]).map((f,k)=>`<a href="#" onclick="bukaF(${i},${k});return false">📎 ${esc(f.nama)}</a> <a href="#" style="color:var(--no)" onclick="hpsF(${i},${k});return false">✕</a>`).join('<br>')||'<span class="mu">belum ada</span>'}</span><a href="#" onclick="lampir(${i});return false">+ Tambah lampiran</a></div>`).join(''):'<div class="lr mu">Belum ada sasaran mutu.</div>');
+}
+function tambahR(){DOC.rencana.push({no:String(DOC.rencana.length+1),nama:'',pel:DOC.departemen,waktu:'',ket:''});R()}
+function hpsR(i){if(confirm('Hapus baris rencana tindakan ini?')){DOC.rencana.splice(i,1);R()}}
+function cetak(){if(DOC)print()}
+function info(m,bad){$('msg').textContent=m;$('msg').style.color=bad?'#be123c':'#0f766e'}
+
+// ---------- lampiran ----------
 function lampir(i){const f=document.createElement('input');f.type='file';f.multiple=true;f.onchange=async()=>{for(const fl of f.files){const path=`sasaran-mutu/${Date.now()}_${fl.name.replace(/[^\w.\-]/g,'_')}`;
- const {error}=await supabaseClient.storage.from('iso-forms').upload(path,fl);if(error)return info('Gagal unggah: '+error.message,1);(DOC.sasaran[i].files=DOC.sasaran[i].files||[]).push({path,nama:fl.name,ukuran:fl.size})}R();info('Lampiran ditambahkan — klik Simpan')};f.click()}
+ const {error}=await supabaseClient.storage.from('iso-forms').upload(path,fl);if(error)return info('Gagal unggah: '+error.message,1);(DOC.sasaran[i].files=DOC.sasaran[i].files||[]).push({path,nama:fl.name,ukuran:fl.size})}R();info('Lampiran ditambahkan – klik Simpan')};f.click()}
 async function bukaF(i,k){const {data}=await supabaseClient.storage.from('iso-forms').createSignedUrl(DOC.sasaran[i].files[k].path,120);if(data)window.open(data.signedUrl)}
-function info(t,bad){[msgL,msgE].forEach(m=>{m.textContent=t;m.style.color=bad?'#be123c':'#0f766e'})}
-let ALLD=[];const yrOf=r=>(String(r.data.periode||'').match(/20\d\d/)||[String(r.tanggal).slice(0,4)])[0];
-async function daftar(s,yr){const {data}=await supabaseClient.from('iso_isian').select('id,tanggal,data').eq('form_kode',KODE).order('tanggal',{ascending:false});ALLD=data||[];
- const ys=[...new Set([String(Y),...ALLD.map(yrOf)])].sort().reverse(),cur=yr||fy.value||String(Y);fy.innerHTML=ys.map(y=>`<option ${y==cur?'selected':''}>${y}</option>`).join('');
- const L=ALLD.filter(r=>yrOf(r)==fy.value);s.innerHTML=L.map(r=>`<option value="${r.id}" ${r.id==ID?'selected':''}>${esc(r.data.departemen)} – ${esc(r.data.periode)}</option>`).join('');return L}
-async function pilih(id){if(!id){baru();return}const {data}=await supabaseClient.from('iso_isian').select('*').eq('id',id).single();ID=id;DOC=data.data;ORIG=JSON.stringify(DOC);show()}
-function baru(){ID=null;DOC=baruDoc();ORIG='null';MODE='edit';show();info('Dokumen baru — isi lalu klik Simpan')}
-async function simpan(){const now={tanggal:new Date().toISOString().slice(0,10),data:DOC,files:[],updated_by:WHO,updated_at:new Date().toISOString()};
+function hpsF(i,k){if(confirm('Lepas lampiran ini dari dokumen?')){DOC.sasaran[i].files.splice(k,1);R();info('Klik Simpan untuk menyimpan perubahan')}}
+
+// ---------- simpan / hapus / riwayat ----------
+async function simpan(){if(!DOC)return;
+ const now={tanggal:new Date().toISOString().slice(0,10),data:DOC,files:[],updated_by:WHO,updated_at:new Date().toISOString()};
+ if(!ID&&ALLD.some(r=>r.data.departemen==DOC.departemen&&yrOf(r)==String(DOC.tahun)))return info('Dokumen departemen & tahun ini sudah ada.',1);
  const q=ID?await supabaseClient.from('iso_isian').update(now).eq('id',ID).select().single():await supabaseClient.from('iso_isian').insert({...now,form_kode:KODE,created_by:WHO}).select().single();
- if(q.error) return info('Gagal simpan: '+q.error.message+' (sudah menjalankan iso_isian_schema.sql?)',1);
+ if(q.error)return info('Gagal simpan: '+q.error.message,1);
  await supabaseClient.from('iso_isian_log').insert({isian_id:q.data.id,form_kode:KODE,aksi:ID?'Ubah':'Buat',oleh:WHO,sebelum:JSON.parse(ORIG),sesudah:DOC});
- ID=q.data.id;ORIG=JSON.stringify(DOC);await daftar(sel,yrOf({data:DOC,tanggal:new Date().toISOString()}));sel.value=ID;info('Tersimpan ✓ '+new Date().toLocaleTimeString('id-ID'))}
-async function hapus(){if(!ID||!confirm('Hapus dokumen ini? Penghapusan tetap tercatat di riwayat.'))return;
- await supabaseClient.from('iso_isian_log').insert({isian_id:ID,form_kode:KODE,aksi:'Hapus',oleh:WHO,sebelum:DOC,sesudah:null});await supabaseClient.from('iso_isian').delete().eq('id',ID);ID=null;await init()}
+ const baru=!ID;ID=q.data.id;ORIG=JSON.stringify(DOC);
+ if(baru)ALLD.unshift({id:ID,tanggal:now.tanggal,data:DOC});else{const r=ALLD.find(x=>x.id==ID);if(r)r.data=DOC}
+ info('Tersimpan ✓ '+new Date().toLocaleTimeString('id-ID'))}
+async function hapus(){if(!ID){info('Dokumen ini belum disimpan.',1);return}if(!confirm('Hapus dokumen ini? Penghapusan tetap tercatat di riwayat.'))return;
+ await supabaseClient.from('iso_isian_log').insert({isian_id:ID,form_kode:KODE,aksi:'Hapus',oleh:WHO,sebelum:DOC,sesudah:null});
+ await supabaseClient.from('iso_isian').delete().eq('id',ID);ALLD=ALLD.filter(r=>r.id!=ID);ID=null;ORIG='null';DOC=null;isiPilihan();await buka()}
 const fl=(o,p='',r={})=>{if(o&&typeof o=='object'){for(const k in o)fl(o[k],p+(p?'.':'')+k,r)}else r[p]=o;return r};
 const lab=p=>p.replace(/(\w+)\.(\d+)/g,(m,a,n)=>a+' '+(+n+1)).replace(/\./g,' · ');
 async function riwayat(){if(!ID){info('Simpan dulu untuk melihat riwayat',1);return}const {data}=await supabaseClient.from('iso_isian_log').select('*').eq('isian_id',ID).order('waktu',{ascending:false});
  hist.style.display='block';hist.innerHTML='<b>Riwayat perubahan</b>'+(data||[]).map(l=>{const a=fl(l.sebelum||{}),b=fl(l.sesudah||{});const ch=l.aksi=='Ubah'?[...new Set([...Object.keys(a),...Object.keys(b)])].filter(k=>a[k]!=b[k]).map(k=>`${esc(lab(k))}: ${esc(a[k]??'–')} → ${esc(b[k]??'–')}`):[];
   return `<div><b>${l.aksi}</b> oleh ${esc(l.oleh)} · ${new Date(l.waktu).toLocaleString('id-ID')}${ch.length?'<br>'+ch.join('<br>'):''}</div>`}).join('');hist.scrollIntoView()}
-async function init(){MODE='list';const l=await daftar(sel);if(l.length){sel.value=l[0].id;await pilih(l[0].id)}else{ID=null;DOC=null;show()}}
-init();
+
+// ---------- excel ----------
+function ekspor(){if(!DOC)return;const d=DOC,ada=b=>d.sasaran.some(s=>s.bulan==b);
+ const rows=d.sasaran.map(s=>{const r={'No.':s.no,'Sasaran Mutu':s.nama,Target:s.target,'Periode (bulan)':s.bulan==3?3:6};
+  if(ada(6))for(let j=0;j<2;j++)r[lbl(6,j)]=s.bulan==3?'':(s.cap||[])[j]||'';
+  if(ada(3))for(let j=0;j<4;j++)r[lbl(3,j)]=s.bulan==3?(s.cap||[])[j]||'':'';
+  r.Keterangan=s.ket||'';return r});
+ const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(rows),'FQMR 018');
+ XLSX.writeFile(wb,`FQMR018_${String(d.departemen).replace(/[^\w-]+/g,'_')}_${d.tahun}.xlsx`)}
+muat();
 </script></body></html>
