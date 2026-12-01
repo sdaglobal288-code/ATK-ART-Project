@@ -48,8 +48,9 @@ select{background:var(--p2);border:1px solid var(--ln);color:var(--tx);padding:9
 .add{margin:0 14px 8px;font:12.5px 'Segoe UI',system-ui,sans-serif}
 @media screen{.ed{background:#fffbe6;border-bottom:1px dashed #d4b100}.ed:focus{background:#fff2b8}}
 @media print{@page{size:A4 landscape;margin:.9cm 1.2cm}
+ html,html.emb,body,html.emb body{padding:0!important;margin:0!important;height:auto!important}
  html,body{background:#fff!important}body{padding:0}.noprint{display:none!important}
- #paper{max-width:none;width:27.3cm;height:19.2cm;box-sizing:border-box;overflow:hidden;display:flex;flex-direction:column;border:2px solid #000;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ #paper{max-width:none;width:27.3cm;height:19.1cm;break-after:avoid;page-break-after:avoid;break-inside:avoid;box-sizing:border-box;overflow:hidden;display:flex;flex-direction:column;border:2px solid #000;-webkit-print-color-adjust:exact;print-color-adjust:exact}
  #paper .box{flex:1;display:flex;flex-direction:column}#paper .box>table{flex:1;height:100%}
  .ed{background:none!important;border:0!important}.ctl,.add{display:none!important}tr{break-inside:avoid}.ft{break-inside:avoid}
  #paper{font-size:14px}#paper .dt tr.rw td{padding:4px 8px}#paper .dt th{padding:3px 6px}#paper .info{padding:8px 16px 0}#paper .info div{margin-bottom:3px}
@@ -123,7 +124,7 @@ function gambarList(){
   if(y!==cur){cur=y;h+=`<tr class="g"><td colspan="6">Tahun ${y} · ${L.filter(x=>yrOf(x)==y).length} dokumen</td></tr>`}
   const ss=(d.sasaran||[]).filter(x=>x.nama||(x.cap||[]).some(Boolean)),isi=ss.reduce((a,s)=>a+(s.cap||[]).filter(Boolean).length,0);
   h+=`<tr><td><b>${esc(d.departemen)}</b></td><td>${esc(d.periode)}</td>
-   <td>${ss.length?'<ul>'+ss.map((s,i)=>`<li>${esc(s.nama)} <span class="tg">(${esc(s.target)})</span></li>`).join('')+'</ul>':'<span class="mu">–</span>'}</td>
+   <td>${ss.length?'<ul>'+ss.map((s,i)=>`<li>${esc(s.nama)} <span class="tg">(${esc(pctv(s.target))})</span></li>`).join('')+'</ul>':'<span class="mu">–</span>'}</td>
    <td>${isi} dari ${ss.length*3} kotak</td><td>${esc(r.updated_by||d.dibuat||'–')}<br><span class="mu">${tglId(r.updated_at||r.tanggal)}</span></td>
    <td><button class="b s" onclick="bukaDoc('${r.id}')">Buka</button> <button class="b s" onclick="bukaDoc('${r.id}',1)">Cetak</button> <button class="b s r" onclick="hapusDoc('${r.id}')">Hapus</button></td></tr>`});
  $('tl').innerHTML=head+'<tbody>'+h+'</tbody>';
@@ -173,7 +174,7 @@ function pad(d){while((d.sasaran||[]).length<2)(d.sasaran=d.sasaran||[]).push(bl
 function kembali(){if(JSON.stringify(DOC)!=ORIG&&!confirm('Perubahan belum disimpan akan dibuang. Lanjut?'))return;
  DOC=null;ID=null;ORIG='null';$('formView').style.display='none';$('listView').style.display='block';gambarList()}
 const blankS=()=>({id:null,no:'',nama:'',target:'',cap:['','',''],ket:'',files:[]});
-const baris=(dep)=>MASTER.filter(m=>m.departemen==dep).map((m,i)=>({id:m.id,no:String(i+1),nama:m.nama,target:m.target,cap:['','',''],ket:'',files:[]}));
+const baris=(dep)=>MASTER.filter(m=>m.departemen==dep).map((m,i)=>({id:m.id,no:String(i+1),nama:m.nama,target:pctv(m.target),cap:['','',''],ket:'',files:[]}));
 const draft=(dep,thn)=>({departemen:dep,tahun:thn,periode:`Januari - Desember ${thn}`,capHead:['','',''],sasaran:[blankS(),blankS()],
  rencana:[{no:'',nama:'',pel:'',waktu:'',ket:''},{no:'',nama:'',pel:'',waktu:'',ket:''}],
  distribusi:'- MR (copy)',dibuat:'',disetujui:'',revisi:'00',berlaku:'03 Februari 2025',hal:'Hal 1 dari 1',nf:'ISO/SDA-001/Form'});
@@ -195,7 +196,7 @@ const rowCap=(s,i)=>[0,1,2].map(j=>`<td class="c"><div class="ed c" contentedita
  <div class="info"><div>Departemen : <span>${t(d.departemen)}</span></div><div>Periode : ${E('periode',d.periode)}</div></div>
  <div class="box"><table class="dt"><tr><th rowspan="2" style="width:44px">No.</th><th rowspan="2">Sasaran Mutu</th><th rowspan="2" style="width:90px">Target</th><th colspan="${n}">Pencapaian</th><th rowspan="2" style="width:170px">Keterangan</th></tr>
  <tr>${[0,1,2].map(j=>`<th class="sub" style="width:84px">${E(`capHead.${j}`,(d.capHead||[])[j]||'','c')}</th>`).join('')}</tr>
- ${d.sasaran.map((s,i)=>`<tr class="rw"><td class="n">${E(`sasaran.${i}.no`,s.no||'','c')}</td><td><div class="ed" contenteditable="true" data-p="sasaran.${i}.nama" oninput="ed(this);showSug(this,${i})" onfocus="selAll(this);showSug(this,${i},1)" onblur="hideSug()" onpaste="pst(event)">${esc(s.nama)}</div></td><td class="c">${E(`sasaran.${i}.target`,s.target,'c')}</td>${rowCap(s,i)}<td>${E(`sasaran.${i}.ket`,s.ket)}</td></tr>`).join('')}</table></div>
+ ${d.sasaran.map((s,i)=>`<tr class="rw"><td class="n">${E(`sasaran.${i}.no`,s.no||'','c')}</td><td><div class="ed" contenteditable="true" data-p="sasaran.${i}.nama" oninput="ed(this);showSug(this,${i})" onfocus="selAll(this);showSug(this,${i},1)" onblur="hideSug()" onpaste="pst(event)">${esc(s.nama)}</div></td><td class="c"><div class="ed c" contenteditable="true" data-p="sasaran.${i}.target" oninput="ed(this)" onblur="fmtPct(this)" onpaste="pst(event)">${esc(pctv(s.target))}</div></td>${rowCap(s,i)}<td>${E(`sasaran.${i}.ket`,s.ket)}</td></tr>`).join('')}</table></div>
  <div class="box"><table class="dt"><tr><th style="width:44px">No.</th><th>Rencana Tindakan</th><th style="width:210px">Pelaksanaan</th><th style="width:250px">Waktu</th><th style="width:170px">Keterangan</th></tr>
  ${d.rencana.map((r,i)=>`<tr class="rw"><td class="n">${E(`rencana.${i}.no`,r.no,'c')}</td><td>${E(`rencana.${i}.nama`,r.nama)}</td><td class="c">${E(`rencana.${i}.pel`,r.pel,'c')}</td><td>${E(`rencana.${i}.waktu`,r.waktu)}</td><td>${E(`rencana.${i}.ket`,r.ket)}</td></tr>`).join('')}</table></div>
  <div class="ft"><div>Distribusi :<br>${t(d.distribusi)}</div>
@@ -210,9 +211,9 @@ function showSug(el,i,all){if(!DOC)return;const q=all?'':el.innerText.trim().toL
  const L=baris(DOC.departemen).filter(m=>!q||m.nama.toLowerCase().includes(q)).slice(0,15);
  if(!L.length){box.style.display='none';return}
  const r=el.getBoundingClientRect();box.style.left=r.left+'px';box.style.top=(r.bottom+2)+'px';box.style.width=Math.max(r.width,340)+'px';box.style.display='block';
- box.innerHTML=L.map(m=>`<div onmousedown="event.preventDefault();pilihSM(${i},'${m.id}')">${esc(m.nama)} <span style="color:#6b7280">(${esc(m.target)})</span></div>`).join('')}
+ box.innerHTML=L.map(m=>`<div onmousedown="event.preventDefault();pilihSM(${i},'${m.id}')">${esc(m.nama)} <span style="color:#6b7280">(${esc(pctv(m.target))})</span></div>`).join('')}
 function hideSug(){$('sug').style.display='none'}
-function pilihSM(i,id){const m=MASTER.find(x=>x.id==id);if(!m)return;Object.assign(DOC.sasaran[i],{id:m.id,nama:m.nama,target:m.target});hideSug();R()}
+function pilihSM(i,id){const m=MASTER.find(x=>x.id==id);if(!m)return;Object.assign(DOC.sasaran[i],{id:m.id,nama:m.nama,target:pctv(m.target)});hideSug();R()}
 function cetak(){if(DOC)print()}
 function info(m,bad){$('msg').textContent=m;$('msg').style.color=bad?'#be123c':'#0f766e'}
 
@@ -227,7 +228,7 @@ function renderLamp(){
  const adaS=d.sasaran.some(x=>x.nama);
  $('lamp').innerHTML='<h3>Form lampiran – bukti & realisasi per sasaran mutu</h3><div class="lr mu" style="display:block">Isi rencana dan realisasi tiap bukti, pilih periodenya. Pencapaian periode tersebut di lembar terisi otomatis (total realisasi ÷ total rencana). Bagian ini tidak ikut tercetak.</div>'+
  (adaS?d.sasaran.map((s,i)=>{if(!s.nama)return '';const L=s.lamp||[];
-  return `<div class="lb"><div><b>${i+1}. ${esc(s.nama)}</b> <span class="tg">target ${esc(s.target)}</span></div>
+  return `<div class="lb"><div><b>${i+1}. ${esc(s.nama)}</b> <span class="tg">target ${esc(pctv(s.target))}</span></div>
   <table class="lt"><tr><th style="width:130px">Periode</th><th>Uraian / bukti</th><th style="width:90px">Rencana</th><th style="width:90px">Realisasi</th><th style="width:70px">%</th><th style="width:210px">File</th><th style="width:30px"></th></tr>
   ${L.map((r,k)=>`<tr><td><select onchange="lampSet(${i},${k},'p',+this.value)">${[0,1,2].map(j=>`<option value="${j}" ${(r.p||0)==j?'selected':''}>${esc(perLabel(j))}</option>`).join('')}</select></td>
    <td><input value="${esc(r.u||'')}" oninput="lampSet(${i},${k},'u',this.value)" placeholder="mis. nama pelatihan / bulan / dokumen"></td>
@@ -273,7 +274,7 @@ async function riwayat(){if(!ID){info('Simpan dulu untuk melihat riwayat',1);ret
 
 // ---------- excel ----------
 function ekspor(){if(!DOC)return;const d=DOC,h=[0,1,2].map(j=>(d.capHead||[])[j]||`Pencapaian ${j+1}`);
- const rows=d.sasaran.map(s=>{const r={'No.':s.no,'Sasaran Mutu':s.nama,Target:s.target};h.forEach((x,j)=>r[x]=(s.cap||[])[j]||'');r.Keterangan=s.ket||'';return r});
+ const rows=d.sasaran.map(s=>{const r={'No.':s.no,'Sasaran Mutu':s.nama,Target:pctv(s.target)};h.forEach((x,j)=>r[x]=(s.cap||[])[j]||'');r.Keterangan=s.ket||'';return r});
  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(rows),'FQMR 018');
  XLSX.writeFile(wb,`FQMR018_${String(d.departemen).replace(/[^\w-]+/g,'_')}_${d.tahun}.xlsx`)}
 muat();
