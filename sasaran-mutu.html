@@ -115,7 +115,7 @@ function isiFilter(){
 }
 function gambarList(){
  const ft=$('lt').value,fd=$('ld').value;
- const L=ALLD.filter(r=>(!ft||yrOf(r)==ft)&&(!fd||r.data.departemen==fd)).sort((a,b)=>yrOf(b).localeCompare(yrOf(a))||String(a.data.departemen).localeCompare(String(b.data.departemen)));
+ const L=ALLD.filter(r=>(!ft||yrOf(r)==ft)&&(!fd||r.data.departemen==fd)).sort((a,b)=>yrOf(b).localeCompare(yrOf(a))||String(a.data.departemen).localeCompare(String(b.data.departemen))||String(a.data.periode).localeCompare(String(b.data.periode)));
  const head='<thead><tr><th style="width:130px">Departemen</th><th style="width:200px">Periode</th><th>Sasaran mutu (target)</th><th style="width:110px">Pencapaian</th><th style="width:170px">Terakhir diubah</th><th style="width:190px">Aksi</th></tr></thead>';
  if(!L.length){$('tl').innerHTML=head+`<tbody><tr><td colspan="6" class="mu" style="padding:34px;text-align:center">${ALLD.length?'Tidak ada dokumen yang cocok.':'Belum ada dokumen. Klik “+ Dokumen baru”.'}</td></tr></tbody>`;return}
  let h='',cur=null;
@@ -130,12 +130,13 @@ function gambarList(){
 }
 // ---------- dokumen baru ----------
 function perPeriode(){if(!$('np').dataset.s)$('np').value=`Januari - Desember ${$('nt').value}`}
+const nrm=v=>String(v||'').replace(/\s+/g,' ').trim().toLowerCase();
 function bukaBaru(){
  const ds=[...new Set(MASTER.map(x=>x.departemen))].sort();
  if(!ds.length)return infoL('Master Sasaran Mutu masih kosong. Isi dulu di Master Sasaran Mutu.',1);
  $('nt').value=Y;delete $('np').dataset.s;perPeriode();
  $('nd').innerHTML=(ds.length>1?'<option value="*">— Semua departemen —</option>':'')+ds.map(x=>`<option>${esc(x)}</option>`).join('');
- $('nh').textContent='Sasaran mutu dipilih dari master saat mengisi. Bila ada dokumen tahun sebelumnya, sasaran mutu & rencana tindakannya disalin (pencapaian dikosongkan).';
+ $('nh').textContent='Satu departemen boleh punya beberapa dokumen dalam setahun selama Periode-nya berbeda (mis. Januari - Juni dan Juli - Desember). Sasaran mutu & rencana tindakan disalin dari dokumen terakhir departemen itu; pencapaian dikosongkan.';
  $('mb').classList.add('on')}
 function tutupBaru(){$('mb').classList.remove('on')}
 async function buatDok(){
@@ -143,9 +144,9 @@ async function buatDok(){
  if(!/^20\d\d$/.test(thn))return alert('Isi tahun dengan benar, mis. 2026.');
  const ds=dep=='*'?[...new Set(MASTER.map(x=>x.departemen))].sort():[dep];let buat=[],ada=0;
  for(const dp of ds){
-  if(ALLD.some(r=>r.data.departemen==dp&&yrOf(r)==thn)){ada++;continue}
+  if(ALLD.some(r=>r.data.departemen==dp&&yrOf(r)==thn&&nrm(r.data.periode)==nrm(per))){ada++;continue}
   const doc=draft(dp,thn);doc.periode=per;
-  const prev=ALLD.filter(r=>r.data.departemen==dp&&yrOf(r)<thn).sort((a,b)=>yrOf(b).localeCompare(yrOf(a)))[0];
+  const prev=ALLD.filter(r=>r.data.departemen==dp).sort((a,b)=>yrOf(b).localeCompare(yrOf(a))||String(b.tanggal).localeCompare(String(a.tanggal)))[0];   // dokumen terakhir departemen ini
   if(prev){const ps=(prev.data.sasaran||[]).filter(x=>x.nama);if(ps.length)doc.sasaran=ps.map(x=>({...blankS(),id:x.id||null,nama:x.nama,target:x.target}));
    if((prev.data.rencana||[]).length)doc.rencana=prev.data.rencana.map(x=>({...x}));pad(doc)}
   const now={tanggal:new Date().toISOString().slice(0,10),data:doc,files:[],updated_by:WHO,updated_at:new Date().toISOString()};
@@ -156,14 +157,15 @@ async function buatDok(){
  }
  tutupBaru();isiFilter();gambarList();
  if(buat.length==1&&ds.length==1)return bukaDoc(buat[0]);
- infoL(`${buat.length} dokumen dibuat`+(ada?`, ${ada} dilewati karena sudah ada.`:'.'),!buat.length&&ada)}
+ if(!buat.length&&ada)return infoL(`Dokumen untuk tahun ${thn} dengan periode “${per}” sudah ada. Untuk membuat dokumen lain di tahun yang sama, ubah Periode-nya (mis. Juli - Desember ${thn}).`,1);
+ infoL(`${buat.length} dokumen dibuat`+(ada?`, ${ada} dilewati karena periodenya sudah ada.`:'.'))}
 async function hapusDoc(id){const r=ALLD.find(x=>x.id==id);if(!r||!confirm(`Hapus dokumen ${r.data.departemen} tahun ${yrOf(r)}? Penghapusan tetap tercatat di riwayat.`))return;
  await supabaseClient.from('iso_isian_log').insert({isian_id:id,form_kode:KODE,aksi:'Hapus',oleh:WHO,sebelum:r.data,sesudah:null});
  await supabaseClient.from('iso_isian').delete().eq('id',id);ALLD=ALLD.filter(x=>x.id!=id);isiFilter();gambarList()}
 // ---------- buka / tutup dokumen ----------
 async function bukaDoc(id,cetakLangsung){
  const {data,error}=await supabaseClient.from('iso_isian').select('*').eq('id',id).single();if(error||!data)return infoL('Gagal membuka dokumen.',1);
- ID=id;DOC=data.data;DOC.tahun=DOC.tahun||yrOf(data);DOC.capHead=DOC.capHead||['','',''];ORIG=JSON.stringify(DOC);
+ ID=id;DOC=data.data;DOC.tahun=DOC.tahun||yrOf(data);DOC.capHead=DOC.capHead||['','',''];pad(DOC);ORIG=JSON.stringify(DOC);
  $('chip').textContent=`${DOC.departemen} · ${DOC.tahun}`;$('listView').style.display='none';$('formView').style.display='block';hist.style.display='none';
  pad(DOC);info('');
  R();scrollTo(0,0);if(cetakLangsung)setTimeout(()=>print(),300)}
@@ -224,10 +226,10 @@ function renderLamp(){
  const d=DOC;if(!d){$('lamp').style.display='none';return}$('lamp').style.display='block';
  const adaS=d.sasaran.some(x=>x.nama);
  $('lamp').innerHTML='<h3>Form lampiran – bukti & realisasi per sasaran mutu</h3><div class="lr mu" style="display:block">Isi rencana dan realisasi tiap bukti, pilih periodenya. Pencapaian periode tersebut di lembar terisi otomatis (total realisasi ÷ total rencana). Bagian ini tidak ikut tercetak.</div>'+
- (adaS?d.sasaran.map((s,i)=>{if(!s.nama)return '';s.lamp=s.lamp||[];
+ (adaS?d.sasaran.map((s,i)=>{if(!s.nama)return '';const L=s.lamp||[];
   return `<div class="lb"><div><b>${i+1}. ${esc(s.nama)}</b> <span class="tg">target ${esc(s.target)}</span></div>
   <table class="lt"><tr><th style="width:130px">Periode</th><th>Uraian / bukti</th><th style="width:90px">Rencana</th><th style="width:90px">Realisasi</th><th style="width:70px">%</th><th style="width:210px">File</th><th style="width:30px"></th></tr>
-  ${s.lamp.map((r,k)=>`<tr><td><select onchange="lampSet(${i},${k},'p',+this.value)">${[0,1,2].map(j=>`<option value="${j}" ${(r.p||0)==j?'selected':''}>${esc(perLabel(j))}</option>`).join('')}</select></td>
+  ${L.map((r,k)=>`<tr><td><select onchange="lampSet(${i},${k},'p',+this.value)">${[0,1,2].map(j=>`<option value="${j}" ${(r.p||0)==j?'selected':''}>${esc(perLabel(j))}</option>`).join('')}</select></td>
    <td><input value="${esc(r.u||'')}" oninput="lampSet(${i},${k},'u',this.value)" placeholder="mis. nama pelatihan / bulan / dokumen"></td>
    <td><input value="${esc(r.t??'')}" inputmode="decimal" oninput="lampSet(${i},${k},'t',this.value)"></td>
    <td><input value="${esc(r.r??'')}" inputmode="decimal" oninput="lampSet(${i},${k},'r',this.value)"></td>
