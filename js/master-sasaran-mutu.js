@@ -7,6 +7,7 @@ if (!user) location.href = "login.html";
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const norm = s => String(s ?? "").replace(/\s+/g, " ").trim();
+const pctv = v => { const x = String(v ?? "").trim(); return /^\d+([.,]\d+)?$/.test(x) ? x + "%" : x; };
 const num = v => parseFloat(String(v ?? "").replace("%", "").replace(",", "."));
 
 let SM = [], editId = null;
@@ -38,7 +39,7 @@ function gambar() {
   const tb = $("tableSM").querySelector("tbody");
   if (!list.length) { tb.innerHTML = `<tr><td colspan="6" class="empty-state">${SM.length ? "Tidak ada yang cocok." : "Belum ada sasaran mutu. Klik “Tambah Sasaran Mutu” atau Import Excel."}</td></tr>`; return; }
   tb.innerHTML = list.map((x, i) => {
-    return `<tr><td class="no">${i + 1}</td><td>${esc(x.departemen)}</td><td>${esc(x.nama)}</td><td>${esc(x.target)}</td>
+    return `<tr><td class="no">${i + 1}</td><td>${esc(x.departemen)}</td><td>${esc(x.nama)}</td><td>${esc(pctv(x.target))}</td>
      <td><span class="pill">${x.periode_bulan} bulan</span></td>
      <td><div class="actions-cell"><button class="btn-edit" onclick="ubah('${x.id}')">✏ Edit</button><button class="btn-delete" onclick="hapus('${x.id}')">🗑 Hapus</button></div></td></tr>`;
   }).join("");
@@ -52,12 +53,12 @@ function bukaTambah() {
 }
 function ubah(id) {
   const x = SM.find(r => r.id === id); if (!x) return; editId = id;
-  $("dept").value = x.departemen; $("nama").value = x.nama; $("target").value = x.target; $("periode").value = String(x.periode_bulan);
+  $("dept").value = x.departemen; $("nama").value = x.nama; $("target").value = pctv(x.target); $("periode").value = String(x.periode_bulan);
   $("judulForm").textContent = "✏ Edit Sasaran Mutu"; $("modalSM").classList.add("active");
 }
 $("formSM").addEventListener("submit", async e => {
   e.preventDefault();
-  const row = { departemen: norm($("dept").value), nama: norm($("nama").value), target: norm($("target").value), periode_bulan: +$("periode").value };
+  const row = { departemen: norm($("dept").value), nama: norm($("nama").value), target: pctv(norm($("target").value)), periode_bulan: +$("periode").value };
   if (!row.departemen || !row.nama || !row.target) return alert("Departemen, sasaran mutu, dan target wajib diisi.");
   if (SM.some(x => x.id !== editId && x.departemen.toLowerCase() === row.departemen.toLowerCase() && x.nama.toLowerCase() === row.nama.toLowerCase())) return alert("Sasaran mutu ini sudah ada di departemen tersebut.");
   const b = $("btnSimpan"); b.disabled = true;
@@ -77,7 +78,7 @@ async function hapus(id) {
 // ---------- excel ----------
 function exportExcel() {
   if (!SM.length) return alert("Belum ada data untuk diexport.");
-  const rows = SM.map(x => ({ DEPARTEMEN: x.departemen, "SASARAN MUTU": x.nama, TARGET: x.target, "PERIODE (BULAN)": x.periode_bulan }));
+  const rows = SM.map(x => ({ DEPARTEMEN: x.departemen, "SASARAN MUTU": x.nama, TARGET: pctv(x.target), "PERIODE (BULAN)": x.periode_bulan }));
   const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows), "Sasaran Mutu");
   XLSX.writeFile(wb, `Master_Sasaran_Mutu_${new Date().toISOString().slice(0, 10)}.xlsx`);
 }
@@ -91,7 +92,7 @@ $("fileImport").addEventListener("change", async e => {
   try {
     const wb = XLSX.read(await f.arrayBuffer(), { type: "array" });
     const raw = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]]);
-    const rows = raw.map(r => ({ departemen: norm(r.DEPARTEMEN ?? r.Departemen), nama: norm(r["SASARAN MUTU"] ?? r["Sasaran Mutu"]), target: norm(r.TARGET ?? r.Target),
+    const rows = raw.map(r => ({ departemen: norm(r.DEPARTEMEN ?? r.Departemen), nama: norm(r["SASARAN MUTU"] ?? r["Sasaran Mutu"]), target: pctv(norm(r.TARGET ?? r.Target)),
       periode_bulan: +(r["PERIODE (BULAN)"] ?? r.PERIODE ?? r.Periode ?? 6) === 3 ? 3 : 6 }))
       .filter(r => r.departemen && r.nama && r.target && r.nama !== "(isi sasaran mutu)");
     if (!rows.length) return alert("Tidak ada baris valid. Kolom wajib: DEPARTEMEN, SASARAN MUTU, TARGET, PERIODE (BULAN) 3 atau 6.");
