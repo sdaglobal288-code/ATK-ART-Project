@@ -371,13 +371,15 @@ function kbSet(i,k,n,v,on){const it=kbEnsure(i,k);it[n].k=on?v:'';
 function kbKet(i,k,n,v){kbEnsure(i,k)[n].ket=v;info('Perubahan belum disimpan – klik Simpan')}
 function kbSemua(i,k){kbEnsure(i,k).forEach(x=>x.k='tidak');renderLamp();hitung(i)}
 function kbTambah(i,k){const n=prompt('Nama area / ruangan:');if(!n||!n.trim())return;kbEnsure(i,k).push({id:'m'+Date.now(),nama:n.trim(),k:'',ket:''});renderLamp();hitung(i)}
-function kbHps(i,k,n){if(!confirm('Hapus area ini dari lampiran bulan ini?'))return;kbEnsure(i,k).splice(n,1);renderLamp();hitung(i)}
+function kbHps(i,k,n){const nm=kbEnsure(i,k)[n].nama;if(!confirm(`Hapus “${nm}” dari lampiran ${mon(k)} ${k.slice(0,4)}?\n(Master dan bulan/dokumen lain tidak berubah)`))return;kbEnsure(i,k).splice(n,1);
+ const lain=kbMs().filter(m=>m!=k);if(lain.length&&confirm(`Hapus “${nm}” juga dari bulan lain dalam periode ini (${lain.map(m=>mon(m)).join(', ')})?`))lain.forEach(m=>{const it=kbEnsure(i,m),x=it.findIndex(y=>nrm(y.nama)==nrm(nm));if(x>=0)it.splice(x,1)});
+ renderLamp();hitung(i)}
 function kbSinkron(i,k){const it=kbEnsure(i,k);areaDept().forEach(a=>{if(!it.some(x=>x.id==a.id||nrm(x.nama)==nrm(a.nama)))it.push({id:a.id,nama:a.nama,k:'',ket:''})});renderLamp();hitung(i)}
 const kbJudul=(s,k)=>`LAMPIRAN SASARAN MUTU ${String(s.nama||'').replace(/^keefektifan\s+jadwal\s+/i,'').toUpperCase()}`;
 function kbHalaman(s,k,last){const it=kbItems(s,k),r=kbSum(it),n=it.length,pd=n>38?'1px 6px':n>30?'2px 6px':n>22?'3.5px 7px':'5px 7px',fs=n>38?10:n>30?11:12,c=`border:1px solid #000;padding:${pd};`;
  return `<div class="kbp" style="${last?'':'page-break-after:always;'}font:${fs}px Arial;line-height:1.25"><div style="text-align:center;font:bold 14px Arial;margin-bottom:2px">${esc(kbJudul(s,k))}</div><div style="text-align:center;font:bold 14px Arial;margin-bottom:12px">${mon(k).toUpperCase()} ${k.slice(0,4)}</div>
- <table style="border-collapse:collapse;width:100%;text-align:center"><tr style="font-weight:bold"><td style="${c}" rowspan="2" width="30">No</td><td style="${c}" rowspan="2">Area / Ruangan</td><td style="${c}" colspan="2">Komplain</td><td style="${c}" rowspan="2" width="140">Keterangan</td><td style="${c}" rowspan="2" width="170">Realisasi Pencapaian</td></tr><tr style="font-weight:bold"><td style="${c}" width="40">Ada</td><td style="${c}" width="40">Tidak</td></tr>
- ${it.map((x,n)=>`<tr><td style="${c}">${n+1}</td><td style="${c}text-align:left">${esc(x.nama)}</td><td style="${c}">${x.k=='ada'?'✓':''}</td><td style="${c}">${x.k=='tidak'?'✓':''}</td><td style="${c}text-align:left">${esc(x.ket||'')}</td>${n==0?`<td style="${c}text-align:left;vertical-align:top" rowspan="${it.length}">${kbTeks(r)}</td>`:''}</tr>`).join('')}</table></div>`}
+ <table style="border-collapse:collapse;width:100%;text-align:center"><tr style="font-weight:bold"><td style="${c}" rowspan="2" width="30">No</td><td style="${c}" rowspan="2">Area / Ruangan</td><td style="${c}" colspan="2">Komplain</td><td style="${c}" rowspan="2" width="140">Keterangan</td><td style="${c}" rowspan="2" width="215">Realisasi Pencapaian</td></tr><tr style="font-weight:bold"><td style="${c}" width="40">Ada</td><td style="${c}" width="40">Tidak</td></tr>
+ ${it.map((x,n)=>`<tr><td style="${c}">${n+1}</td><td style="${c}text-align:left">${esc(x.nama)}</td><td style="${c}">${x.k=='ada'?'✓':''}</td><td style="${c}">${x.k=='tidak'?'✓':''}</td><td style="${c}text-align:left">${esc(x.ket||'')}</td>${n==0?`<td style="${c}text-align:center;vertical-align:middle" rowspan="${it.length}">${kbTeks(r)}</td>`:''}</tr>`).join('')}</table></div>`}
 function cetakKB(i,k){const s=DOC.sasaran[i],ms=k?[k]:kbMs();
  $('lpPrint').innerHTML=ms.map((m,x)=>kbHalaman(s,m,x==ms.length-1)).join('');const st=document.createElement('style');st.textContent='@page{size:A4 portrait;margin:1.2cm}';document.head.appendChild(st);document.body.classList.add('pl');try{window.print()}finally{document.body.classList.remove('pl');st.remove()}}
 function excelKB(i){const s=DOC.sasaran[i],wb=XLSX.utils.book_new();
@@ -398,6 +400,7 @@ function hpsF(i,k,m){if(confirm('Lepas file ini dari dokumen?')){arrF(i,k).splic
 
 // ---------- simpan / hapus / riwayat ----------
 async function simpan(){if(!DOC||!ID)return;
+ DOC.sasaran.forEach((s,i)=>{if(s.nama&&tipeS(s)=='kebersihan')kbMs().forEach(k=>{if(!(s.kb&&s.kb[k])&&kbItems(s,k).some(x=>x.k))kbEnsure(i,k)})});
  const now={tanggal:new Date().toISOString().slice(0,10),data:DOC,files:[],updated_by:WHO,updated_at:new Date().toISOString()};
  const q=await supabaseClient.from('iso_isian').update(now).eq('id',ID).select().single();
  if(q.error)return info('Gagal simpan: '+q.error.message,1);
