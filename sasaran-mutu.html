@@ -70,6 +70,7 @@ select{background:var(--p2);border:1px solid var(--ln);color:var(--tx);padding:9
 .lb .lt th{text-align:left;font-size:11px;color:var(--mu);text-transform:uppercase;padding:4px 6px}.lb .lt td{padding:4px 6px;vertical-align:middle}
 .lb input,.lb select{width:100%;background:var(--p2);border:1px solid var(--ln);border-radius:6px;padding:6px 8px;font:inherit;font-size:13px}.lb a{font-size:12.5px}
 #lpPrint{display:none}
+@page kb{size:A4 portrait;margin:1.5cm}
 @media print{body.pl #formView,body.pl #listView{display:none!important}body.pl #lpPrint{display:block!important}body:not(.pl) #lpPrint{display:none!important}}
 </style></head><body>
 <script>if(self!==top)document.documentElement.classList.add('emb')</script>
@@ -99,7 +100,7 @@ const WHO=U?(U.nama||U.username):'', $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const num=v=>parseFloat(String(v??'').replace('%','').replace(',','.'));
 const Y=new Date().getFullYear();
-let MASTER=[], ALLD=[], DOC=null, ID=null, ORIG='null';
+let MASTER=[], AREAS=[], ALLD=[], DOC=null, ID=null, ORIG='null';
 
 // ---------- data & daftar ----------
 const yrOf=r=>String(r.data.tahun||(String(r.data.periode||'').match(/20\d\d/)||[String(r.tanggal).slice(0,4)])[0]);
@@ -109,6 +110,7 @@ async function muat(){
  const m=await supabaseClient.from('master_sasaran_mutu').select('*').order('urutan',{ascending:true});
  if(m.error){$('tl').innerHTML=`<tr><td style="padding:30px;text-align:center" class="mu">Gagal memuat Master Sasaran Mutu: ${esc(m.error.message)}<br>Sudah menjalankan sql/master_sasaran_mutu_schema.sql?</td></tr>`;return}
  MASTER=m.data||[];
+ try{const a=await supabaseClient.from('master_area_ruangan').select('*').order('urutan',{ascending:true});AREAS=a.error?[]:(a.data||[])}catch(e){AREAS=[]}
  const d=await supabaseClient.from('iso_isian').select('id,tanggal,data,updated_by,updated_at').eq('form_kode',KODE).order('tanggal',{ascending:false});ALLD=d.data||[];
  isiFilter();gambarList();
 }
@@ -262,8 +264,8 @@ const fmtP=x=>(Math.round(x*10)/10).toString().replace('.',',')+'%';
 const persenBaris=r=>{const t=nn(r.t),a=nn(r.r);return t>0&&a!==null?fmtP(a/t*100):'–'};
 const fmtD=iso=>iso?iso.slice(8,10)+'/'+iso.slice(5,7)+'/'+iso.slice(0,4):'';
 function addM3(iso){const y=+iso.slice(0,4),m=+iso.slice(5,7)-1,d=+iso.slice(8,10),t=y*12+m+3,y2=Math.floor(t/12),m2=t%12,mx=new Date(Date.UTC(y2,m2+1,0)).getUTCDate();return `${y2}-${pad2(m2+1)}-${pad2(Math.min(d,mx))}`}
-const tipeS=s=>s.lampTipe||(/rekrut|recruit|seleksi/i.test(s.nama||'')?'tenaga':'umum');
-const TIPE={tenaga:'Rekapan Form Permintaan Tenaga Kerja (FHCS 001)',umum:'Umum (rencana & realisasi)'};
+const tipeS=s=>s.lampTipe||(/rekrut|recruit|seleksi/i.test(s.nama||'')?'tenaga':(/kebersihan/i.test(s.nama||'')?'kebersihan':'umum'));
+const TIPE={tenaga:'Rekapan Form Permintaan Tenaga Kerja (FHCS 001)',kebersihan:'Ceklis Kebersihan Area / Ruangan',umum:'Umum (rencana & realisasi)'};
 function renderLamp(){
  const d=DOC;if(!d){$('lamp').style.display='none';return}$('lamp').style.display='block';
  const adaS=d.sasaran.some(x=>x.nama);
@@ -271,7 +273,7 @@ function renderLamp(){
  (adaS?d.sasaran.map((s,i)=>{if(!s.nama)return '';const t=tipeS(s);
   return `<div class="lb"><div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><div style="flex:1"><b>${i+1}. ${esc(s.nama)}</b> <span class="tg">target ${esc(pctv(s.target))}</span></div>
    <label class="mu">Jenis lampiran <select style="width:auto" onchange="setTipe(${i},this.value)">${Object.keys(TIPE).map(k=>`<option value="${k}" ${t==k?'selected':''}>${TIPE[k]}</option>`).join('')}</select></label></div>
-   ${t=='tenaga'?htmlTK(i):htmlUmum(i,s)}
+   ${t=='tenaga'?htmlTK(i):t=='kebersihan'?htmlKB(i):htmlUmum(i,s)}
    ${(s.files||[]).length?`<div class="mu" style="margin-top:6px">Lampiran sebelumnya: ${(s.files||[]).map((f,m)=>`<a href="#" onclick="bukaF(${i},-1,${m});return false">📎 ${esc(f.nama)}</a> <a href="#" style="color:var(--no)" onclick="hpsF(${i},-1,${m});return false">✕</a>`).join(' · ')}</div>`:''}</div>`}).join(''):'<div class="lr mu">Pilih sasaran mutu di lembar dulu.</div>');
 }
 function setTipe(i,v){DOC.sasaran[i].lampTipe=v;renderLamp()}
@@ -338,10 +340,57 @@ function excelTK(i){const s=DOC.sasaran[i],rows=TKR(s),r=rekapTK(rows);
  rows.forEach((x,k)=>a.push([k+1,x.dept,x.jab,fmtD(x.tglAju),fmtD(x.tglMinta),fmtD(x.tglReal),fmtD(batasTK(x)),statusTK(x),x.ket]));
  a.push([],['Perhitungan Prosentase Pencapaian Sasaran Mutu'],['No','Uraian',...r.ms.map(lblMK),'Jumlah'],[1,'Pengajuan Karyawan',...r.aju,r.A],[2,'Realisasi',...r.real,r.R],['','Prosentase',...r.pct.map(fmtP),fmtP(r.P)],[],['','Pengajuan Karyawan',': Kolom Tanggal Masuk Yang Diminta'],['','Realisasi',': Kolom Realisasi'],[],['NB:','*Pencapaian berdasarkan batas maksimal prosedur adalah 3 bulan dari tanggal pengajuan']);
  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(a),'Rekap');XLSX.writeFile(wb,`Lampiran_Rekrutmen_${r.ms[0]}.xlsx`)}
+
+// --- kebersihan: ceklis area/ruangan per bulan (area dari Master Area / Ruangan) ---
+const fmt2=x=>x.toFixed(2).replace('.',',')+'%';
+const areaDept=()=>AREAS.filter(a=>nrm(a.departemen)==nrm(DOC.departemen));
+const kbMs=()=>{const pi=perInfo();return Array.from({length:pi.n},(_,o)=>addMK(pi.start,o))};
+const kbItems=(s,k)=>s.kb&&s.kb[k]?s.kb[k].items:areaDept().map(a=>({id:a.id,nama:a.nama,k:'',ket:''}));
+function kbEnsure(i,k){const s=DOC.sasaran[i];if(!s.kb)s.kb={};if(!s.kb[k])s.kb[k]={items:kbItems(s,k).map(x=>({...x}))};return s.kb[k].items}
+function kbSum(items){const c=items.filter(x=>x.k).length,b=items.filter(x=>x.k=='tidak').length;return {c,b,p:c>0?b/c*100:null}}
+function hitungKB(s){let c=0,b=0;kbMs().forEach(k=>{const r=kbSum(kbItems(s,k));c+=r.c;b+=r.b});return c>0?fmtP(b/c*100):null}
+const kbTeks=r=>`Jumlah area bebas komplain : ${r.b} area<br>Jumlah ceklis area : ${r.c} area<br>Realisasi ${r.b} / ${r.c} x 100% = ${r.p===null?'–':fmt2(r.p)}`;
+function htmlKB(i){const s=DOC.sasaran[i],ms=kbMs(),pi=perInfo(),ad=areaDept();
+ let all='';
+ const body=ms.map(k=>{const it=kbItems(s,k),r=kbSum(it),tersimpan=!!(s.kb&&s.kb[k]),kurang=tersimpan?ad.filter(a=>!it.some(x=>x.id==a.id||nrm(x.nama)==nrm(a.nama))).length:0;
+  return `<details ${ms.length==1||k==ms[0]?'open':''} style="margin:10px 0;border:1px solid var(--ln);border-radius:8px;padding:8px 12px"><summary style="cursor:pointer;font-weight:700">${mon(k).toUpperCase()} ${k.slice(0,4)} <span class="mu" id="kbh-${i}-${k}" style="font-weight:400">– ${r.c?r.b+' / '+r.c+' bebas komplain = '+fmt2(r.p):'belum diceklis'}</span></summary>
+  <div style="overflow-x:auto"><table class="lt" style="min-width:640px;margin-top:8px"><tr><th style="width:34px">No</th><th>Area / Ruangan</th><th style="width:60px;text-align:center">Ada</th><th style="width:60px;text-align:center">Tidak</th><th>Keterangan</th><th style="width:30px"></th></tr>
+  ${it.map((x,n)=>`<tr><td>${n+1}</td><td>${esc(x.nama)}</td><td style="text-align:center"><input type="checkbox" style="width:auto" id="kba-${i}-${k}-${n}" ${x.k=='ada'?'checked':''} onclick="kbSet(${i},'${k}',${n},'ada',this.checked)"></td><td style="text-align:center"><input type="checkbox" style="width:auto" id="kbt-${i}-${k}-${n}" ${x.k=='tidak'?'checked':''} onclick="kbSet(${i},'${k}',${n},'tidak',this.checked)"></td><td><input value="${esc(x.ket||'')}" oninput="kbKet(${i},'${k}',${n},this.value)"></td><td><a href="#" style="color:var(--no)" title="Hapus area" onclick="kbHps(${i},'${k}',${n});return false">✕</a></td></tr>`).join('')||`<tr><td colspan="6" class="mu">${ad.length?'Belum ada area.':'Belum ada area untuk departemen ini di Master Area / Ruangan.'}</td></tr>`}</table></div>
+  <div id="kbs-${i}-${k}" class="mu" style="margin:6px 0;line-height:1.6"><b>Realisasi Pencapaian</b><br>${kbTeks(r)}</div>
+  <div style="display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px"><a href="#" onclick="kbSemua(${i},'${k}');return false">✔ Tandai semua “Tidak” komplain</a><a href="#" onclick="kbTambah(${i},'${k}');return false">+ Tambah area manual</a>${kurang?`<a href="#" onclick="kbSinkron(${i},'${k}');return false">⟳ Tambah ${kurang} area baru dari master</a>`:''}<a href="#" onclick="cetakKB(${i},'${k}');return false">🖨 Cetak bulan ini</a></div></details>`}).join('');
+ return `<div class="mu" style="margin:8px 0">Periode lampiran: <b>${lblPerLong(ms[0],ms[ms.length-1])}</b> (mengikuti Periode di lembar). Area diambil dari <b>Master Area / Ruangan</b> departemen ${esc(DOC.departemen||'–')} (${ad.length} area).${ad.length?'':' <span style="color:var(--no)">Belum ada area untuk departemen ini – isi dulu di Master Area / Ruangan, atau tambah manual.</span>'}${pi.ok?'':' <span style="color:var(--no)">Isi Periode di lembar seperti “Januari - Maret 2026”.</span>'}</div>
+ ${body}
+ <div class="mu" id="kbt-${i}" style="margin-top:6px">${otoKB(i)}</div>
+ <div style="margin-top:8px"><button class="b s" onclick="cetakKB(${i})">Cetak semua bulan</button> <button class="b s" onclick="excelKB(${i})">Unduh Excel</button></div>`}
+function otoKB(i){const v=hitungKB(DOC.sasaran[i]);return v?`Pencapaian periode ini (seluruh bulan) → <b>${v}</b> (masuk ke kolom pencapaian di lembar)`:'Belum ada area yang diceklis.'}
+function kbRefresh(i,k){const s=DOC.sasaran[i],it=kbItems(s,k),r=kbSum(it);
+ const a=$(`kbs-${i}-${k}`);if(a)a.innerHTML='<b>Realisasi Pencapaian</b><br>'+kbTeks(r);
+ const h=$(`kbh-${i}-${k}`);if(h)h.textContent='– '+(r.c?r.b+' / '+r.c+' bebas komplain = '+fmt2(r.p):'belum diceklis');
+ const t=$(`kbt-${i}`);if(t)t.innerHTML=otoKB(i);hitung(i)}
+function kbSet(i,k,n,v,on){const it=kbEnsure(i,k);it[n].k=on?v:'';
+ const a=$(`kba-${i}-${k}-${n}`),t=$(`kbt-${i}-${k}-${n}`);if(a)a.checked=it[n].k=='ada';if(t)t.checked=it[n].k=='tidak';kbRefresh(i,k)}
+function kbKet(i,k,n,v){kbEnsure(i,k)[n].ket=v;info('Perubahan belum disimpan – klik Simpan')}
+function kbSemua(i,k){kbEnsure(i,k).forEach(x=>x.k='tidak');renderLamp();hitung(i)}
+function kbTambah(i,k){const n=prompt('Nama area / ruangan:');if(!n||!n.trim())return;kbEnsure(i,k).push({id:'m'+Date.now(),nama:n.trim(),k:'',ket:''});renderLamp();hitung(i)}
+function kbHps(i,k,n){if(!confirm('Hapus area ini dari lampiran bulan ini?'))return;kbEnsure(i,k).splice(n,1);renderLamp();hitung(i)}
+function kbSinkron(i,k){const it=kbEnsure(i,k);areaDept().forEach(a=>{if(!it.some(x=>x.id==a.id||nrm(x.nama)==nrm(a.nama)))it.push({id:a.id,nama:a.nama,k:'',ket:''})});renderLamp();hitung(i)}
+const kbJudul=(s,k)=>`LAMPIRAN SASARAN MUTU ${String(s.nama||'').replace(/^keefektifan\s+jadwal\s+/i,'').toUpperCase()}`;
+function kbHalaman(s,k){const it=kbItems(s,k),r=kbSum(it),c='border:1px solid #000;padding:5px 7px;';
+ return `<div class="kbp" style="page:kb;page-break-after:always;font:12px Arial"><div style="text-align:center;font:bold 14px Arial;margin-bottom:2px">${esc(kbJudul(s,k))}</div><div style="text-align:center;font:bold 14px Arial;margin-bottom:12px">${mon(k).toUpperCase()} ${k.slice(0,4)}</div>
+ <table style="border-collapse:collapse;width:100%;text-align:center"><tr style="font-weight:bold"><td style="${c}" rowspan="2" width="30">No</td><td style="${c}" rowspan="2">Area / Ruangan</td><td style="${c}" colspan="2">Komplain</td><td style="${c}" rowspan="2" width="140">Keterangan</td><td style="${c}" rowspan="2" width="170">Realisasi Pencapaian</td></tr><tr style="font-weight:bold"><td style="${c}" width="40">Ada</td><td style="${c}" width="40">Tidak</td></tr>
+ ${it.map((x,n)=>`<tr><td style="${c}">${n+1}</td><td style="${c}text-align:left">${esc(x.nama)}</td><td style="${c}">${x.k=='ada'?'✓':''}</td><td style="${c}">${x.k=='tidak'?'✓':''}</td><td style="${c}text-align:left">${esc(x.ket||'')}</td>${n==0?`<td style="${c}text-align:left;vertical-align:top" rowspan="${it.length}">${kbTeks(r)}</td>`:''}</tr>`).join('')}</table></div>`}
+function cetakKB(i,k){const s=DOC.sasaran[i],ms=k?[k]:kbMs();
+ $('lpPrint').innerHTML=ms.map(m=>kbHalaman(s,m)).join('');document.body.classList.add('pl');window.print();document.body.classList.remove('pl')}
+function excelKB(i){const s=DOC.sasaran[i],wb=XLSX.utils.book_new();
+ kbMs().forEach(k=>{const it=kbItems(s,k),r=kbSum(it),a=[[kbJudul(s,k)],[mon(k).toUpperCase()+' '+k.slice(0,4)],[],['No','Area / Ruangan','Komplain',null,'Keterangan','Realisasi Pencapaian'],['','','Ada','Tidak','','']];
+  it.forEach((x,n)=>a.push([n+1,x.nama,x.k=='ada'?'✓':'',x.k=='tidak'?'✓':'',x.ket||'',n==0?`Jumlah area bebas komplain : ${r.b} area\nJumlah ceklis area : ${r.c} area\nRealisasi ${r.b} / ${r.c} x 100% = ${r.p===null?'-':fmt2(r.p)}`:'']));
+  const ws=XLSX.utils.aoa_to_sheet(a);const n=it.length;ws['!merges']=[{s:{r:3,c:0},e:{r:4,c:0}},{s:{r:3,c:1},e:{r:4,c:1}},{s:{r:3,c:2},e:{r:3,c:3}},{s:{r:3,c:4},e:{r:4,c:4}},{s:{r:3,c:5},e:{r:4,c:5}}];if(n>1)ws['!merges'].push({s:{r:5,c:5},e:{r:4+n,c:5}});
+  ws['!cols']=[{wch:5},{wch:34},{wch:8},{wch:8},{wch:30},{wch:42}];XLSX.utils.book_append_sheet(wb,ws,(mon(k)+' '+k.slice(2,4)).slice(0,31))});
+ XLSX.writeFile(wb,`Lampiran_Kebersihan_${kbMs()[0]}.xlsx`)}
 // hasil lampiran -> pencapaian periode dokumen ini
-function hitung(i){const s=DOC.sasaran[i],v=tipeS(s)=='tenaga'?hitungTK(s):hitungU(s);
+function hitung(i){const s=DOC.sasaran[i],tp=tipeS(s),v=tp=='tenaga'?hitungTK(s):tp=='kebersihan'?hitungKB(s):hitungU(s);
  if(v!==null){s.nilai=v;const el=document.querySelector(`[data-p="sasaran.${i}.nilai"]`);if(el)el.innerText=v}
- const o=$(`ot-${i}`);if(o)o.innerHTML=otoTeks(i);info('Pencapaian terisi otomatis dari lampiran – klik Simpan')}
+ const o=$(`ot-${i}`);if(o&&tp=='umum')o.innerHTML=otoTeks(i);info('Pencapaian terisi otomatis dari lampiran – klik Simpan')}
 function lampir(i,k){const f=document.createElement('input');f.type='file';f.multiple=true;f.onchange=async()=>{for(const fl of f.files){const path=`sasaran-mutu/${Date.now()}_${fl.name.replace(/[^\w.\-]/g,'_')}`;
  const {error}=await supabaseClient.storage.from('iso-forms').upload(path,fl);if(error)return info('Gagal unggah: '+error.message,1);(DOC.sasaran[i].lamp[k].files=DOC.sasaran[i].lamp[k].files||[]).push({path,nama:fl.name,ukuran:fl.size})}renderLamp();info('File ditambahkan – klik Simpan')};f.click()}
 const arrF=(i,k)=>k<0?DOC.sasaran[i].files:DOC.sasaran[i].lamp[k].files;
