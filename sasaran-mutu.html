@@ -35,7 +35,7 @@ select{background:var(--p2);border:1px solid var(--ln);color:var(--tx);padding:9
 #paper .box{padding:6px 14px}
 #paper .dt th,#paper .dt td{border:1px solid #000;padding:5px 8px;vertical-align:top}
 #paper .dt th{text-align:center;font-weight:700;font-size:14.5px;vertical-align:middle}
-#paper .dt th.sub{font-size:11px;font-weight:400;padding:2px 4px}
+#paper .dt th.sub{font-size:11px;font-weight:700;padding:2px 4px}
 #paper .dt tr.rw td{border-top:0;border-bottom:0}#paper .dt tr.rw:last-child td{border-bottom:1px solid #000}
 #paper .dt td.c{text-align:center}#paper .dt tr.rw td{height:74px}
 #paper .dt td.n{text-align:center;width:44px}
@@ -53,7 +53,7 @@ select{background:var(--p2);border:1px solid var(--ln);color:var(--tx);padding:9
  html,body{background:#fff!important}body{padding:0}.noprint{display:none!important}
  #paper{max-width:none;width:27.3cm;height:19.1cm;break-after:avoid;page-break-after:avoid;break-inside:avoid;box-sizing:border-box;overflow:hidden;display:flex;flex-direction:column;border:2px solid #000;-webkit-print-color-adjust:exact;print-color-adjust:exact}
  #paper .box{flex:1;display:flex;flex-direction:column}#paper .box>table{flex:1;height:100%}
- .ed{background:none!important;border:0!important}.ctl,.add{display:none!important}tr{break-inside:avoid}.ft{break-inside:avoid}
+ .ed,.ed.ro{background:none!important;border:0!important;color:#000!important}#paper .dt th.sub{font-weight:700!important}.ctl,.add{display:none!important}tr{break-inside:avoid}.ft{break-inside:avoid}
  #paper{font-size:14px}#paper .dt tr.rw td{padding:4px 8px}#paper .dt th{padding:3px 6px}#paper .info{padding:8px 16px 0}#paper .info div{margin-bottom:3px}
  #paper .box{padding:4px 14px}#paper .ft{padding:6px 16px 6px}#paper .sig .bx{height:46px}#paper .hd .lg img{height:38px}}
 
@@ -203,7 +203,7 @@ function R(){
  const n=3;
 const W=windowDocs(d,ID),cur=W.length-1;
  const heads=[0,1,2].map(j=>W[j]?lblPerShort(parsePer(W[j].data.periode,W[j].data.tahun)):'');
- const rowCap=(s,i)=>[0,1,2].map(j=>{if(j<cur){const m=matchS(W[j].data.sasaran,s);return `<td class="c"><div class="ed c ro" title="Dari dokumen periode sebelumnya">${esc(pctv(m?nilaiOf(m):''))}</div></td>`}
+ const rowCap=(s,i)=>[0,1,2].map(j=>{if(j<cur){const m=matchS(W[j].data.sasaran,s);return `<td class="c"><div class="ed c ro" title="Dari dokumen periode sebelumnya">${esc(pctv(m?nilaiOf(m):'')||'-')}</div></td>`}
   if(j==cur)return `<td class="c"><div class="ed c" contenteditable="true" data-p="sasaran.${i}.nilai" oninput="ed(this)" onblur="fmtPct(this)" onpaste="pst(event)">${esc(pctv(nilaiOf(s)))}</div></td>`;return '<td class="c"></td>'}).join('');
  paper.innerHTML=`<table class="hd"><tr><td class="lg"><img src="images/logo-sda-global.png" alt="SDA"></td><td class="tt" rowspan="2">SASARAN MUTU DEPARTEMEN</td><td class="dk t">NO. DOKUMEN</td></tr>
  <tr><td class="nm">PT. SDA GLOBAL</td><td class="dk">FQMR – 018</td></tr></table>
@@ -418,7 +418,7 @@ async function riwayat(){if(!ID){info('Simpan dulu untuk melihat riwayat',1);ret
 
 // ---------- excel ----------
 function ekspor(){if(!DOC)return;const d=DOC,W=windowDocs(d,ID),cur=W.length-1,h=W.map(w=>lblPerShort(parsePer(w.data.periode,w.data.tahun))||'Pencapaian');
- const rows=d.sasaran.map(s=>{const r={'No.':s.no,'Sasaran Mutu':s.nama,Target:pctv(s.target)};h.forEach((x,j)=>{r[x]=pctv(j==cur?nilaiOf(s):(nilaiOf(matchS(W[j].data.sasaran,s)||{})))});r.Keterangan=s.ket||'';return r});
+ const rows=d.sasaran.map(s=>{const r={'No.':s.no,'Sasaran Mutu':s.nama,Target:pctv(s.target)};h.forEach((x,j)=>{r[x]=pctv(j==cur?nilaiOf(s):(nilaiOf(matchS(W[j].data.sasaran,s)||{})))||(j<cur?'-':'')});r.Keterangan=s.ket||'';return r});
  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(rows),'FQMR 018');
  XLSX.writeFile(wb,`FQMR018_${String(d.departemen).replace(/[^\w-]+/g,'_')}_${String(d.periode).replace(/[^\w-]+/g,'_')}.xlsx`)}
 muat();
