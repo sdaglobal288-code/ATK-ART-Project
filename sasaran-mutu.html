@@ -68,6 +68,8 @@ select{background:var(--p2);border:1px solid var(--ln);color:var(--tx);padding:9
 .lb{padding:14px 18px;border-bottom:1px solid var(--ln);font-size:13px}.lb:last-child{border:0}.lb .lt{width:100%;border-collapse:collapse;margin:8px 0}
 .lb .lt th{text-align:left;font-size:11px;color:var(--mu);text-transform:uppercase;padding:4px 6px}.lb .lt td{padding:4px 6px;vertical-align:middle}
 .lb input,.lb select{width:100%;background:var(--p2);border:1px solid var(--ln);border-radius:6px;padding:6px 8px;font:inherit;font-size:13px}.lb a{font-size:12.5px}
+#lpPrint{display:none}
+@media print{body.pl #formView,body.pl #listView{display:none!important}body.pl #lpPrint{display:block!important}body:not(.pl) #lpPrint{display:none!important}}
 </style></head><body>
 <script>if(self!==top)document.documentElement.classList.add('emb')</script>
 <div id="listView" class="noprint"><div class="w"><a class="bk" href="form-iso.html">← Formulir ISO</a>
@@ -83,6 +85,7 @@ select{background:var(--p2);border:1px solid var(--ln);color:var(--tx);padding:9
 <div class="card noprint" id="lamp"></div>
 <div class="hist noprint" id="hist"></div></div>
 <div id="sug" class="noprint"></div>
+<div id="lpPrint"></div>
 <div class="ov noprint" id="mb"><div class="mbx"><h3>Dokumen baru</h3>
 <label>Tahun<input type="number" id="nt" oninput="perPeriode()"></label>
 <label>Departemen<select id="nd"></select></label>
@@ -223,13 +226,21 @@ const nn=v=>{const x=parseFloat(String(v??'').replace(/\s/g,'').replace(',','.')
 const fmtP=x=>(Math.round(x*10)/10).toString().replace('.',',')+'%';
 const perLabel=j=>(DOC.capHead&&DOC.capHead[j])||`Kolom ${j+1}`;
 const persenBaris=r=>{const t=nn(r.t),a=nn(r.r);return t>0&&a!==null?fmtP(a/t*100):'–'};
+const tipeS=s=>s.lampTipe||(/rekrut|recruit|seleksi/i.test(s.nama||'')?'tenaga':'umum');
+const TIPE={tenaga:'Rekapan Form Permintaan Tenaga Kerja (FHCS 001)',umum:'Umum (rencana & realisasi)'};
 function renderLamp(){
  const d=DOC;if(!d){$('lamp').style.display='none';return}$('lamp').style.display='block';
  const adaS=d.sasaran.some(x=>x.nama);
- $('lamp').innerHTML='<h3>Form lampiran – bukti & realisasi per sasaran mutu</h3><div class="lr mu" style="display:block">Isi rencana dan realisasi tiap bukti, pilih periodenya. Pencapaian periode tersebut di lembar terisi otomatis (total realisasi ÷ total rencana). Bagian ini tidak ikut tercetak.</div>'+
- (adaS?d.sasaran.map((s,i)=>{if(!s.nama)return '';const L=s.lamp||[];
-  return `<div class="lb"><div><b>${i+1}. ${esc(s.nama)}</b> <span class="tg">target ${esc(pctv(s.target))}</span></div>
-  <table class="lt"><tr><th style="width:130px">Periode</th><th>Uraian / bukti</th><th style="width:90px">Rencana</th><th style="width:90px">Realisasi</th><th style="width:70px">%</th><th style="width:210px">File</th><th style="width:30px"></th></tr>
+ $('lamp').innerHTML='<h3>Form lampiran – bukti per sasaran mutu</h3><div class="lr mu" style="display:block">Setiap sasaran mutu punya bentuk lampiran sendiri. Isi data di sini; pencapaian periodenya di lembar terisi otomatis. Bagian ini tidak ikut tercetak bersama lembar FQMR 018.</div>'+
+ (adaS?d.sasaran.map((s,i)=>{if(!s.nama)return '';const t=tipeS(s);
+  return `<div class="lb"><div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><div style="flex:1"><b>${i+1}. ${esc(s.nama)}</b> <span class="tg">target ${esc(pctv(s.target))}</span></div>
+   <label class="mu">Jenis lampiran <select style="width:auto" onchange="setTipe(${i},this.value)">${Object.keys(TIPE).map(k=>`<option value="${k}" ${t==k?'selected':''}>${TIPE[k]}</option>`).join('')}</select></label></div>
+   ${t=='tenaga'?htmlTK(i):htmlUmum(i,s)}
+   ${(s.files||[]).length?`<div class="mu" style="margin-top:6px">Lampiran sebelumnya: ${(s.files||[]).map((f,m)=>`<a href="#" onclick="bukaF(${i},-1,${m});return false">📎 ${esc(f.nama)}</a> <a href="#" style="color:var(--no)" onclick="hpsF(${i},-1,${m});return false">✕</a>`).join(' · ')}</div>`:''}</div>`}).join(''):'<div class="lr mu">Pilih sasaran mutu di lembar dulu.</div>');
+}
+function setTipe(i,v){DOC.sasaran[i].lampTipe=v;renderLamp()}
+function htmlUmum(i,s){const L=s.lamp||[];
+ return `<table class="lt"><tr><th style="width:130px">Periode</th><th>Uraian / bukti</th><th style="width:90px">Rencana</th><th style="width:90px">Realisasi</th><th style="width:70px">%</th><th style="width:210px">File</th><th style="width:30px"></th></tr>
   ${L.map((r,k)=>`<tr><td><select onchange="lampSet(${i},${k},'p',+this.value)">${[0,1,2].map(j=>`<option value="${j}" ${(r.p||0)==j?'selected':''}>${esc(perLabel(j))}</option>`).join('')}</select></td>
    <td><input value="${esc(r.u||'')}" oninput="lampSet(${i},${k},'u',this.value)" placeholder="mis. nama pelatihan / bulan / dokumen"></td>
    <td><input value="${esc(r.t??'')}" inputmode="decimal" oninput="lampSet(${i},${k},'t',this.value)"></td>
@@ -238,16 +249,71 @@ function renderLamp(){
    <td>${(r.files||[]).map((f,m)=>`<a href="#" onclick="bukaF(${i},${k},${m});return false">📎 ${esc(f.nama)}</a> <a href="#" style="color:var(--no)" onclick="hpsF(${i},${k},${m});return false">✕</a>`).join('<br>')} <a href="#" onclick="lampir(${i},${k});return false">+ file</a></td>
    <td><a href="#" style="color:var(--no)" title="Hapus baris" onclick="hpsL(${i},${k});return false">✕</a></td></tr>`).join('')}</table>
   <a href="#" onclick="tambahL(${i});return false">+ Tambah baris lampiran</a>
-  <div class="mu" id="ot-${i}" style="margin-top:6px">${otoTeks(i)}</div>
-  ${(s.files||[]).length?`<div class="mu" style="margin-top:6px">Lampiran sebelumnya: ${(s.files||[]).map((f,m)=>`<a href="#" onclick="bukaF(${i},-1,${m});return false">📎 ${esc(f.nama)}</a> <a href="#" style="color:var(--no)" onclick="hpsF(${i},-1,${m});return false">✕</a>`).join(' · ')}</div>`:''}</div>`}).join(''):'<div class="lr mu">Pilih sasaran mutu di lembar dulu.</div>');
-}
+  <div class="mu" id="ot-${i}" style="margin-top:6px">${otoTeks(i)}</div>`}
+
+// ===== Lampiran: Rekapan Form Permintaan Tenaga Kerja (Rekruitmen & Seleksi) =====
+const NAMA_B=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'],AB_B=['jan','feb','mar','apr','mei','jun','jul','agu','sep','okt','nov','des'];
+function mulaiDef(){const per=String(DOC.periode||'');let best=-1,bi=0;AB_B.forEach((a,ix)=>{const m=per.toLowerCase().search(new RegExp('\\b'+a));if(m>=0&&(best<0||m<best)){best=m;bi=ix}});
+ const y=(/20\d\d/.exec(per)||[DOC.tahun||new Date().getFullYear()])[0];return `${y}-${String(bi+1).padStart(2,'0')}`}
+const addMK=(k,o)=>{const t=(+k.slice(0,4))*12+(+k.slice(5,7))-1+o;return `${Math.floor(t/12)}-${String(t%12+1).padStart(2,'0')}`};
+const lblMK=(k,pj)=>`${NAMA_B[+k.slice(5,7)-1]}${pj?' ':' '}${pj?k.slice(0,4):k.slice(2,4)}`;
+const fmtD=iso=>iso?iso.slice(8,10)+'/'+iso.slice(5,7)+'/'+iso.slice(0,4):'';
+function addM3(iso){const y=+iso.slice(0,4),m=+iso.slice(5,7)-1,d=+iso.slice(8,10),t=y*12+m+3,y2=Math.floor(t/12),m2=t%12,mx=new Date(Date.UTC(y2,m2+1,0)).getUTCDate();return `${y2}-${String(m2+1).padStart(2,'0')}-${String(Math.min(d,mx)).padStart(2,'0')}`}
+const TKD=s=>s.tk||{mulai:mulaiDef(),rows:[]};
+function ensureTK(i){const s=DOC.sasaran[i];if(!s.tk)s.tk={mulai:mulaiDef(),rows:[]};return s.tk}
+const batasTK=r=>r.tglAju?addM3(r.tglAju):'';
+const statusTK=r=>{const b=batasTK(r);if(!b||!r.tglReal)return '';return r.tglReal<=b?'OK':'Tidak OK'};
+function rekapTK(T){const ms=[0,1,2].map(o=>addMK(T.mulai,o));
+ const aju=ms.map(k=>T.rows.filter(r=>r.tglMinta&&r.tglMinta.slice(0,7)==k).length),real=ms.map(k=>T.rows.filter(r=>r.tglReal&&r.tglReal.slice(0,7)==k).length);
+ const pct=aju.map((a,j)=>a>0?real[j]/a*100:0),A=aju.reduce((x,y)=>x+y,0),R=real.reduce((x,y)=>x+y,0);
+ return {ms,aju,real,pct,A,R,P:A>0?R/A*100:0}}
+function hitungTK(s){const T=TKD(s),r=rekapTK(T);return r.aju.map((a,j)=>a>0?fmtP(r.pct[j]):null)}
+function htmlTK(i){const s=DOC.sasaran[i],T=TKD(s),r=rekapTK(T),pj=0;
+ const inp=(k,f,v,ph)=>`<input value="${esc(v||'')}" placeholder="${ph||''}" oninput="tkSet(${i},${k},'${f}',this.value)">`,dt=(k,f,v)=>`<input type="date" value="${esc(v||'')}" onchange="tkSet(${i},${k},'${f}',this.value,1)">`;
+ return `<div style="margin:10px 0"><label class="mu">Bulan pertama periode <input type="month" style="width:auto" value="${T.mulai}" onchange="setMulai(${i},this.value)"></label>
+  <span class="mu"> → ${r.ms.map(k=>lblMK(k)).join(', ')}</span></div>
+ <div style="overflow-x:auto"><table class="lt" style="min-width:1050px"><tr><th style="width:34px">No</th><th>Departemen</th><th>Jabatan yang diminta</th><th style="width:130px">Tgl pengajuan FHCS 001</th><th style="width:130px">Tgl / bulan permintaan kary. aktif</th><th style="width:130px">Realisasi</th><th style="width:100px">Batas max prosedur*</th><th style="width:80px">Status</th><th>Ket</th><th style="width:26px"></th></tr>
+ ${T.rows.map((x,k)=>{const st=statusTK(x);return `<tr><td>${k+1}</td><td>${inp(k,'dept',x.dept)}</td><td>${inp(k,'jab',x.jab)}</td><td>${dt(k,'tglAju',x.tglAju)}</td><td>${dt(k,'tglMinta',x.tglMinta)}</td><td>${dt(k,'tglReal',x.tglReal)}</td><td><b>${fmtD(batasTK(x))||'–'}</b></td><td><b style="color:${st=='OK'?'#0f766e':st?'#be123c':'#6b7280'}">${st||'–'}</b></td><td>${inp(k,'ket',x.ket)}</td><td><a href="#" style="color:var(--no)" onclick="hpsTK(${i},${k});return false">✕</a></td></tr>`}).join('')}</table></div>
+ <a href="#" onclick="tambahTK(${i});return false">+ Tambah baris permintaan</a>
+ <div class="mu" style="margin-top:4px">*Batas maksimal prosedur = 3 bulan dari tanggal pengajuan. Status OK bila realisasi tidak melewati batas itu.</div>
+ <table class="lt" style="max-width:720px;margin-top:14px"><tr><th style="width:34px">No</th><th>Perhitungan prosentase pencapaian sasaran mutu</th>${r.ms.map(k=>`<th style="text-align:center">${lblMK(k)}</th>`).join('')}<th style="text-align:center">Jumlah</th></tr>
+  <tr><td>1</td><td>Pengajuan Karyawan <span class="mu">(kolom tgl/bulan permintaan kary. aktif)</span></td>${r.aju.map(v=>`<td style="text-align:center">${v}</td>`).join('')}<td style="text-align:center">${r.A}</td></tr>
+  <tr><td>2</td><td>Realisasi <span class="mu">(kolom realisasi)</span></td>${r.real.map(v=>`<td style="text-align:center">${v}</td>`).join('')}<td style="text-align:center">${r.R}</td></tr>
+  <tr><td></td><td style="text-align:center"><b>Prosentase</b></td>${r.pct.map(v=>`<td style="text-align:center"><b>${fmtP(v)}</b></td>`).join('')}<td style="text-align:center"><b>${fmtP(r.P)}</b></td></tr></table>
+ <div class="mu" style="margin-top:6px">Pencapaian otomatis → ${hitungTK(s).map((v,j)=>v?`${lblMK(r.ms[j])}: <b>${v}</b>`:null).filter(Boolean).join(' · ')||'belum ada pengajuan pada bulan-bulan periode ini'}</div>
+ <div style="margin-top:8px"><button class="b s" onclick="cetakTK(${i})">Cetak lampiran</button> <button class="b s" onclick="excelTK(${i})">Unduh Excel</button></div>`}
+function tkSet(i,k,f,v,re){const T=ensureTK(i);T.rows[k][f]=v;if(re){renderLamp();hitung(i)}}
+function tambahTK(i){ensureTK(i).rows.push({dept:'',jab:'',tglAju:'',tglMinta:'',tglReal:'',ket:''});renderLamp()}
+function hpsTK(i,k){if(!confirm('Hapus baris permintaan ini?'))return;ensureTK(i).rows.splice(k,1);renderLamp();hitung(i)}
+function setMulai(i,v){if(!/^\d{4}-\d{2}$/.test(v))return;ensureTK(i).mulai=v;renderLamp();hitung(i)}
+function dataTKtabel(s){const T=TKD(s),r=rekapTK(T);return {T,r}}
+function judulTK(s){const r=rekapTK(TKD(s));return `${s.nama} Periode ${NAMA_B[+r.ms[0].slice(5,7)-1]} - ${NAMA_B[+r.ms[2].slice(5,7)-1]} ${r.ms[2].slice(0,4)}`}
+function cetakTK(i){const s=DOC.sasaran[i],{T,r}=dataTKtabel(s),c='border:1px solid #000;padding:4px 6px;';
+ $('lpPrint').innerHTML=`<div style="font:bold 14px Arial">${esc(judulTK(s))}</div><div style="font:bold 13px Arial;margin-bottom:12px">Rekapan Form Permintaan Tenaga Kerja</div>
+ <table style="border-collapse:collapse;width:100%;font:12px Arial;text-align:center"><tr style="font-weight:bold"><td style="${c}">No</td><td style="${c}">Departemen</td><td style="${c}">Jabatan Yang Diminta</td><td style="${c}">Tgl Pengajuan FHCS001</td><td style="${c}">Tgl / Bulan Permintaan Kary. Aktif</td><td style="${c}">Realisasi</td><td style="${c}">Pencapaian Berdasarkan bts max Prosedur*</td><td style="${c}">Status OK / Tidak OK</td><td style="${c}">Ket</td></tr>
+ ${T.rows.map((x,k)=>`<tr><td style="${c}">${k+1}</td><td style="${c}text-align:left">${esc(x.dept)}</td><td style="${c}text-align:left">${esc(x.jab)}</td><td style="${c}">${fmtD(x.tglAju)}</td><td style="${c}">${fmtD(x.tglMinta)}</td><td style="${c}">${fmtD(x.tglReal)}</td><td style="${c}">${fmtD(batasTK(x))}</td><td style="${c}">${statusTK(x)}</td><td style="${c}text-align:left">${esc(x.ket)}</td></tr>`).join('')}</table>
+ <div style="font:12px Arial;margin:22px 0 3px">Perhitungan Prosentase Pencapaian Sasaran Mutu</div>
+ <table style="border-collapse:collapse;font:12px Arial;text-align:center;width:62%"><tr><td style="${c}" rowspan="2">No</td><td style="${c}" rowspan="2"><b>Uraian</b></td><td style="${c}" colspan="3"><b>Bulan</b></td><td style="${c}" rowspan="2"><b>Jumlah</b></td></tr>
+ <tr>${r.ms.map(k=>`<td style="${c}"><b>${lblMK(k)}</b></td>`).join('')}</tr>
+ <tr><td style="${c}">1</td><td style="${c}text-align:left">Pengajuan Karyawan</td>${r.aju.map(v=>`<td style="${c}">${v}</td>`).join('')}<td style="${c}">${r.A}</td></tr>
+ <tr><td style="${c}">2</td><td style="${c}text-align:left">Realisasi</td>${r.real.map(v=>`<td style="${c}">${v}</td>`).join('')}<td style="${c}">${r.R}</td></tr>
+ <tr><td style="${c}" colspan="2">Prosentase</td>${r.pct.map(v=>`<td style="${c}">${fmtP(v)}</td>`).join('')}<td style="${c}">${fmtP(r.P)}</td></tr></table>
+ <table style="font:12px Arial;margin:22px 0 0 90px"><tr><td style="padding-right:30px">Pengajuan Karyawan</td><td>: Kolom Tanggal Masuk Yang Diminta</td></tr><tr><td>Realisasi</td><td>: Kolom Realisasi</td></tr></table>
+ <div style="font:12px Arial;margin-top:22px">NB:&nbsp;&nbsp;&nbsp;*Pencapaian berdasarkan batas maksimal prosedur adalah 3 bulan dari tanggal pengajuan</div>`;
+ document.body.classList.add('pl');window.print();document.body.classList.remove('pl')}
+function excelTK(i){const s=DOC.sasaran[i],{T,r}=dataTKtabel(s);
+ const a=[[judulTK(s)],['Rekapan Form Permintaan Tenaga Kerja'],[],['No','Departemen','Jabatan Yang Diminta','Tgl Pengajuan FHCS001','Tgl / Bulan Permintaan Kary. Aktif','Realisasi','Pencapaian Berdasarkan bts max Prosedur*','Status OK / Tidak OK','Ket']];
+ T.rows.forEach((x,k)=>a.push([k+1,x.dept,x.jab,fmtD(x.tglAju),fmtD(x.tglMinta),fmtD(x.tglReal),fmtD(batasTK(x)),statusTK(x),x.ket]));
+ a.push([],['Perhitungan Prosentase Pencapaian Sasaran Mutu'],['No','Uraian',...r.ms.map(k=>lblMK(k)),'Jumlah'],[1,'Pengajuan Karyawan',...r.aju,r.A],[2,'Realisasi',...r.real,r.R],['','Prosentase',...r.pct.map(fmtP),fmtP(r.P)],[],['','Pengajuan Karyawan',': Kolom Tanggal Masuk Yang Diminta'],['','Realisasi',': Kolom Realisasi'],[],['NB:','*Pencapaian berdasarkan batas maksimal prosedur adalah 3 bulan dari tanggal pengajuan']);
+ const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(a),'Rekap');XLSX.writeFile(wb,`Lampiran_Rekrutmen_${r.ms[0]}.xlsx`)}
 function otoTeks(i){const s=DOC.sasaran[i],h=[];for(let j=0;j<3;j++){const v=hitungJ(s,j);if(v)h.push(`${esc(perLabel(j))}: <b>${v}</b>`)}return h.length?'Pencapaian otomatis → '+h.join(' · '):'Belum ada rencana & realisasi yang terisi.'}
 function hitungJ(s,j){let T=0,A=0,ada=false;(s.lamp||[]).forEach(r=>{if((r.p||0)!=j)return;const t=nn(r.t),a=nn(r.r);if(t>0&&a!==null){T+=t;A+=a;ada=true}});return ada?fmtP(A/T*100):null}
 function tambahL(i){(DOC.sasaran[i].lamp=DOC.sasaran[i].lamp||[]).push({p:0,u:'',t:'',r:'',files:[]});renderLamp()}
 function hpsL(i,k){if(!confirm('Hapus baris lampiran ini?'))return;DOC.sasaran[i].lamp.splice(k,1);hitung(i);renderLamp()}
 function lampSet(i,k,f,v){const r=DOC.sasaran[i].lamp[k];r[f]=v;if(f=='t'||f=='r'||f=='p'){const c=$(`pc-${i}-${k}`);if(c)c.innerHTML='<b>'+persenBaris(r)+'</b>';hitung(i)}}
-function hitung(i){const s=DOC.sasaran[i];for(let j=0;j<3;j++){const v=hitungJ(s,j);if(v===null)continue;(s.cap=s.cap||['','',''])[j]=v;
-  const el=document.querySelector(`[data-p="sasaran.${i}.cap.${j}"]`);if(el)el.innerText=v}
+function hitung(i){const s=DOC.sasaran[i],tk=tipeS(s)=='tenaga';const vals=tk?hitungTK(s):[0,1,2].map(j=>hitungJ(s,j));
+ vals.forEach((v,j)=>{if(v===null)return;(s.cap=s.cap||['','',''])[j]=v;const el=document.querySelector(`[data-p="sasaran.${i}.cap.${j}"]`);if(el)el.innerText=v});
+ if(tk&&!(DOC.capHead||[]).some(Boolean)){const r=rekapTK(TKD(s));DOC.capHead=r.ms.map(k=>lblMK(k));DOC.capHead.forEach((h,j)=>{const el=document.querySelector(`[data-p="capHead.${j}"]`);if(el)el.innerText=h})}
  const o=$(`ot-${i}`);if(o)o.innerHTML=otoTeks(i);info('Pencapaian terisi otomatis dari lampiran – klik Simpan')}
 function lampir(i,k){const f=document.createElement('input');f.type='file';f.multiple=true;f.onchange=async()=>{for(const fl of f.files){const path=`sasaran-mutu/${Date.now()}_${fl.name.replace(/[^\w.\-]/g,'_')}`;
  const {error}=await supabaseClient.storage.from('iso-forms').upload(path,fl);if(error)return info('Gagal unggah: '+error.message,1);(DOC.sasaran[i].lamp[k].files=DOC.sasaran[i].lamp[k].files||[]).push({path,nama:fl.name,ukuran:fl.size})}renderLamp();info('File ditambahkan – klik Simpan')};f.click()}
