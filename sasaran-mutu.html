@@ -70,7 +70,6 @@ select{background:var(--p2);border:1px solid var(--ln);color:var(--tx);padding:9
 .lb .lt th{text-align:left;font-size:11px;color:var(--mu);text-transform:uppercase;padding:4px 6px}.lb .lt td{padding:4px 6px;vertical-align:middle}
 .lb input,.lb select{width:100%;background:var(--p2);border:1px solid var(--ln);border-radius:6px;padding:6px 8px;font:inherit;font-size:13px}.lb a{font-size:12.5px}
 #lpPrint{display:none}
-@page kb{size:A4 portrait;margin:1.5cm}
 @media print{body.pl #formView,body.pl #listView{display:none!important}body.pl #lpPrint{display:block!important}body:not(.pl) #lpPrint{display:none!important}}
 </style></head><body>
 <script>if(self!==top)document.documentElement.classList.add('emb')</script>
@@ -375,12 +374,12 @@ function kbTambah(i,k){const n=prompt('Nama area / ruangan:');if(!n||!n.trim())r
 function kbHps(i,k,n){if(!confirm('Hapus area ini dari lampiran bulan ini?'))return;kbEnsure(i,k).splice(n,1);renderLamp();hitung(i)}
 function kbSinkron(i,k){const it=kbEnsure(i,k);areaDept().forEach(a=>{if(!it.some(x=>x.id==a.id||nrm(x.nama)==nrm(a.nama)))it.push({id:a.id,nama:a.nama,k:'',ket:''})});renderLamp();hitung(i)}
 const kbJudul=(s,k)=>`LAMPIRAN SASARAN MUTU ${String(s.nama||'').replace(/^keefektifan\s+jadwal\s+/i,'').toUpperCase()}`;
-function kbHalaman(s,k){const it=kbItems(s,k),r=kbSum(it),c='border:1px solid #000;padding:5px 7px;';
- return `<div class="kbp" style="page:kb;page-break-after:always;font:12px Arial"><div style="text-align:center;font:bold 14px Arial;margin-bottom:2px">${esc(kbJudul(s,k))}</div><div style="text-align:center;font:bold 14px Arial;margin-bottom:12px">${mon(k).toUpperCase()} ${k.slice(0,4)}</div>
+function kbHalaman(s,k,last){const it=kbItems(s,k),r=kbSum(it),n=it.length,pd=n>38?'1px 6px':n>30?'2px 6px':n>22?'3.5px 7px':'5px 7px',fs=n>38?10:n>30?11:12,c=`border:1px solid #000;padding:${pd};`;
+ return `<div class="kbp" style="${last?'':'page-break-after:always;'}font:${fs}px Arial;line-height:1.25"><div style="text-align:center;font:bold 14px Arial;margin-bottom:2px">${esc(kbJudul(s,k))}</div><div style="text-align:center;font:bold 14px Arial;margin-bottom:12px">${mon(k).toUpperCase()} ${k.slice(0,4)}</div>
  <table style="border-collapse:collapse;width:100%;text-align:center"><tr style="font-weight:bold"><td style="${c}" rowspan="2" width="30">No</td><td style="${c}" rowspan="2">Area / Ruangan</td><td style="${c}" colspan="2">Komplain</td><td style="${c}" rowspan="2" width="140">Keterangan</td><td style="${c}" rowspan="2" width="170">Realisasi Pencapaian</td></tr><tr style="font-weight:bold"><td style="${c}" width="40">Ada</td><td style="${c}" width="40">Tidak</td></tr>
  ${it.map((x,n)=>`<tr><td style="${c}">${n+1}</td><td style="${c}text-align:left">${esc(x.nama)}</td><td style="${c}">${x.k=='ada'?'✓':''}</td><td style="${c}">${x.k=='tidak'?'✓':''}</td><td style="${c}text-align:left">${esc(x.ket||'')}</td>${n==0?`<td style="${c}text-align:left;vertical-align:top" rowspan="${it.length}">${kbTeks(r)}</td>`:''}</tr>`).join('')}</table></div>`}
 function cetakKB(i,k){const s=DOC.sasaran[i],ms=k?[k]:kbMs();
- $('lpPrint').innerHTML=ms.map(m=>kbHalaman(s,m)).join('');document.body.classList.add('pl');window.print();document.body.classList.remove('pl')}
+ $('lpPrint').innerHTML=ms.map((m,x)=>kbHalaman(s,m,x==ms.length-1)).join('');const st=document.createElement('style');st.textContent='@page{size:A4 portrait;margin:1.2cm}';document.head.appendChild(st);document.body.classList.add('pl');try{window.print()}finally{document.body.classList.remove('pl');st.remove()}}
 function excelKB(i){const s=DOC.sasaran[i],wb=XLSX.utils.book_new();
  kbMs().forEach(k=>{const it=kbItems(s,k),r=kbSum(it),a=[[kbJudul(s,k)],[mon(k).toUpperCase()+' '+k.slice(0,4)],[],['No','Area / Ruangan','Komplain',null,'Keterangan','Realisasi Pencapaian'],['','','Ada','Tidak','','']];
   it.forEach((x,n)=>a.push([n+1,x.nama,x.k=='ada'?'✓':'',x.k=='tidak'?'✓':'',x.ket||'',n==0?`Jumlah area bebas komplain : ${r.b} area\nJumlah ceklis area : ${r.c} area\nRealisasi ${r.b} / ${r.c} x 100% = ${r.p===null?'-':fmt2(r.p)}`:'']));
