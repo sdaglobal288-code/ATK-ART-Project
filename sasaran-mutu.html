@@ -25,19 +25,20 @@ select{background:var(--p2);border:1px solid var(--ln);color:var(--tx);padding:9
 #paper table{width:100%;border-collapse:collapse}
 #paper .hd td{border-right:2px solid #000;border-bottom:2px solid #000;padding:4px 8px;vertical-align:middle}
 #paper .hd td:last-child{border-right:0}
-#paper .hd .lg{width:36%;border-bottom:1px solid #000;padding:6px 8px 4px}#paper .hd .lg img{height:44px;display:block}
-#paper .hd .nm{width:36%;font-weight:700;padding:3px 8px;font-size:14px}
+#paper .hd{table-layout:fixed}#paper .hd .lg{width:41.2%;border-bottom:1px solid #000;padding:6px 8px 4px}#paper .hd .lg img{height:44px;display:block}
+#paper .hd .nm{width:41.2%;font-weight:700;padding:3px 8px;font-size:14px}
 #paper .hd .tt{text-align:center;font-weight:700;font-size:21px;letter-spacing:.2px}
 #paper .hd .dk{width:19%;text-align:center;font-weight:700}
 #paper .hd .dk.t{border-bottom:1px solid #000}
 #paper .info{padding:14px 16px 6px;font-weight:700;font-size:15px}
 #paper .info div{display:flex;gap:6px;margin-bottom:6px}#paper .info .ed{font-weight:700;flex:1}
 #paper .box{padding:6px 14px}
+#paper .dt{table-layout:fixed}[data-p$='.nilai'].dsh:empty::before{content:'-'}#paper .hd .lg,#paper .hd .nm{box-sizing:border-box}
 #paper .dt th,#paper .dt td{border:1px solid #000;padding:5px 8px;vertical-align:top}
 #paper .dt th{text-align:center;font-weight:700;font-size:14.5px;vertical-align:middle}
 #paper .dt th.sub{font-size:11px;font-weight:700;padding:2px 4px}
 #paper .dt tr.rw td{border-top:0;border-bottom:0}#paper .dt tr.rw:last-child td{border-bottom:1px solid #000}
-#paper .dt td.c{text-align:center}#paper .dt tr.rw td{height:74px}
+#paper .dt td.c{text-align:center}#paper .dt tr.rw td{height:92px}
 #paper .dt td.n{text-align:center;width:44px}
 #paper .ft{display:flex;justify-content:space-between;align-items:flex-end;padding:10px 16px 8px}
 #paper .sig{width:310px;table-layout:fixed}#paper .sig td{border:1px solid #000;text-align:center;padding:3px 4px}
@@ -54,7 +55,7 @@ select{background:var(--p2);border:1px solid var(--ln);color:var(--tx);padding:9
  #paper{max-width:none;width:27.3cm;height:19.1cm;break-after:avoid;page-break-after:avoid;break-inside:avoid;box-sizing:border-box;overflow:hidden;display:flex;flex-direction:column;border:2px solid #000;-webkit-print-color-adjust:exact;print-color-adjust:exact}
  #paper .box{flex:1;display:flex;flex-direction:column}#paper .box>table{flex:1;height:100%}
  .ed,.ed.ro{background:none!important;border:0!important;color:#000!important}#paper .dt th.sub{font-weight:700!important}.ctl,.add{display:none!important}tr{break-inside:avoid}.ft{break-inside:avoid}
- #paper{font-size:14px}#paper .dt tr.rw td{padding:4px 8px}#paper .dt th{padding:3px 6px}#paper .info{padding:8px 16px 0}#paper .info div{margin-bottom:3px}
+ #paper{font-size:14px}#paper .dt tr.rw td{padding:4px 8px;height:80px}#paper .dt th{padding:3px 6px}#paper .info{padding:8px 16px 0}#paper .info div{margin-bottom:3px}
  #paper .box{padding:4px 14px}#paper .ft{padding:6px 16px 6px}#paper .sig .bx{height:46px}#paper .hd .lg img{height:38px}}
 
 .tw{overflow-x:auto}table#tl{width:100%;border-collapse:collapse;min-width:900px}#tl th,#tl td{padding:9px 12px;border-bottom:1px solid var(--ln);text-align:left;vertical-align:top}
@@ -204,14 +205,14 @@ function R(){
 const W=windowDocs(d,ID),cur=W.length-1;
  const heads=[0,1,2].map(j=>W[j]?lblPerShort(parsePer(W[j].data.periode,W[j].data.tahun)):'');
  const rowCap=(s,i)=>[0,1,2].map(j=>{if(j<cur){const m=matchS(W[j].data.sasaran,s);return `<td class="c"><div class="ed c ro" title="Dari dokumen periode sebelumnya">${esc(pctv(m?nilaiOf(m):'')||'-')}</div></td>`}
-  if(j==cur)return `<td class="c"><div class="ed c" contenteditable="true" data-p="sasaran.${i}.nilai" oninput="ed(this)" onblur="fmtPct(this)" onpaste="pst(event)">${esc(pctv(nilaiOf(s)))}</div></td>`;return '<td class="c"></td>'}).join('');
+  if(j==cur)return `<td class="c"><div class="ed c${s.nama?' dsh':''}" contenteditable="true" data-p="sasaran.${i}.nilai" oninput="ed(this)" onblur="fmtPct(this)" onpaste="pst(event)">${esc(pctv(nilaiOf(s)))}</div></td>`;return '<td class="c"></td>'}).join('');
  paper.innerHTML=`<table class="hd"><tr><td class="lg"><img src="images/logo-sda-global.png" alt="SDA"></td><td class="tt" rowspan="2">SASARAN MUTU DEPARTEMEN</td><td class="dk t">NO. DOKUMEN</td></tr>
  <tr><td class="nm">PT. SDA GLOBAL</td><td class="dk">FQMR – 018</td></tr></table>
  <div class="info"><div>Departemen : <span>${t(d.departemen)}</span></div><div>Periode : ${E('periode',d.periode)}</div></div>
- <div class="box"><table class="dt"><tr><th rowspan="2" style="width:44px">No.</th><th rowspan="2">Sasaran Mutu</th><th rowspan="2" style="width:90px">Target</th><th colspan="${n}">Pencapaian</th><th rowspan="2" style="width:170px">Keterangan</th></tr>
- <tr>${heads.map(h=>`<th class="sub" style="width:84px">${esc(h)}</th>`).join('')}</tr>
+ <div class="box"><table class="dt"><tr><th rowspan="2" style="width:5%">No.</th><th rowspan="2" style="width:36%">Sasaran Mutu</th><th rowspan="2" style="width:9%">Target</th><th colspan="${n}" style="width:30%">Pencapaian</th><th rowspan="2" style="width:20%">Keterangan</th></tr>
+ <tr>${heads.map(h=>`<th class="sub">${esc(h)}</th>`).join('')}</tr>
  ${d.sasaran.map((s,i)=>`<tr class="rw"><td class="n">${E(`sasaran.${i}.no`,s.no||'','c')}</td><td><div class="ed" contenteditable="true" data-p="sasaran.${i}.nama" oninput="ed(this);showSug(this,${i})" onfocus="selAll(this);showSug(this,${i},1)" onblur="hideSug()" onpaste="pst(event)">${esc(s.nama)}</div></td><td class="c"><div class="ed c" contenteditable="true" data-p="sasaran.${i}.target" oninput="ed(this)" onblur="fmtPct(this)" onpaste="pst(event)">${esc(pctv(s.target))}</div></td>${rowCap(s,i)}<td>${E(`sasaran.${i}.ket`,s.ket)}</td></tr>`).join('')}</table></div>
- <div class="box"><table class="dt"><tr><th style="width:44px">No.</th><th>Rencana Tindakan</th><th style="width:210px">Pelaksanaan</th><th style="width:250px">Waktu</th><th style="width:170px">Keterangan</th></tr>
+ <div class="box"><table class="dt"><tr><th style="width:5%">No.</th><th style="width:36%">Rencana Tindakan</th><th style="width:16%">Pelaksanaan</th><th style="width:23%">Waktu</th><th style="width:20%">Keterangan</th></tr>
  ${d.rencana.map((r,i)=>`<tr class="rw"><td class="n">${E(`rencana.${i}.no`,r.no,'c')}</td><td>${E(`rencana.${i}.nama`,r.nama)}</td><td class="c">${E(`rencana.${i}.pel`,r.pel,'c')}</td><td>${E(`rencana.${i}.waktu`,r.waktu)}</td><td>${E(`rencana.${i}.ket`,r.ket)}</td></tr>`).join('')}</table></div>
  <div class="ft"><div>Distribusi :<br>${t(d.distribusi)}</div>
  <table class="sig"><tr><td>Dibuat Oleh</td><td>Disetujui Oleh</td></tr><tr><td class="bx"></td><td class="bx"></td></tr>
