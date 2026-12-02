@@ -24,7 +24,7 @@ select{background:var(--p2);border:1px solid var(--ln);color:var(--tx);padding:9
 #paper{width:1014px;max-width:100%;margin:0 auto;background:#fff;color:#000;font:12pt/1.2 'Times New Roman',Times,serif;overflow-x:auto}
 /* ukuran mengikuti file Excel FQMR 018: kolom B..J = 14,39,307,104,103,103,147,181,14 px; tinggi baris dalam pt (lihat R()) */
 #paper table.xl{border-collapse:collapse;table-layout:fixed;width:1011px}
-#paper .xl td{padding:0 3px;overflow:hidden;vertical-align:middle;font-size:12pt;border:0}
+#paper .xl td{padding:0 3px;overflow:hidden;vertical-align:middle;font-size:var(--fs,12pt);border:0}
 #paper .xl td.dtop{vertical-align:top}
 #paper .xl .ed{min-height:1em}#paper .xl td.c .ed,#paper .xl .ed.c{text-align:center}
 #paper .xl tr.lb td.bx{border-bottom:1px solid #000}
@@ -62,8 +62,9 @@ select{background:var(--p2);border:1px solid var(--ln);color:var(--tx);padding:9
 <div class="card"><div class="tw"><table id="tl"></table></div></div></div></div>
 <div id="formView" style="display:none">
 <div class="w noprint"><div class="bar"><button class="b s" onclick="kembali()">← Daftar</button><span class="chip" id="chip"></span>
-<button class="b" onclick="simpan()">Simpan</button><button class="b s" onclick="cetak()">Cetak</button><button class="b s" onclick="ekspor()">Unduh Excel</button><button class="b s" onclick="riwayat()">Riwayat</button><button class="b s r" onclick="hapus()">Hapus dokumen</button><span id="msg"></span></div>
+<button class="b" onclick="simpan()">Simpan</button><button class="b s" onclick="cetak()">Cetak</button><button class="b s" onclick="ekspor()">Unduh Excel</button><button class="b s" onclick="riwayat()">Riwayat</button><button class="b s" onclick="lyToggle()">Atur Ukuran</button><button class="b s r" onclick="hapus()">Hapus dokumen</button><span id="msg"></span></div>
 <div class="mu">Klik kolom Sasaran Mutu lalu ketik untuk mencari dari Master Sasaran Mutu; target terisi otomatis. Pencapaian, keterangan, dan rencana tindakan diisi manual di kotak kuning. Hasil cetak sama dengan tampilan lembar.</div></div>
+<div class="card noprint" id="lyPanel" style="display:none;padding:14px 18px"></div>
 <div id="paper"></div>
 <div class="card noprint" id="lamp"></div>
 <div class="hist noprint" id="hist"></div></div>
@@ -93,7 +94,7 @@ async function muat(){
  MASTER=m.data||[];
  try{const a=await supabaseClient.from('master_area_ruangan').select('*').order('urutan',{ascending:true});AREAS=a.error?[]:(a.data||[])}catch(e){AREAS=[]}
  const d=await supabaseClient.from('iso_isian').select('id,tanggal,data,updated_by,updated_at').eq('form_kode',KODE).order('tanggal',{ascending:false});ALLD=d.data||[];
- isiFilter();gambarList();
+ await lyMuat();isiFilter();gambarList();
 }
 function isiFilter(){
  const pt=$('lt').value,pd=$('ld').value;
@@ -180,6 +181,15 @@ function ed(el){set(el.dataset.p,el.innerText.replace(/\n+$/,''));}
 function pst(e){e.preventDefault();document.execCommand('insertText',false,e.clipboardData.getData('text/plain'))}
 const E=(p,v,cls='')=>`<div class="ed ${cls}" contenteditable="true" data-p="${p}" oninput="ed(this)" onpaste="pst(event)">${esc(v)}</div>`;
 const t=s=>esc(s).replace(/\n/g,'<br>');
+// Lebar kolom B..J (px) = lebar kolom Excel FQMR 018. Ubah angka di sini untuk menggeser garis kolom (jumlah bebas).
+const LY_DEF={colw:[14,39,307,104,103,103,147,181,14],h_judul:33,h_pt:15.75,g1:9.95,h_info:20.1,h_th:15.75,h_ds:18.6,g2:6.95,h_thr:18,h_dr:18,h_drl:15.75,g3:15.75,h_dist:15.75,h_ttd:63,h_meta:15.75,h_bawah:9,sigx:37,sigw:308,fs_isi:12,fs_judul:16,skala:95,m_atas:1.3,m_kanan:0.9,m_bawah:0.7,m_kiri:1.4};
+let LY=JSON.parse(JSON.stringify(LY_DEF)),LYID=null;const LKODE='FQMR 018-LAYOUT';
+const lyMerge=o=>{const x=JSON.parse(JSON.stringify(LY_DEF));Object.keys(x).forEach(k=>{if(o&&o[k]!==undefined&&o[k]!==null)x[k]=Array.isArray(x[k])?x[k].map((v,i)=>+o[k][i]>0?+o[k][i]:v):(isNaN(+o[k])?x[k]:+o[k])});return x};
+function lyCss(){let e=document.getElementById('lyCss');if(!e){e=document.createElement('style');e.id='lyCss';document.head.appendChild(e)}
+ e.textContent=`@media print{@page{size:A4 landscape;margin:${LY.m_atas}cm ${LY.m_kanan}cm ${LY.m_bawah}cm ${LY.m_kiri}cm}#paper{zoom:${LY.skala/100}}}`}
+async function lyMuat(){let o=null;try{o=JSON.parse(localStorage.getItem('fqmr018_layout')||'null')}catch(e){}
+ try{const r=await supabaseClient.from('iso_isian').select('id,data').eq('form_kode',LKODE);const x=r.data&&r.data[0];if(x){LYID=x.id;o=x.data||o}}catch(e){}
+ LY=lyMerge(o);lyCss()}
 function R(){
  const d=DOC; if(!d){paper.innerHTML='<div class="kosong">Belum ada departemen. Isi dulu di Master Sasaran Mutu.</div>';$('lamp').style.display='none';return}
  const n=3;
@@ -191,37 +201,37 @@ const W=windowDocs(d,ID),cur=W.length-1;
  const TD=(c,bd,html='',x='')=>`<td ${c>1?`colspan="${c}"`:''} ${x} style="${bs(bd)}${/ s:/.test(x)?'':''}">${html}</td>`;
  const gut=h=>`<tr style="height:${h}pt"><td style="${bs('l2')}"></td><td colspan="7"></td><td style="${bs('r2')}"></td></tr>`;
  const hdr=(t,bd,x='',rs=0,cs=1)=>`<td ${cs>1?`colspan="${cs}"`:''} ${rs?`rowspan="${rs}"`:''} style="${bs(bd)};text-align:center;font-weight:700;${x}">${t}</td>`;
- const SL=[18.6,18.6,18.6,18.6,18.6,18.6],RL=[18,18,18,18,18,15.75];
+ const SL=Array(6).fill(LY.h_ds),RL=[LY.h_dr,LY.h_dr,LY.h_dr,LY.h_dr,LY.h_dr,LY.h_drl];
  const ns=Math.max(SL.length,d.sasaran.length),nr=Math.max(RL.length,d.rencana.length);
- const rowS=k=>{const s=d.sasaran[k],i=k,h=SL[k]||18.6,last=k==ns-1,fl=!s,b='l1 r1'+(last?' b1':'');
+ const rowS=k=>{const s=d.sasaran[k],i=k,h=SL[k]||LY.h_ds,last=k==ns-1,fl=!s,b='l1 r1'+(last?' b1':'');
   const c=(t,x='')=>`<td class="${x}" style="${bs(b)}">${t}</td>`;
   return `<tr data-g="s" data-h="${h}" class="${fl?'fl':''}${last?' lb':''}" style="height:${h}pt"><td style="${bs('l2')}"></td>`+(fl?[1,1,1,1,1,1,1].map(()=>`<td class="bx" style="${bs(b)}"></td>`).join(''):
    `<td class="bx c" style="${bs(b)}">${E(`sasaran.${i}.no`,s.no||'','c')}</td><td class="bx dtop" style="${bs(b)}"><div class="ed" contenteditable="true" data-p="sasaran.${i}.nama" oninput="ed(this);showSug(this,${i})" onfocus="selAll(this);showSug(this,${i},1)" onblur="hideSug()" onpaste="pst(event)">${esc(s.nama)}</div></td><td class="bx c" style="${bs(b)}"><div class="ed c" contenteditable="true" data-p="sasaran.${i}.target" oninput="ed(this)" onblur="fmtPct(this)" onpaste="pst(event)">${esc(pctv(s.target))}</div></td>${rowCap(s,i).replace(/<td class="c">/g,`<td class="bx c" style="${bs(b)}">`).replace(/<td class="c"><\/td>/g,`<td class="bx c" style="${bs(b)}"></td>`)}<td class="bx" style="${bs(b)}">${E(`sasaran.${i}.ket`,s.ket)}</td>`)+`<td style="${bs('r2')}"></td></tr>`};
- const rowR=k=>{const r=d.rencana[k],i=k,h=RL[k]||18,last=k==nr-1,fl=!r,b='l1 r1'+(last?' b1':'');
+ const rowR=k=>{const r=d.rencana[k],i=k,h=RL[k]||LY.h_dr,last=k==nr-1,fl=!r,b='l1 r1'+(last?' b1':'');
   return `<tr data-g="r" data-h="${h}" class="${fl?'fl':''}${last?' lb':''}" style="height:${h}pt"><td style="${bs('l2')}"></td>`+(fl?`<td class="bx" style="${bs(b)}"></td><td class="bx" style="${bs(b)}"></td><td class="bx" colspan="2" style="${bs(b)}"></td><td class="bx" colspan="2" style="${bs(b)}"></td><td class="bx" style="${bs(b)}"></td>`:
    `<td class="bx c" style="${bs(b)}">${E(`rencana.${i}.no`,r.no,'c')}</td><td class="bx" style="${bs(b)}">${E(`rencana.${i}.nama`,r.nama)}</td><td class="bx c" colspan="2" style="${bs(b)}">${E(`rencana.${i}.pel`,r.pel,'c')}</td><td class="bx" colspan="2" style="${bs(b)}">${E(`rencana.${i}.waktu`,r.waktu)}</td><td class="bx" style="${bs(b)}">${E(`rencana.${i}.ket`,r.ket)}</td>`)+`<td style="${bs('r2')}"></td></tr>`};
- const sg=`<table style="width:308px;height:126px;margin-left:37px;border-collapse:collapse;table-layout:fixed;font-size:11pt"><tr style="height:21px"><td style="${bs('l1 r1 t1 b1')};text-align:center">Dibuat Oleh</td><td style="${bs('l1 r1 t1 b1')};text-align:center">Disetujui Oleh</td></tr><tr><td style="${bs('l1 r1 b1')}"></td><td style="${bs('l1 r1 b1')}"></td></tr><tr style="height:21px"><td style="${bs('l1 r1 b1')}"><div style="display:flex;justify-content:space-between;padding:0 6px">(${E('dibuat',d.dibuat,'c')})</div></td><td style="${bs('l1 r1 b1')}"><div style="display:flex;justify-content:space-between;padding:0 6px">(${E('disetujui',d.disetujui,'c')})</div></td></tr></table>`;
- paper.innerHTML=`<table class="xl"><colgroup><col style="width:14px"><col style="width:39px"><col style="width:307px"><col style="width:104px"><col style="width:103px"><col style="width:103px"><col style="width:147px"><col style="width:181px"><col style="width:14px"></colgroup>
- <tr style="height:33pt"><td colspan="3" style="${bs('l2 r2 t2 b2')};padding:0 0 0 8px"><img src="images/logo-sda-global.png" alt="SDA" style="height:40px;display:block"></td>${hdr('SASARAN MUTU DEPARTEMEN','r2 t2 b2','font-size:16pt',2,4)}${hdr('NO. DOKUMEN','r2 t2 b2 l2','font-size:11pt',0,2)}</tr>
- <tr style="height:15.75pt"><td colspan="3" style="${bs('l2 r2 b2')};font-weight:700;font-size:11pt;padding-left:18px">PT. SDA GLOBAL</td>${hdr('FQMR – 018','r2 b2 l2','font-size:11pt',0,2)}</tr>
- ${gut(9.95)}
- <tr style="height:20.1pt"><td style="${bs('l2')}"></td><td colspan="7" style="font-weight:700">Departemen : ${t(d.departemen)}</td><td style="${bs('r2')}"></td></tr>
- <tr style="height:20.1pt"><td style="${bs('l2')}"></td><td colspan="7" style="font-weight:700"><div style="display:flex;gap:4px">Periode : ${E('periode',d.periode)}</div></td><td style="${bs('r2')}"></td></tr>
- ${gut(9.95)}
- <tr style="height:15.75pt"><td style="${bs('l2')}"></td>${hdr('No.','l1 r1 t1 bD','',2)}${hdr('Sasaran Mutu','l1 r1 t1 bD','',2)}${hdr('Target','l1 r1 t1 bD','',2)}${hdr('Pencapaian','l1 r1 t1 b1','',0,3)}${hdr('Keterangan','l1 r1 t1 bD','',2)}<td style="${bs('r2')}"></td></tr>
- <tr style="height:15.75pt"><td style="${bs('l2')}"></td>${heads.map(x=>hdr(esc(x),'l1 r1 t1 bD','padding:0 1px;white-space:nowrap')).join('')}<td style="${bs('r2')}"></td></tr>
+ const sg=`<table style="width:${LY.sigw}px;height:${(LY.h_dist*2+LY.h_ttd)*4/3}px;margin-left:${LY.sigx}px;border-collapse:collapse;table-layout:fixed;font-size:11pt"><tr style="height:21px"><td style="${bs('l1 r1 t1 b1')};text-align:center">Dibuat Oleh</td><td style="${bs('l1 r1 t1 b1')};text-align:center">Disetujui Oleh</td></tr><tr><td style="${bs('l1 r1 b1')}"></td><td style="${bs('l1 r1 b1')}"></td></tr><tr style="height:21px"><td style="${bs('l1 r1 b1')}"><div style="display:flex;justify-content:space-between;padding:0 6px">(${E('dibuat',d.dibuat,'c')})</div></td><td style="${bs('l1 r1 b1')}"><div style="display:flex;justify-content:space-between;padding:0 6px">(${E('disetujui',d.disetujui,'c')})</div></td></tr></table>`;
+ paper.innerHTML=`<table class="xl" style="width:${LY.colw.reduce((a,b)=>a+b,0)}px"><colgroup>${LY.colw.map(w=>`<col style="width:${w}px">`).join('')}</colgroup>
+ <tr style="height:${LY.h_judul}pt"><td colspan="3" style="${bs('l2 r2 t2 b2')};padding:0 0 0 8px"><img src="images/logo-sda-global.png" alt="SDA" style="height:40px;display:block"></td>${hdr('SASARAN MUTU DEPARTEMEN','r2 t2 b2',`font-size:${LY.fs_judul}pt`,2,4)}${hdr('NO. DOKUMEN','r2 t2 b2 l2','font-size:11pt',0,2)}</tr>
+ <tr style="height:${LY.h_pt}pt"><td colspan="3" style="${bs('l2 r2 b2')};font-weight:700;font-size:11pt;padding-left:18px">PT. SDA GLOBAL</td>${hdr('FQMR – 018','r2 b2 l2','font-size:11pt',0,2)}</tr>
+ ${gut(LY.g1)}
+ <tr style="height:${LY.h_info}pt"><td style="${bs('l2')}"></td><td colspan="7" style="font-weight:700">Departemen : ${t(d.departemen)}</td><td style="${bs('r2')}"></td></tr>
+ <tr style="height:${LY.h_info}pt"><td style="${bs('l2')}"></td><td colspan="7" style="font-weight:700"><div style="display:flex;gap:4px">Periode : ${E('periode',d.periode)}</div></td><td style="${bs('r2')}"></td></tr>
+ ${gut(LY.g1)}
+ <tr style="height:${LY.h_th}pt"><td style="${bs('l2')}"></td>${hdr('No.','l1 r1 t1 bD','',2)}${hdr('Sasaran Mutu','l1 r1 t1 bD','',2)}${hdr('Target','l1 r1 t1 bD','',2)}${hdr('Pencapaian','l1 r1 t1 b1','',0,3)}${hdr('Keterangan','l1 r1 t1 bD','',2)}<td style="${bs('r2')}"></td></tr>
+ <tr style="height:${LY.h_th}pt"><td style="${bs('l2')}"></td>${heads.map(x=>hdr(esc(x),'l1 r1 t1 bD','padding:0 1px;white-space:nowrap')).join('')}<td style="${bs('r2')}"></td></tr>
  ${Array.from({length:ns},(_,k)=>rowS(k)).join('')}
- ${gut(6.95)}
- <tr style="height:18pt"><td style="${bs('l2')}"></td>${hdr('No.','l1 r1 t1 bD')}${hdr('Rencana Tindakan','l1 r1 t1 bD')}${hdr('Pelaksanaan','l1 r1 t1 bD','',0,2)}${hdr('Waktu','l1 r1 t1 bD','',0,2)}${hdr('Keterangan','l1 r1 t1 bD')}<td style="${bs('r2')}"></td></tr>
+ ${gut(LY.g2)}
+ <tr style="height:${LY.h_thr}pt"><td style="${bs('l2')}"></td>${hdr('No.','l1 r1 t1 bD')}${hdr('Rencana Tindakan','l1 r1 t1 bD')}${hdr('Pelaksanaan','l1 r1 t1 bD','',0,2)}${hdr('Waktu','l1 r1 t1 bD','',0,2)}${hdr('Keterangan','l1 r1 t1 bD')}<td style="${bs('r2')}"></td></tr>
  ${Array.from({length:nr},(_,k)=>rowR(k)).join('')}
- ${gut(15.75)}
- <tr style="height:15.75pt"><td style="${bs('l2')}"></td><td colspan="4" style="font-size:11pt">Distribusi :</td><td colspan="3" rowspan="3" style="padding:0;vertical-align:top">${sg}</td><td style="${bs('r2')}"></td></tr>
- <tr style="height:15.75pt"><td style="${bs('l2')}"></td><td colspan="4" style="font-size:11pt">${t(d.distribusi)}</td><td style="${bs('r2')}"></td></tr>
- <tr style="height:63pt"><td style="${bs('l2')}"></td><td colspan="4"></td><td style="${bs('r2')}"></td></tr>
- <tr style="height:15.75pt;font-size:11pt"><td colspan="2" style="${bs('l2 t1 b1')};font-size:11pt">Revisi</td><td colspan="2" style="${bs('l1 r1 t1 b1')};font-size:11pt">: ${t(d.revisi)}</td><td colspan="5" style="${bs('r2 t1 b1')};font-size:11pt">${t(d.hal)}</td></tr>
- <tr style="height:15.75pt"><td colspan="2" style="${bs('l2 b1')};font-size:11pt">Berlaku</td><td colspan="2" style="${bs('l1 r1 b1')};font-size:11pt">: ${t(d.berlaku)}</td><td colspan="5" style="${bs('r2 b1')};font-size:11pt">NF : ${t(d.nf)}</td></tr>
- <tr style="height:9pt"><td colspan="9" style="${bs('l2 r2 b2')}"></td></tr></table>`;
- fitRows();
+ ${gut(LY.g3)}
+ <tr style="height:${LY.h_dist}pt"><td style="${bs('l2')}"></td><td colspan="4" style="font-size:11pt">Distribusi :</td><td colspan="3" rowspan="3" style="padding:0;vertical-align:top">${sg}</td><td style="${bs('r2')}"></td></tr>
+ <tr style="height:${LY.h_dist}pt"><td style="${bs('l2')}"></td><td colspan="4" style="font-size:11pt">${t(d.distribusi)}</td><td style="${bs('r2')}"></td></tr>
+ <tr style="height:${LY.h_ttd}pt"><td style="${bs('l2')}"></td><td colspan="4"></td><td style="${bs('r2')}"></td></tr>
+ <tr style="height:${LY.h_meta}pt;font-size:11pt"><td colspan="2" style="${bs('l2 t1 b1')};font-size:11pt">Revisi</td><td colspan="2" style="${bs('l1 r1 t1 b1')};font-size:11pt">: ${t(d.revisi)}</td><td colspan="5" style="${bs('r2 t1 b1')};font-size:11pt">${t(d.hal)}</td></tr>
+ <tr style="height:${LY.h_meta}pt"><td colspan="2" style="${bs('l2 b1')};font-size:11pt">Berlaku</td><td colspan="2" style="${bs('l1 r1 b1')};font-size:11pt">: ${t(d.berlaku)}</td><td colspan="5" style="${bs('r2 b1')};font-size:11pt">NF : ${t(d.nf)}</td></tr>
+ <tr style="height:${LY.h_bawah}pt"><td colspan="9" style="${bs('l2 r2 b2')}"></td></tr></table>`;
+ paper.style.width=(LY.colw.reduce((a,b)=>a+b,0)+3)+'px';paper.style.setProperty('--fs',LY.fs_isi+'pt');fitRows();
  renderLamp();
 }
 function fitRows(){const P=document.getElementById('paper');if(!P)return;
@@ -230,6 +240,26 @@ function fitRows(){const P=document.getElementById('paper');if(!P)return;
   const fl=rows.filter(r=>r.classList.contains('fl'));for(let k=fl.length-1;k>=0;k--){const h=px(+fl[k].dataset.h);if(ex>=h-0.5){fl[k].style.display='none';ex-=h}else break}
   const vis=rows.filter(r=>r.style.display!='none');if(vis.length)vis[vis.length-1].classList.add('lb')})}
 let FT=0;document.addEventListener('input',e=>{if(e.target.closest&&e.target.closest('#paper')){clearTimeout(FT);FT=setTimeout(fitRows,120)}});window.addEventListener('beforeprint',fitRows);
+
+// ---------- menu Atur Ukuran lembar ----------
+const LY_COL=['B  tepi kiri','C  No.','D  Sasaran / Rencana','E  Target','F  Pencapaian 1','G  Pencapaian 2','H  Pencapaian 3','I  Keterangan','J  tepi kanan'];
+const LY_ROW=[['h_judul','Baris logo / judul'],['h_pt','Baris PT. SDA GLOBAL'],['g1','Jarak header → info & info → tabel'],['h_info','Baris Departemen / Periode'],['h_th','Baris judul tabel'],['h_ds','Baris isi tabel sasaran'],['g2','Jarak antar tabel'],['h_thr','Judul tabel rencana'],['h_dr','Baris isi rencana'],['h_drl','Baris isi rencana terakhir'],['g3','Jarak sebelum Distribusi'],['h_dist','Baris Distribusi'],['h_ttd','Baris tanda tangan'],['h_meta','Baris Revisi / Berlaku'],['h_bawah','Baris paling bawah']];
+function lyToggle(){const el=$('lyPanel');if(el.style.display=='none'){lyUI();el.style.display='block'}else el.style.display='none'}
+function lyUI(){const n=(k,v,st='0.01',w=70)=>`<input type="number" step="${st}" min="0" value="${v}" style="width:${w}px;padding:5px 6px" oninput="lySet('${k}',this.value)">`;
+ $('lyPanel').innerHTML=`<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px"><b>Atur Ukuran Lembar</b><span class="mu">Perubahan langsung terlihat di lembar. Klik “Simpan ukuran” agar berlaku untuk semua dokumen & semua pengguna.</span><span style="margin-left:auto;display:flex;gap:8px"><button class="b" onclick="lySimpan()">Simpan ukuran</button><button class="b s" onclick="lyReset()">Kembalikan ke ukuran Excel</button><button class="b s" onclick="lyToggle()">Tutup</button></span></div>
+ <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px;font-size:13px">
+ <div><b>Lebar kolom (px)</b><table style="margin-top:6px;border-collapse:collapse">${LY_COL.map((c,i)=>`<tr><td style="padding:2px 10px 2px 0;white-space:pre">${c}</td><td>${n('colw.'+i,LY.colw[i],'1')}</td></tr>`).join('')}</table></div>
+ <div><b>Tinggi baris (pt)</b><table style="margin-top:6px;border-collapse:collapse">${LY_ROW.map(([k,l])=>`<tr><td style="padding:2px 10px 2px 0">${l}</td><td>${n(k,LY[k])}</td></tr>`).join('')}</table></div>
+ <div><b>Kotak tanda tangan & huruf</b><table style="margin-top:6px;border-collapse:collapse"><tr><td style="padding:2px 10px 2px 0">Geser dari kiri (px)</td><td>${n('sigx',LY.sigx,'1')}</td></tr><tr><td style="padding:2px 10px 2px 0">Lebar kotak (px)</td><td>${n('sigw',LY.sigw,'1')}</td></tr><tr><td style="padding:2px 10px 2px 0">Ukuran huruf isi (pt)</td><td>${n('fs_isi',LY.fs_isi,'0.5')}</td></tr><tr><td style="padding:2px 10px 2px 0">Ukuran huruf judul (pt)</td><td>${n('fs_judul',LY.fs_judul,'0.5')}</td></tr></table>
+ <b style="display:block;margin-top:12px">Cetak</b><table style="margin-top:6px;border-collapse:collapse"><tr><td style="padding:2px 10px 2px 0">Skala (%)</td><td>${n('skala',LY.skala,'1')}</td></tr><tr><td style="padding:2px 10px 2px 0">Margin atas (cm)</td><td>${n('m_atas',LY.m_atas,'0.1')}</td></tr><tr><td style="padding:2px 10px 2px 0">Margin kanan (cm)</td><td>${n('m_kanan',LY.m_kanan,'0.1')}</td></tr><tr><td style="padding:2px 10px 2px 0">Margin bawah (cm)</td><td>${n('m_bawah',LY.m_bawah,'0.1')}</td></tr><tr><td style="padding:2px 10px 2px 0">Margin kiri (cm)</td><td>${n('m_kiri',LY.m_kiri,'0.1')}</td></tr></table></div></div>
+ <div id="lyInfo" class="mu" style="margin-top:10px"></div>`;lyInfo()}
+function lyInfo(){const e=$('lyInfo');if(!e)return;const w=LY.colw.reduce((a,b)=>a+b,0);e.textContent=`Lebar lembar ${w} px ≈ ${(w/96*2.54).toFixed(1)} cm × skala ${LY.skala}% = ${(w/96*2.54*LY.skala/100).toFixed(1)} cm di kertas (area cetak A4 landscape ${(29.7-LY.m_kiri-LY.m_kanan).toFixed(1)} cm).`}
+function lySet(k,v){v=parseFloat(v);if(!(v>=0))return;if(k.startsWith('colw.')){if(v<1)return;LY.colw[+k.slice(5)]=v}else LY[k]=v;lyCss();if(DOC)R();lyInfo()}
+async function lySimpan(){try{localStorage.setItem('fqmr018_layout',JSON.stringify(LY))}catch(e){}
+ try{let q;if(LYID)q=await supabaseClient.from('iso_isian').update({data:LY,updated_by:WHO,updated_at:new Date().toISOString()}).eq('id',LYID).select().single();
+  else q=await supabaseClient.from('iso_isian').insert({form_kode:LKODE,tanggal:new Date().toISOString().slice(0,10),data:LY,files:[],created_by:WHO,updated_by:WHO,updated_at:new Date().toISOString()}).select().single();
+  if(q.error)throw q.error;LYID=q.data.id;info('Ukuran tersimpan untuk semua pengguna ✓')}catch(e){info('Tersimpan di browser ini saja (gagal simpan ke server: '+(e.message||e)+')',1)}}
+function lyReset(){if(!confirm('Kembalikan semua ukuran ke ukuran Excel? (klik “Simpan ukuran” setelahnya agar berlaku permanen)'))return;LY=JSON.parse(JSON.stringify(LY_DEF));lyCss();lyUI();if(DOC)R()}
 let SUGI=0;
 function selAll(el){const r=document.createRange();r.selectNodeContents(el);const x=getSelection();x.removeAllRanges();x.addRange(r)}
 function showSug(el,i,all){if(!DOC)return;const q=all?'':el.innerText.trim().toLowerCase(),box=$('sug');
