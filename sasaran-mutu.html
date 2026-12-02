@@ -21,43 +21,23 @@ select{background:var(--p2);border:1px solid var(--ln);color:var(--tx);padding:9
 .kosong{max-width:1100px;margin:30px auto;text-align:center;color:var(--mu);padding:40px;background:var(--p);border:1px dashed var(--ln);border-radius:12px}
 
 /* ===== LEMBAR FORMULIR (sama di layar & cetak) ===== */
-#paper{max-width:1100px;margin:0 auto;background:#fff;border:2px solid #000;color:#000;font:14px/1.35 'Times New Roman',Times,serif}
-#paper table{width:100%;border-collapse:collapse}
-#paper .hd td{border-right:1px solid #000;border-bottom:1px solid #000;padding:4px 8px;vertical-align:middle}
-#paper .hd td:last-child{border-right:0}
-#paper .hd{table-layout:fixed}#paper .hd .lg{width:36.5%;border-bottom:2px solid #000;padding:2px 8px 1px}#paper .hd .lg img{height:44px;display:block}
-#paper .hd .nm{width:36.5%;font-weight:700;padding:3px 8px;font-size:14px}
-#paper .hd .tt{text-align:center;font-weight:700;font-size:21px;letter-spacing:.2px}
-#paper .hd .dk{width:24.7%;box-sizing:border-box;text-align:center;font-weight:700}
-#paper .hd .dk.t{border-bottom:2px solid #000}
-#paper .info{padding:14px 16px 6px;font-weight:700;font-size:15px}
-#paper .info div{display:flex;gap:6px;margin-bottom:6px}#paper .info .ed{font-weight:700;flex:1}
-#paper .box{padding:6px 14px}
-#paper .dt{table-layout:fixed}[data-p$='.nilai'].dsh:empty::before{content:'-'}#paper .hd .lg,#paper .hd .nm{box-sizing:border-box}
-#paper .dt th,#paper .dt td{border:1px solid #000;padding:5px 8px;vertical-align:top}
-#paper .dt th{text-align:center;font-weight:700;font-size:14.5px;vertical-align:middle}
-#paper .dt tr:first-child th:not([colspan]),#paper .dt th.sub{border-bottom:3px double #000!important}
-#paper .dt th.sub{font-size:14.5px;font-weight:700;padding:2px 4px;height:26px;white-space:nowrap}
-#paper .dt tr.rw td{border-top:0;border-bottom:0}#paper .dt tr.rw:last-child td{border-bottom:1px solid #000}
-#paper .dt td.c{text-align:center}#paper .dt tr.rw td{height:86px}
-#paper .dt td.n{text-align:center;width:44px}
-#paper .ft{display:flex;justify-content:space-between;align-items:flex-end;padding:10px 16px 8px}
-#paper .sig{width:310px;table-layout:fixed}#paper .sig td{border:1px solid #000;text-align:center;padding:3px 4px}
-#paper .sig .bx{height:62px}#paper .sig .nmk{display:flex;justify-content:space-between;padding:2px 8px}#paper .sig .nmk .ed{flex:1;text-align:center}
-#paper .meta td{border-top:1px solid #000;padding:2px 6px;font-size:13.5px}#paper .meta td+td{border-left:1px solid #000}
+#paper{width:1014px;max-width:100%;margin:0 auto;background:#fff;color:#000;font:12pt/1.2 'Times New Roman',Times,serif;overflow-x:auto}
+/* ukuran mengikuti file Excel FQMR 018: kolom B..J = 14,39,307,104,103,103,147,181,14 px; tinggi baris dalam pt (lihat R()) */
+#paper table.xl{border-collapse:collapse;table-layout:fixed;width:1011px}
+#paper .xl td{padding:0 3px;overflow:hidden;vertical-align:middle;font-size:12pt;border:0}
+#paper .xl td.dtop{vertical-align:top}
+#paper .xl .ed{min-height:1em}#paper .xl td.c .ed,#paper .xl .ed.c{text-align:center}
+#paper .xl tr.lb td.bx{border-bottom:1px solid #000}
 .ed.ro{background:#eef0f3!important;border-bottom:1px solid #cfd4da!important;color:#374151}
 .ed{min-height:1.35em;outline:none;white-space:pre-wrap;word-break:break-word}
 .ctl{display:inline-block;margin-left:8px;font-size:12px;font-family:'Segoe UI',system-ui,sans-serif;color:var(--no);cursor:pointer;text-decoration:underline}
 .add{margin:0 14px 8px;font:12.5px 'Segoe UI',system-ui,sans-serif}
 @media screen{.ed{background:#fffbe6;border-bottom:1px dashed #d4b100}.ed:focus{background:#fff2b8}}
-@media print{@page{size:A4 landscape;margin:.9cm 1.2cm}
+@media print{@page{size:A4 landscape;margin:1.3cm .9cm .7cm 1.4cm}
  html,html.emb,body,html.emb body{padding:0!important;margin:0!important;height:auto!important}
  html,body{background:#fff!important}body{padding:0}.noprint{display:none!important}
- #paper{max-width:none;width:27.3cm;height:19.1cm;break-after:avoid;page-break-after:avoid;break-inside:avoid;box-sizing:border-box;overflow:hidden;display:flex;flex-direction:column;border:2px solid #000;-webkit-print-color-adjust:exact;print-color-adjust:exact}
- #paper .box{flex:1;display:flex;flex-direction:column}#paper .box>table{flex:1;height:100%}
- .ed,.ed.ro{background:none!important;border:0!important;color:#000!important}#paper .dt th.sub{font-weight:700!important}.ctl,.add{display:none!important}tr{break-inside:avoid}.ft{break-inside:avoid}
- #paper{font-size:14px}#paper .dt tr.rw td{padding:4px 8px;height:80px}#paper .dt th{padding:3px 6px}#paper .info{padding:8px 16px 0}#paper .info div{margin-bottom:3px}
- #paper .box{padding:4px 14px}#paper .ft{padding:6px 16px 6px}#paper .sig .bx{height:46px}#paper .hd .lg img{height:38px}}
+ #paper{width:1014px;max-width:none;margin:0;overflow:visible;zoom:.95;break-inside:avoid;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ .ed,.ed.ro{background:none!important;border:0!important;color:#000!important}.ctl,.add{display:none!important}tr{break-inside:avoid}}
 
 .tw{overflow-x:auto}table#tl{width:100%;border-collapse:collapse;min-width:900px}#tl th,#tl td{padding:9px 12px;border-bottom:1px solid var(--ln);text-align:left;vertical-align:top}
 #tl th{background:var(--p2);font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--mu)}#tl tr.g td{background:#f1ead8;font-weight:700;color:#7a4a08}
@@ -207,20 +187,49 @@ const W=windowDocs(d,ID),cur=W.length-1;
  const heads=[0,1,2].map(j=>W[j]?lblPerShort(parsePer(W[j].data.periode,W[j].data.tahun)):'');
  const rowCap=(s,i)=>[0,1,2].map(j=>{if(j<cur){const m=matchS(W[j].data.sasaran,s);return `<td class="c"><div class="ed c ro" title="Dari dokumen periode sebelumnya">${esc(pctv(m?nilaiOf(m):'')||'-')}</div></td>`}
   if(j==cur)return `<td class="c"><div class="ed c${s.nama?' dsh':''}" contenteditable="true" data-p="sasaran.${i}.nilai" oninput="ed(this)" onblur="fmtPct(this)" onpaste="pst(event)">${esc(pctv(nilaiOf(s)))}</div></td>`;return '<td class="c"></td>'}).join('');
- paper.innerHTML=`<table class="hd"><tr><td class="lg"><img src="images/logo-sda-global.png" alt="SDA"></td><td class="tt" rowspan="2">SASARAN MUTU DEPARTEMEN</td><td class="dk t">NO. DOKUMEN</td></tr>
- <tr><td class="nm">PT. SDA GLOBAL</td><td class="dk">FQMR – 018</td></tr></table>
- <div class="info"><div>Departemen : <span>${t(d.departemen)}</span></div><div>Periode : ${E('periode',d.periode)}</div></div>
- <div class="box"><table class="dt"><tr><th rowspan="2" style="width:5%">No.</th><th rowspan="2" style="width:31.2%">Sasaran Mutu</th><th rowspan="2" style="width:9.95%">Target</th><th colspan="${n}" style="width:29.85%;height:26px;padding:2px 8px">Pencapaian</th><th rowspan="2" style="width:24%">Keterangan</th></tr>
- <tr>${heads.map(h=>`<th class="sub">${esc(h)}</th>`).join('')}</tr>
- ${d.sasaran.map((s,i)=>`<tr class="rw"><td class="n">${E(`sasaran.${i}.no`,s.no||'','c')}</td><td><div class="ed" contenteditable="true" data-p="sasaran.${i}.nama" oninput="ed(this);showSug(this,${i})" onfocus="selAll(this);showSug(this,${i},1)" onblur="hideSug()" onpaste="pst(event)">${esc(s.nama)}</div></td><td class="c"><div class="ed c" contenteditable="true" data-p="sasaran.${i}.target" oninput="ed(this)" onblur="fmtPct(this)" onpaste="pst(event)">${esc(pctv(s.target))}</div></td>${rowCap(s,i)}<td>${E(`sasaran.${i}.ket`,s.ket)}</td></tr>`).join('')}</table></div>
- <div class="box"><table class="dt"><tr><th style="width:5%">No.</th><th style="width:31.2%">Rencana Tindakan</th><th style="width:19.9%">Pelaksanaan</th><th style="width:19.9%">Waktu</th><th style="width:24%">Keterangan</th></tr>
- ${d.rencana.map((r,i)=>`<tr class="rw"><td class="n">${E(`rencana.${i}.no`,r.no,'c')}</td><td>${E(`rencana.${i}.nama`,r.nama)}</td><td class="c">${E(`rencana.${i}.pel`,r.pel,'c')}</td><td>${E(`rencana.${i}.waktu`,r.waktu)}</td><td>${E(`rencana.${i}.ket`,r.ket)}</td></tr>`).join('')}</table></div>
- <div class="ft"><div>Distribusi :<br>${t(d.distribusi)}</div>
- <table class="sig"><tr><td>Dibuat Oleh</td><td>Disetujui Oleh</td></tr><tr><td class="bx"></td><td class="bx"></td></tr>
- <tr><td><div class="nmk">(${E('dibuat',d.dibuat,'c')})</div></td><td><div class="nmk">(${E('disetujui',d.disetujui,'c')})</div></td></tr></table></div>
- <table class="meta"><tr><td style="width:75px">Revisi</td><td style="width:42%">: ${t(d.revisi)}</td><td>${t(d.hal)}</td></tr><tr><td>Berlaku</td><td>: ${t(d.berlaku)}</td><td>NF : ${t(d.nf)}</td></tr><tr><td colspan="3" style="height:6px;padding:0"></td></tr></table>`;
+ const bs=c=>c.split(' ').filter(Boolean).map(x=>`border-${{l:'left',r:'right',t:'top',b:'bottom'}[x[0]]}:${x[1]=='D'?'3px double':x[1]+'px solid'} #000`).join(';');
+ const TD=(c,bd,html='',x='')=>`<td ${c>1?`colspan="${c}"`:''} ${x} style="${bs(bd)}${/ s:/.test(x)?'':''}">${html}</td>`;
+ const gut=h=>`<tr style="height:${h}pt"><td style="${bs('l2')}"></td><td colspan="7"></td><td style="${bs('r2')}"></td></tr>`;
+ const hdr=(t,bd,x='',rs=0,cs=1)=>`<td ${cs>1?`colspan="${cs}"`:''} ${rs?`rowspan="${rs}"`:''} style="${bs(bd)};text-align:center;font-weight:700;${x}">${t}</td>`;
+ const SL=[18.6,18.6,18.6,18.6,18.6,18.6],RL=[18,18,18,18,18,15.75];
+ const ns=Math.max(SL.length,d.sasaran.length),nr=Math.max(RL.length,d.rencana.length);
+ const rowS=k=>{const s=d.sasaran[k],i=k,h=SL[k]||18.6,last=k==ns-1,fl=!s,b='l1 r1'+(last?' b1':'');
+  const c=(t,x='')=>`<td class="${x}" style="${bs(b)}">${t}</td>`;
+  return `<tr data-g="s" data-h="${h}" class="${fl?'fl':''}${last?' lb':''}" style="height:${h}pt"><td style="${bs('l2')}"></td>`+(fl?[1,1,1,1,1,1,1].map(()=>`<td class="bx" style="${bs(b)}"></td>`).join(''):
+   `<td class="bx c" style="${bs(b)}">${E(`sasaran.${i}.no`,s.no||'','c')}</td><td class="bx dtop" style="${bs(b)}"><div class="ed" contenteditable="true" data-p="sasaran.${i}.nama" oninput="ed(this);showSug(this,${i})" onfocus="selAll(this);showSug(this,${i},1)" onblur="hideSug()" onpaste="pst(event)">${esc(s.nama)}</div></td><td class="bx c" style="${bs(b)}"><div class="ed c" contenteditable="true" data-p="sasaran.${i}.target" oninput="ed(this)" onblur="fmtPct(this)" onpaste="pst(event)">${esc(pctv(s.target))}</div></td>${rowCap(s,i).replace(/<td class="c">/g,`<td class="bx c" style="${bs(b)}">`).replace(/<td class="c"><\/td>/g,`<td class="bx c" style="${bs(b)}"></td>`)}<td class="bx" style="${bs(b)}">${E(`sasaran.${i}.ket`,s.ket)}</td>`)+`<td style="${bs('r2')}"></td></tr>`};
+ const rowR=k=>{const r=d.rencana[k],i=k,h=RL[k]||18,last=k==nr-1,fl=!r,b='l1 r1'+(last?' b1':'');
+  return `<tr data-g="r" data-h="${h}" class="${fl?'fl':''}${last?' lb':''}" style="height:${h}pt"><td style="${bs('l2')}"></td>`+(fl?`<td class="bx" style="${bs(b)}"></td><td class="bx" style="${bs(b)}"></td><td class="bx" colspan="2" style="${bs(b)}"></td><td class="bx" colspan="2" style="${bs(b)}"></td><td class="bx" style="${bs(b)}"></td>`:
+   `<td class="bx c" style="${bs(b)}">${E(`rencana.${i}.no`,r.no,'c')}</td><td class="bx" style="${bs(b)}">${E(`rencana.${i}.nama`,r.nama)}</td><td class="bx c" colspan="2" style="${bs(b)}">${E(`rencana.${i}.pel`,r.pel,'c')}</td><td class="bx" colspan="2" style="${bs(b)}">${E(`rencana.${i}.waktu`,r.waktu)}</td><td class="bx" style="${bs(b)}">${E(`rencana.${i}.ket`,r.ket)}</td>`)+`<td style="${bs('r2')}"></td></tr>`};
+ const sg=`<table style="width:308px;height:126px;margin-left:37px;border-collapse:collapse;table-layout:fixed;font-size:11pt"><tr style="height:21px"><td style="${bs('l1 r1 t1 b1')};text-align:center">Dibuat Oleh</td><td style="${bs('l1 r1 t1 b1')};text-align:center">Disetujui Oleh</td></tr><tr><td style="${bs('l1 r1 b1')}"></td><td style="${bs('l1 r1 b1')}"></td></tr><tr style="height:21px"><td style="${bs('l1 r1 b1')}"><div style="display:flex;justify-content:space-between;padding:0 6px">(${E('dibuat',d.dibuat,'c')})</div></td><td style="${bs('l1 r1 b1')}"><div style="display:flex;justify-content:space-between;padding:0 6px">(${E('disetujui',d.disetujui,'c')})</div></td></tr></table>`;
+ paper.innerHTML=`<table class="xl"><colgroup><col style="width:14px"><col style="width:39px"><col style="width:307px"><col style="width:104px"><col style="width:103px"><col style="width:103px"><col style="width:147px"><col style="width:181px"><col style="width:14px"></colgroup>
+ <tr style="height:33pt"><td colspan="3" style="${bs('l2 r2 t2 b2')};padding:0 0 0 8px"><img src="images/logo-sda-global.png" alt="SDA" style="height:40px;display:block"></td>${hdr('SASARAN MUTU DEPARTEMEN','r2 t2 b2','font-size:16pt',2,4)}${hdr('NO. DOKUMEN','r2 t2 b2 l2','font-size:11pt',0,2)}</tr>
+ <tr style="height:15.75pt"><td colspan="3" style="${bs('l2 r2 b2')};font-weight:700;font-size:11pt;padding-left:18px">PT. SDA GLOBAL</td>${hdr('FQMR – 018','r2 b2 l2','font-size:11pt',0,2)}</tr>
+ ${gut(9.95)}
+ <tr style="height:20.1pt"><td style="${bs('l2')}"></td><td colspan="7" style="font-weight:700">Departemen : ${t(d.departemen)}</td><td style="${bs('r2')}"></td></tr>
+ <tr style="height:20.1pt"><td style="${bs('l2')}"></td><td colspan="7" style="font-weight:700"><div style="display:flex;gap:4px">Periode : ${E('periode',d.periode)}</div></td><td style="${bs('r2')}"></td></tr>
+ ${gut(9.95)}
+ <tr style="height:15.75pt"><td style="${bs('l2')}"></td>${hdr('No.','l1 r1 t1 bD','',2)}${hdr('Sasaran Mutu','l1 r1 t1 bD','',2)}${hdr('Target','l1 r1 t1 bD','',2)}${hdr('Pencapaian','l1 r1 t1 b1','',0,3)}${hdr('Keterangan','l1 r1 t1 bD','',2)}<td style="${bs('r2')}"></td></tr>
+ <tr style="height:15.75pt"><td style="${bs('l2')}"></td>${heads.map(x=>hdr(esc(x),'l1 r1 t1 bD','padding:0 1px;white-space:nowrap')).join('')}<td style="${bs('r2')}"></td></tr>
+ ${Array.from({length:ns},(_,k)=>rowS(k)).join('')}
+ ${gut(6.95)}
+ <tr style="height:18pt"><td style="${bs('l2')}"></td>${hdr('No.','l1 r1 t1 bD')}${hdr('Rencana Tindakan','l1 r1 t1 bD')}${hdr('Pelaksanaan','l1 r1 t1 bD','',0,2)}${hdr('Waktu','l1 r1 t1 bD','',0,2)}${hdr('Keterangan','l1 r1 t1 bD')}<td style="${bs('r2')}"></td></tr>
+ ${Array.from({length:nr},(_,k)=>rowR(k)).join('')}
+ ${gut(15.75)}
+ <tr style="height:15.75pt"><td style="${bs('l2')}"></td><td colspan="4" style="font-size:11pt">Distribusi :</td><td colspan="3" rowspan="3" style="padding:0;vertical-align:top">${sg}</td><td style="${bs('r2')}"></td></tr>
+ <tr style="height:15.75pt"><td style="${bs('l2')}"></td><td colspan="4" style="font-size:11pt">${t(d.distribusi)}</td><td style="${bs('r2')}"></td></tr>
+ <tr style="height:63pt"><td style="${bs('l2')}"></td><td colspan="4"></td><td style="${bs('r2')}"></td></tr>
+ <tr style="height:15.75pt;font-size:11pt"><td colspan="2" style="${bs('l2 t1 b1')};font-size:11pt">Revisi</td><td colspan="2" style="${bs('l1 r1 t1 b1')};font-size:11pt">: ${t(d.revisi)}</td><td colspan="5" style="${bs('r2 t1 b1')};font-size:11pt">${t(d.hal)}</td></tr>
+ <tr style="height:15.75pt"><td colspan="2" style="${bs('l2 b1')};font-size:11pt">Berlaku</td><td colspan="2" style="${bs('l1 r1 b1')};font-size:11pt">: ${t(d.berlaku)}</td><td colspan="5" style="${bs('r2 b1')};font-size:11pt">NF : ${t(d.nf)}</td></tr>
+ <tr style="height:9pt"><td colspan="9" style="${bs('l2 r2 b2')}"></td></tr></table>`;
+ fitRows();
  renderLamp();
 }
+function fitRows(){const P=document.getElementById('paper');if(!P)return;
+ ['s','r'].forEach(g=>{const rows=[...P.querySelectorAll(`tr[data-g="${g}"]`)];rows.forEach(r=>{r.style.display='';r.classList.remove('lb')});
+  const px=pt=>pt*96/72;let ex=0;rows.filter(r=>!r.classList.contains('fl')).forEach(r=>{ex+=Math.max(0,r.offsetHeight-px(+r.dataset.h))});
+  const fl=rows.filter(r=>r.classList.contains('fl'));for(let k=fl.length-1;k>=0;k--){const h=px(+fl[k].dataset.h);if(ex>=h-0.5){fl[k].style.display='none';ex-=h}else break}
+  const vis=rows.filter(r=>r.style.display!='none');if(vis.length)vis[vis.length-1].classList.add('lb')})}
+let FT=0;document.addEventListener('input',e=>{if(e.target.closest&&e.target.closest('#paper')){clearTimeout(FT);FT=setTimeout(fitRows,120)}});window.addEventListener('beforeprint',fitRows);
 let SUGI=0;
 function selAll(el){const r=document.createRange();r.selectNodeContents(el);const x=getSelection();x.removeAllRanges();x.addRange(r)}
 function showSug(el,i,all){if(!DOC)return;const q=all?'':el.innerText.trim().toLowerCase(),box=$('sug');
