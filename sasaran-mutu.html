@@ -28,6 +28,7 @@ select{background:var(--p2);border:1px solid var(--ln);color:var(--tx);padding:9
 #paper .xl td.dtop{vertical-align:top}
 #paper .xl .ed{min-height:1em}#paper .xl td.c .ed,#paper .xl .ed.c{text-align:center}
 #paper .xl tr.lb td.bx{border-bottom:1px solid #000}
+#paper .xl tr[data-g] td{vertical-align:top;padding-top:2px}
 .ed.ro{background:#eef0f3!important;border-bottom:1px solid #cfd4da!important;color:#374151}
 .ed{min-height:1.35em;outline:none;white-space:pre-wrap;word-break:break-word}
 .ctl{display:inline-block;margin-left:8px;font-size:12px;font-family:'Segoe UI',system-ui,sans-serif;color:var(--no);cursor:pointer;text-decoration:underline}
@@ -197,17 +198,17 @@ const W=windowDocs(d,ID),cur=W.length-1;
  const heads=[0,1,2].map(j=>W[j]?lblPerShort(parsePer(W[j].data.periode,W[j].data.tahun)):'');
  const rowCap=(s,i)=>[0,1,2].map(j=>{if(j<cur){const m=matchS(W[j].data.sasaran,s);return `<td class="c"><div class="ed c ro" title="Dari dokumen periode sebelumnya">${esc(pctv(m?nilaiOf(m):'')||'-')}</div></td>`}
   if(j==cur)return `<td class="c"><div class="ed c${s.nama?' dsh':''}" contenteditable="true" data-p="sasaran.${i}.nilai" oninput="ed(this)" onblur="fmtPct(this)" onpaste="pst(event)">${esc(pctv(nilaiOf(s)))}</div></td>`;return '<td class="c"></td>'}).join('');
- const bs=c=>c.split(' ').filter(Boolean).map(x=>`border-${{l:'left',r:'right',t:'top',b:'bottom'}[x[0]]}:${x[1]=='D'?'3px double':x[1]+'px solid'} #000`).join(';');
+ const bs=c=>c.split(' ').filter(Boolean).map(x=>`border-${{l:'left',r:'right',t:'top',b:'bottom'}[x[0]]}:${x[1]=='D'?'5px double':x[1]+'px solid'} #000`).join(';');
  const TD=(c,bd,html='',x='')=>`<td ${c>1?`colspan="${c}"`:''} ${x} style="${bs(bd)}${/ s:/.test(x)?'':''}">${html}</td>`;
  const gut=h=>`<tr style="height:${h}pt"><td style="${bs('l2')}"></td><td colspan="7"></td><td style="${bs('r2')}"></td></tr>`;
  const hdr=(t,bd,x='',rs=0,cs=1)=>`<td ${cs>1?`colspan="${cs}"`:''} ${rs?`rowspan="${rs}"`:''} style="${bs(bd)};text-align:center;font-weight:700;${x}">${t}</td>`;
- const SL=Array(6).fill(LY.h_ds),RL=[LY.h_dr,LY.h_dr,LY.h_dr,LY.h_dr,LY.h_dr,LY.h_drl];
+ const SL=[3*LY.h_ds,3*LY.h_ds],RL=[3*LY.h_dr,2*LY.h_dr+LY.h_drl];
  const ns=Math.max(SL.length,d.sasaran.length),nr=Math.max(RL.length,d.rencana.length);
- const rowS=k=>{const s=d.sasaran[k],i=k,h=SL[k]||LY.h_ds,last=k==ns-1,fl=!s,b='l1 r1'+(last?' b1':'');
+ const rowS=k=>{const s=d.sasaran[k],i=k,h=SL[k]||3*LY.h_ds,last=k==ns-1,fl=!s,b='l1 r1'+(last?' b1':'');
   const c=(t,x='')=>`<td class="${x}" style="${bs(b)}">${t}</td>`;
   return `<tr data-g="s" data-h="${h}" class="${fl?'fl':''}${last?' lb':''}" style="height:${h}pt"><td style="${bs('l2')}"></td>`+(fl?[1,1,1,1,1,1,1].map(()=>`<td class="bx" style="${bs(b)}"></td>`).join(''):
    `<td class="bx c" style="${bs(b)}">${E(`sasaran.${i}.no`,s.no||'','c')}</td><td class="bx dtop" style="${bs(b)}"><div class="ed" contenteditable="true" data-p="sasaran.${i}.nama" oninput="ed(this);showSug(this,${i})" onfocus="selAll(this);showSug(this,${i},1)" onblur="hideSug()" onpaste="pst(event)">${esc(s.nama)}</div></td><td class="bx c" style="${bs(b)}"><div class="ed c" contenteditable="true" data-p="sasaran.${i}.target" oninput="ed(this)" onblur="fmtPct(this)" onpaste="pst(event)">${esc(pctv(s.target))}</div></td>${rowCap(s,i).replace(/<td class="c">/g,`<td class="bx c" style="${bs(b)}">`).replace(/<td class="c"><\/td>/g,`<td class="bx c" style="${bs(b)}"></td>`)}<td class="bx" style="${bs(b)}">${E(`sasaran.${i}.ket`,s.ket)}</td>`)+`<td style="${bs('r2')}"></td></tr>`};
- const rowR=k=>{const r=d.rencana[k],i=k,h=RL[k]||LY.h_dr,last=k==nr-1,fl=!r,b='l1 r1'+(last?' b1':'');
+ const rowR=k=>{const r=d.rencana[k],i=k,h=RL[k]||3*LY.h_dr,last=k==nr-1,fl=!r,b='l1 r1'+(last?' b1':'');
   return `<tr data-g="r" data-h="${h}" class="${fl?'fl':''}${last?' lb':''}" style="height:${h}pt"><td style="${bs('l2')}"></td>`+(fl?`<td class="bx" style="${bs(b)}"></td><td class="bx" style="${bs(b)}"></td><td class="bx" colspan="2" style="${bs(b)}"></td><td class="bx" colspan="2" style="${bs(b)}"></td><td class="bx" style="${bs(b)}"></td>`:
    `<td class="bx c" style="${bs(b)}">${E(`rencana.${i}.no`,r.no,'c')}</td><td class="bx" style="${bs(b)}">${E(`rencana.${i}.nama`,r.nama)}</td><td class="bx c" colspan="2" style="${bs(b)}">${E(`rencana.${i}.pel`,r.pel,'c')}</td><td class="bx" colspan="2" style="${bs(b)}">${E(`rencana.${i}.waktu`,r.waktu)}</td><td class="bx" style="${bs(b)}">${E(`rencana.${i}.ket`,r.ket)}</td>`)+`<td style="${bs('r2')}"></td></tr>`};
  const sg=`<table style="width:${LY.sigw}px;height:${LY.sigh}px;margin:${LY.sigy}px 0 0 ${LY.sigx}px;border-collapse:collapse;table-layout:fixed;font-size:11pt"><tr style="height:21px"><td style="${bs('l1 r1 t1 b1')};text-align:center">Dibuat Oleh</td><td style="${bs('l1 r1 t1 b1')};text-align:center">Disetujui Oleh</td></tr><tr><td style="${bs('l1 r1 b1')}"></td><td style="${bs('l1 r1 b1')}"></td></tr><tr style="height:21px"><td style="${bs('l1 r1 b1')}"><div style="display:flex;justify-content:space-between;padding:0 6px">(${E('dibuat',d.dibuat,'c')})</div></td><td style="${bs('l1 r1 b1')}"><div style="display:flex;justify-content:space-between;padding:0 6px">(${E('disetujui',d.disetujui,'c')})</div></td></tr></table>`;
