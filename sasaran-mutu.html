@@ -25,11 +25,11 @@ select{background:var(--p2);border:1px solid var(--ln);color:var(--tx);padding:9
 #paper table{width:100%;border-collapse:collapse}
 #paper .hd td{border-right:1px solid #000;border-bottom:1px solid #000;padding:4px 8px;vertical-align:middle}
 #paper .hd td:last-child{border-right:0}
-#paper .hd{table-layout:fixed}#paper .hd .lg{width:32.9%;border-bottom:1px solid #000;padding:6px 8px 4px}#paper .hd .lg img{height:44px;display:block}
+#paper .hd{table-layout:fixed}#paper .hd .lg{width:32.9%;border-bottom:2px solid #000;padding:6px 8px 4px}#paper .hd .lg img{height:44px;display:block}
 #paper .hd .nm{width:32.9%;font-weight:700;padding:3px 8px;font-size:14px}
 #paper .hd .tt{text-align:center;font-weight:700;font-size:21px;letter-spacing:.2px}
 #paper .hd .dk{width:22.1%;box-sizing:border-box;text-align:center;font-weight:700}
-#paper .hd .dk.t{border-bottom:1px solid #000}
+#paper .hd .dk.t{border-bottom:2px solid #000}
 #paper .info{padding:14px 16px 6px;font-weight:700;font-size:15px}
 #paper .info div{display:flex;gap:6px;margin-bottom:6px}#paper .info .ed{font-weight:700;flex:1}
 #paper .box{padding:6px 14px}
@@ -212,7 +212,7 @@ const W=windowDocs(d,ID),cur=W.length-1;
  <div class="box"><table class="dt"><tr><th rowspan="2" style="width:5%">No.</th><th rowspan="2" style="width:27.4%">Sasaran Mutu</th><th rowspan="2" style="width:10.2%">Target</th><th colspan="${n}" style="width:36%">Pencapaian</th><th rowspan="2" style="width:21.4%">Keterangan</th></tr>
  <tr>${heads.map(h=>`<th class="sub">${esc(h)}</th>`).join('')}</tr>
  ${d.sasaran.map((s,i)=>`<tr class="rw"><td class="n">${E(`sasaran.${i}.no`,s.no||'','c')}</td><td><div class="ed" contenteditable="true" data-p="sasaran.${i}.nama" oninput="ed(this);showSug(this,${i})" onfocus="selAll(this);showSug(this,${i},1)" onblur="hideSug()" onpaste="pst(event)">${esc(s.nama)}</div></td><td class="c"><div class="ed c" contenteditable="true" data-p="sasaran.${i}.target" oninput="ed(this)" onblur="fmtPct(this)" onpaste="pst(event)">${esc(pctv(s.target))}</div></td>${rowCap(s,i)}<td>${E(`sasaran.${i}.ket`,s.ket)}</td></tr>`).join('')}</table></div>
- <div class="box"><table class="dt"><tr><th style="width:5%">No.</th><th style="width:27.4%">Rencana Tindakan</th><th style="width:10.2%">Pelaksanaan</th><th style="width:36%">Waktu</th><th style="width:21.4%">Keterangan</th></tr>
+ <div class="box"><table class="dt"><tr><th style="width:5%">No.</th><th style="width:27.4%">Rencana Tindakan</th><th style="width:22.2%">Pelaksanaan</th><th style="width:24%">Waktu</th><th style="width:21.4%">Keterangan</th></tr>
  ${d.rencana.map((r,i)=>`<tr class="rw"><td class="n">${E(`rencana.${i}.no`,r.no,'c')}</td><td>${E(`rencana.${i}.nama`,r.nama)}</td><td class="c">${E(`rencana.${i}.pel`,r.pel,'c')}</td><td>${E(`rencana.${i}.waktu`,r.waktu)}</td><td>${E(`rencana.${i}.ket`,r.ket)}</td></tr>`).join('')}</table></div>
  <div class="ft"><div>Distribusi :<br>${t(d.distribusi)}</div>
  <table class="sig"><tr><td>Dibuat Oleh</td><td>Disetujui Oleh</td></tr><tr><td class="bx"></td><td class="bx"></td></tr>
