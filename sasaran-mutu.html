@@ -198,7 +198,7 @@ const W=windowDocs(d,ID),cur=W.length-1;
  const heads=[0,1,2].map(j=>W[j]?lblPerShort(parsePer(W[j].data.periode,W[j].data.tahun)):'');
  const rowCap=(s,i)=>[0,1,2].map(j=>{if(j<cur){const m=matchS(W[j].data.sasaran,s);return `<td class="c"><div class="ed c ro" title="Dari dokumen periode sebelumnya">${esc(pctv(m?nilaiOf(m):'')||'-')}</div></td>`}
   if(j==cur)return `<td class="c"><div class="ed c${s.nama?' dsh':''}" contenteditable="true" data-p="sasaran.${i}.nilai" oninput="ed(this)" onblur="fmtPct(this)" onpaste="pst(event)">${esc(pctv(nilaiOf(s)))}</div></td>`;return '<td class="c"></td>'}).join('');
- const bs=c=>c.split(' ').filter(Boolean).map(x=>`border-${{l:'left',r:'right',t:'top',b:'bottom'}[x[0]]}:${x[1]=='D'?'5px double':x[1]+'px solid'} #000`).join(';');
+ const bs=c=>c.split(' ').filter(Boolean).map(x=>`border-${{l:'left',r:'right',t:'top',b:'bottom'}[x[0]]}:${x[1]=='D'?'5px double':(x[1]=='2'?'3px':x[1]+'px')+' solid'} #000`).join(';');
  const TD=(c,bd,html='',x='')=>`<td ${c>1?`colspan="${c}"`:''} ${x} style="${bs(bd)}${/ s:/.test(x)?'':''}">${html}</td>`;
  const gut=h=>`<tr style="height:${h}pt"><td style="${bs('l2')}"></td><td colspan="7"></td><td style="${bs('r2')}"></td></tr>`;
  const hdr=(t,bd,x='',rs=0,cs=1)=>`<td ${cs>1?`colspan="${cs}"`:''} ${rs?`rowspan="${rs}"`:''} style="${bs(bd)};text-align:center;font-weight:700;${x}">${t}</td>`;
