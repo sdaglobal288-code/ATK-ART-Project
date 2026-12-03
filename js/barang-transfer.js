@@ -2770,6 +2770,22 @@ async function tampilkanModalDetailTransfer(header, detail){
 
             if(returList && returList.length > 0){
 
+                // ambil semua item retur sekaligus (1 query), lalu kelompokkan per retur
+                const returIds = returList.map(r => r.id);
+
+                const { data: returItems, error: errItems } = await supabaseClient
+                    .from("barang_transfer_retur_detail")
+                    .select("*")
+                    .in("retur_id", returIds)
+                    .order("id");
+
+                if(errItems) throw errItems;
+
+                const itemsPerRetur = {};
+                (returItems || []).forEach(it => {
+                    (itemsPerRetur[it.retur_id] = itemsPerRetur[it.retur_id] || []).push(it);
+                });
+
                 html += `
                     <h4 style="margin:18px 0 8px;color:#94a3b8;font-size:12px;text-transform:uppercase;letter-spacing:.03em;">↩ Riwayat Retur</h4>
                     <div class="modal-table-wrap">
@@ -2778,13 +2794,39 @@ async function tampilkanModalDetailTransfer(header, detail){
                             <tr><th>No Retur</th><th>Tanggal</th><th>Status</th></tr>
                         </thead>
                         <tbody>
-                            ${returList.map(r => `
+                            ${returList.map(r => {
+
+                                const items = itemsPerRetur[r.id] || [];
+
+                                const itemRows = items.length > 0
+                                    ? items.map(it => `
+                                        <div style="display:flex;align-items:center;gap:8px;padding:3px 0;">
+                                            <span class="kode-pill">${it.kode_barang}</span>
+                                            <strong style="flex:1;">${it.nama_barang}</strong>
+                                            <span>${it.qty} ${it.satuan ?? ""}</span>
+                                        </div>
+                                    `).join("")
+                                    : `<div style="opacity:.7;">Tidak ada item.</div>`;
+
+                                return `
                                 <tr>
                                     <td><b>${r.no_retur}</b></td>
                                     <td>${r.tanggal}</td>
                                     <td>${badgeStatusRetur(r.status)}</td>
                                 </tr>
-                            `).join("")}
+                                <tr>
+                                    <td colspan="3" style="padding:6px 14px 12px;">
+                                        <div style="font-size:12px;opacity:.8;margin-bottom:4px;">
+                                            ${r.gudang_tujuan} → ${r.gudang_asal}
+                                            &nbsp;•&nbsp; Keterangan : <b>${r.keterangan ? r.keterangan : "-"}</b>
+                                            ${r.created_by ? `&nbsp;•&nbsp; Diajukan oleh : <b>${r.created_by}</b>` : ""}
+                                        </div>
+                                        ${itemRows}
+                                    </td>
+                                </tr>
+                                `;
+
+                            }).join("")}
                         </tbody>
                     </table>
                     </div>
