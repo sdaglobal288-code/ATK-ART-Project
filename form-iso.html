@@ -40,7 +40,8 @@ main{flex:1;min-width:0;display:flex;flex-direction:column;height:100vh}
 <script>
 // DAFTAR MENU. Form baru = tambahkan satu baris di sini (setelah halamannya dibuat).
 const MENU=[
- {grup:'Sasaran Mutu',item:[{id:'fqmr-018',kode:'FQMR 018',nama:'Sasaran Mutu Departemen',desc:'Target dan pencapaian departemen per periode, mengikuti Master Sasaran Mutu.',url:'sasaran-mutu.html'}]}
+ {grup:'Sasaran Mutu',item:[{id:'fqmr-018',kode:'FQMR 018',nama:'Sasaran Mutu Departemen',desc:'Target dan pencapaian departemen per periode, mengikuti Master Sasaran Mutu.',url:'sasaran-mutu.html'}]},
+ {grup:'Rekrutmen & Kepegawaian',item:[{id:'fhcs-007',kode:'FHCS 007',nama:'Rekapitulasi SDM',desc:'Rekap prosentase pencapaian matriks kompetensi per departemen (PIKIR / TINDAK / URGEN), mengikuti Master Kompetensi.',url:'rekap-sdm.html'}]}
 ];
 const U=JSON.parse(sessionStorage.getItem('user')||'null'); if(!U) location.href='login.html';
 usr.textContent=U?(U.nama||U.username):'';
