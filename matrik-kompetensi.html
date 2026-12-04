@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Matrik Kompetensi – FHCS 023</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script src="supabase/config.js"></script>
+<style>
+:root{--bg:#eef1f5;--p:#fff;--p2:#f6f8fa;--ln:#dfe3e8;--tx:#1f2937;--mu:#6b7280;--ac:#b4690e;--no:#be123c}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.45 'Segoe UI',Inter,system-ui,sans-serif;padding:28px 24px 80px}
+.w{max-width:1100px;margin:0 auto}a{color:var(--ac);text-decoration:none}h1{margin:8px 0 2px;font-size:22px}.mu{color:var(--mu);font-size:13px}
+html.emb .bk{display:none}html.emb body{padding-top:18px}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:16px 0}
+select,.fi{background:var(--p2);border:1px solid var(--ln);color:var(--tx);padding:9px 11px;border-radius:8px;font:inherit}
+.b{background:linear-gradient(135deg,#e2b865,#c98a2e);color:#241a12;border:0;padding:9px 16px;border-radius:8px;font:inherit;font-weight:700;cursor:pointer}
+.b.s{background:#fff;border:1px solid var(--ln);color:var(--tx);font-weight:500;padding:7px 12px;font-size:12.5px}.b.r{color:var(--no)}
+#msg{margin-left:auto;font-size:12.5px;color:#0f766e}
+.card{background:var(--p);border:1px solid var(--ln);border-radius:12px;margin:18px auto;box-shadow:0 4px 18px rgba(15,27,45,.05);max-width:1100px}
+.hist{display:none;max-width:1100px;margin:0 auto;background:var(--p);border:1px solid var(--ln);border-radius:12px;padding:14px 18px;font-size:13px}.hist div{padding:7px 0;border-bottom:1px solid var(--ln)}
+.chip{background:#fdf3d8;color:#8a5a00;font-weight:700;padding:6px 12px;border-radius:999px;font-size:13px}
+.tw{overflow-x:auto}table#tl{width:100%;border-collapse:collapse;min-width:820px}#tl th,#tl td{padding:9px 12px;border-bottom:1px solid var(--ln);text-align:left;vertical-align:top}
+#tl th{background:var(--p2);font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--mu)}#tl tr.g td{background:#f1ead8;font-weight:700;color:#7a4a08}
+.ov{display:none;position:fixed;inset:0;background:rgba(15,27,45,.45);align-items:center;justify-content:center;z-index:50;padding:20px}.ov.on{display:flex}
+.mbx{background:#fff;border-radius:14px;padding:22px;width:460px;max-width:100%;box-shadow:0 20px 50px rgba(0,0,0,.3);max-height:90vh;overflow:auto}.mbx h3{margin:0 0 14px}
+.mbx label.f{display:block;font-size:12px;color:var(--mu);font-weight:600;margin-bottom:12px}.mbx label.f input,.mbx label.f select{width:100%;margin-top:4px;background:var(--p2);border:1px solid var(--ln);padding:9px 11px;border-radius:8px;font:inherit}
+.act{display:flex;justify-content:flex-end;gap:10px;margin-top:14px}
+.kp{width:640px}.kp .kat{font-weight:700;margin:12px 0 4px;color:#7a4a08}.kp label.c{display:flex;gap:8px;align-items:flex-start;padding:3px 0;font-size:13px;cursor:pointer}.kp input[type=checkbox]{margin-top:3px}
+/* ===== LEMBAR ===== */
+#paper{width:max-content;max-width:100%;margin:0 auto;background:#fff;color:#000;font:8.5pt/1.1 Arial,'Segoe UI',sans-serif}
+#paper table.xl{border-collapse:collapse;table-layout:fixed}
+#paper .xl td{border:1px solid #000;padding:0 3px;overflow:hidden;vertical-align:middle;height:17px;white-space:nowrap}
+#paper .xl td.nb{border:0}#paper .xl td.c{text-align:center}#paper .xl td.bo{font-weight:700}
+#paper .xl td.nm{white-space:normal;line-height:1.05;font-size:8pt}
+#paper .xl td.n{text-align:center;padding:0}
+#paper .xl td.rot{padding:0}
+#paper .xl td.rot span{display:block;writing-mode:vertical-rl;transform:rotate(180deg);font-weight:700;font-size:7.5pt;margin:auto;line-height:1;white-space:nowrap}
+#paper .xl td.rot.nmx span{font-weight:400;writing-mode:vertical-rl;transform:none}
+.gp,.k1{background:#00ff00}.gt,.k2{background:#ffff00}.gu,.k3{background:#99ccff}
+#paper input.c{width:100%;height:100%;border:0;background:transparent;text-align:center;font:inherit;padding:0;margin:0;outline:none;min-width:0}
+#paper td.in input.c{height:16px}
+#paper textarea{width:100%;border:0;font:inherit;resize:none;outline:none;background:transparent;padding:0;overflow:hidden}
+.ctl{font-size:11px;color:var(--no);cursor:pointer;text-decoration:underline;margin-left:4px;font-family:'Segoe UI',system-ui,sans-serif}
+.pwrap{overflow-x:auto;padding:0 0 6px}.add{margin:10px 0;font:12.5px 'Segoe UI',system-ui,sans-serif;display:flex;gap:18px;flex-wrap:wrap}
+@media screen{#paper td.in{background:#fffbe6}#paper td.in.k1{background:#00ff00}#paper td.in.k2{background:#ffff00}#paper td.in.k3{background:#99ccff}#paper td.in:focus-within{outline:2px solid #c98a2e;outline-offset:-2px}#paper .pr,#paper textarea{background:#fffbe6}}
+@media print{@page{size:A4 landscape;margin:1cm}
+ html,html.emb,body,html.emb body{padding:0!important;margin:0!important;height:auto!important;background:#fff!important}
+ .noprint,.ctl,.add{display:none!important}.pwrap{overflow:visible!important;padding:0!important}
+ #paper{margin:0;max-width:none;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ #paper input.c,#paper textarea{background:transparent!important}}
+</style></head><body>
+<script>if(self!==top)document.documentElement.classList.add('emb')</script>
+<div id="listView" class="noprint"><div class="w"><a class="bk" href="form-iso.html">← Formulir ISO</a>
+<h1>FHCS 023 – GAP Matrik Kompetensi</h1>
+<div class="mu">Satu dokumen per departemen per periode. Isi tiap sel dengan <b>1 = PIKIR</b>, <b>2 = TINDAK</b>, <b>3 = URGENT</b>. Karyawan diambil dari Master Karyawan, kompetensi dari Master Kompetensi.</div>
+<div class="bar"><button class="b" onclick="bukaBaru()">+ Dokumen baru</button><select id="lt" onchange="gambarList()"></select><select id="ld" onchange="gambarList()"></select><span id="msgL" class="mu"></span></div>
+<div class="card"><div class="tw"><table id="tl"></table></div></div></div></div>
+
+<div id="formView" style="display:none">
+<div class="w noprint"><div class="bar"><button class="b s" onclick="kembali()">← Daftar</button><span class="chip" id="chip"></span>
+<button class="b" onclick="simpan()">Simpan</button><button class="b s" onclick="cetak()">Cetak</button><button class="b s" onclick="ekspor()">Unduh Excel</button><button class="b s" onclick="riwayat()">Riwayat</button><button class="b s r" onclick="hapus()">Hapus dokumen</button><span id="msg"></span></div>
+<div class="mu">Ketik <b>1</b>, <b>2</b> atau <b>3</b> pada kotak kuning (hapus untuk mengosongkan; panah/Enter untuk pindah sel). Kolom JUM dan baris Nilai terhitung otomatis. Pilih kompetensi yang relevan untuk departemen ini lewat “Pilih kompetensi”.</div></div>
+<div class="pwrap"><div id="paper"></div></div>
+<div class="w noprint"><div class="add"><a href="#" onclick="bukaPilih();return false">☑ Pilih kompetensi (dari Master)</a><a href="#" onclick="tambahBaris();return false">+ Tambah kompetensi manual</a><a href="#" onclick="sinkronKar();return false">⟳ Tambah karyawan baru dari Master Karyawan</a><a href="#" onclick="tambahKar();return false">+ Tambah kolom karyawan manual</a></div></div>
+<div class="hist noprint" id="hist"></div></div>
+
+<div class="ov noprint" id="mb"><div class="mbx"><h3>Dokumen baru</h3>
+<label class="f">Departemen<select id="nd"></select></label>
+<label class="f">Tahun<input type="number" id="nt" oninput="perPeriode()"></label>
+<label class="f">Periode<input id="np" oninput="this.dataset.s=1"></label>
+<div class="mu">Karyawan aktif departemen ini diambil dari Master Karyawan. Kompetensi disalin dari dokumen terakhir departemen yang sama; bila belum ada, dimulai dari kompetensi Soft Skill. Nilai dimulai kosong.</div>
+<div class="act"><button class="b s" onclick="tutupBaru()">Batal</button><button class="b" onclick="buatDok()">Buat dokumen</button></div></div></div>
+<div class="ov noprint" id="mp"><div class="mbx kp"><h3>Pilih kompetensi untuk departemen ini</h3>
+<input class="fi" id="pq" placeholder="Cari kompetensi…" oninput="gambarPilih()" style="width:100%"><div id="pl"></div>
+<div class="act"><span class="mu" id="pc" style="margin-right:auto;align-self:center"></span><button class="b s" onclick="$('mp').classList.remove('on')">Batal</button><button class="b" onclick="terapPilih()">Terapkan</button></div></div></div>
+
+<script>
+const KOMP_DEFAULT=[["Soft Skill","Team work"],["Soft Skill","Memiliki disiplin dan etika kerja yang baik"],["Soft Skill","Kemampuan berkomunikasi secara efektif dan baik"],["Soft Skill","Memiliki tanggung jawab kerja yang tinggi"],["Soft Skill","Pemehaman dan pelaksanaan ISO"],["Soft Skill","Leadership"],["Soft Skill","Problem solving"],["Hard Skill Umum","Kemampuan Administrasi dan filling dokumen"],["Hard Skill Umum","Kemampuan pengoprasian komputer"],["Hard Skill Khusus","Kemampuan pengoperasian komputer"],["Hard Skill Khusus","Kemampuan dalam mengembangkan sistem manajemen mutu"],["Hard Skill Khusus","Memliki kemampuan untuk melakukan audit internal"],["Hard Skill Khusus","Memiliki kemampuan untuk pengendalian dokumen"],["Hard Skill Khusus","Kemampuan pengembangan SDM"],["Hard Skill Khusus","Pengetahuan tentang Peraturan perundang-undangan"],["Hard Skill Khusus","Kemampuan menjalin hubungan dengan instansi pemerintah/swasta"],["Hard Skill Khusus","Kemampuan rekruitment dan pengetahuan alat test"],["Hard Skill Khusus","Kemampuan di bidang kebersihan"],["Hard Skill Khusus","Pengetahuan dibidang utilitas"],["Hard Skill Khusus","Pengetahuan tentang transportasi dan pengiriman barang"],["Hard Skill Khusus","Kemampuan administrasi  dan Filling Dokumen dibagiannya"],["Hard Skill Khusus","Kemampuan Administrasi Payroll"],["Hard Skill Khusus","Kemampuan tentang surat menyurat"],["Hard Skill Khusus","Kepersonaliaan"],["Hard Skill Khusus","Kemampuan mengemudi"],["Hard Skill Khusus","Kemampuan pengoperasian telephon"],["Hard Skill Khusus","Kemampuan customer service"],["Hard Skill Khusus","Kemampuan perbaikan mesin mobil"],["Hard Skill Khusus","Pengetahuan tentang spare part mobil"],["Hard Skill Khusus","kemempuan perbaikan body mobil"],["Hard Skill Khusus","Pengetahuan tentang alat dan perlengkapan kerja"],["Hard Skill Khusus","Pengetahuan tentang area kerja"],["Hard Skill Khusus","Pengetahuan K3 & Lingkungan"],["Hard Skill Khusus","Pengetahuan tentang APAR"],["Hard Skill Khusus","Kemampuan SAMAPTA dan Bela Diri"],["Hard Skill Khusus","Menguasai database server"],["Hard Skill Khusus","Mampu merancang kerangka dan membuat sistem informasi"],["Hard Skill Khusus","Mampu mengimplementasikan sistem informasi"],["Hard Skill Khusus","Mampu menjaga keamanan dan kerahasiaan data"],["Hard Skill Khusus","Mampu merancang dan membuat data base server"],["Hard Skill Khusus","Mampu dan menguasai bahasa pemograman"],["Hard Skill Khusus","Programming and database skill"],["Hard Skill Khusus","Hardware skill"],["Hard Skill Khusus","Kemampuan pemenuhan permintaan barang"],["Hard Skill Khusus","Kemampuan terkait proses pengiriman"],["Hard Skill Khusus","Kemampuan dalam administrasi"],["Hard Skill Khusus","Pengarsipan data"],["Hard Skill Khusus","Pengatahuan penataan barang di armada"],["Hard Skill Khusus","Pengetahuan pengiriman barang sebagai helper"],["Hard Skill Khusus","Kemampuan pengoperasian alat angkut \" Forklift \""],["Hard Skill Khusus","Supply Inventori"],["Hard Skill Khusus","Supply Chain Management"],["Hard Skill Khusus","Warehouse Management"],["Hard Skill Khusus","Kemampuan filling dokumen"],["Hard Skill Khusus","Kemampuan negosiasi"],["Hard Skill Khusus","Hubungan dengan supplier"],["Hard Skill Khusus","Kemampuan seleksi supllier"],["Hard Skill Khusus","Kemampuan Order barang"],["Hard Skill Khusus","Kemampuan Adminitrasi umum"],["Hard Skill Khusus","Kemampuan dalam menjual"],["Hard Skill Khusus","Kemampuan melihat produk kompetitor"],["Hard Skill Khusus","Penguasaan area pemasaran"],["Hard Skill Khusus","Kemampuan membuat perencanaan, terget sales, pelaksanaan dan control serta menganalisa"],["Hard Skill Khusus","Kemampuan untuk berkomunikasi dengan jelas dan efektif"],["Hard Skill Khusus","Kemampuan untuk memahami pasar"],["Hard Skill Khusus","Kemampuan untuk membangun hubungan baik dengan customer"],["Hard Skill Khusus","Kemampuan untuk memahami produk"],["Hard Skill Khusus","Pengetahuan mengenai perawatan, penggunaan dan pengendalian alat kerja ( alat ukur dan alat analisa) terkait proses pengendalian mutu"],["Hard Skill Khusus","Pemahaman mengenai prosedur inpeksi, IK dan sampling plan proses pengendalian mutu"],["Hard Skill Khusus","Pengetahuan untuk memahami standar kualitas produk"],["Hard Skill Khusus","Pengetahuan mengenai pengendalian produk tidak sesuai"],["Hard Skill Khusus","Kemampuan analitikal"],["Hard Skill Khusus","Kemampuan untuk menggunakan alat uji"],["Hard Skill Khusus","Kemampuan untuk menganalisis masalah teknis"],["Hard Skill Khusus","Kemampuan untuk memahami karakteristik material"],["Hard Skill Khusus","Kemampuan untuk menggunakan perangkat mesin"],["Hard Skill Khusus","Kemampuan untuk memecahkan masalah teknis"],["Hard Skill Khusus","Penguasaan tentang perawatan / preventive maintenance"],["Hard Skill Khusus","Mengerti tentang besic electrical"],["Hard Skill Khusus","Penguasaan terhadap mesin utilitas"],["Hard Skill Khusus","Kemampuan Administrasi"],["Hard Skill Khusus","Kemampuan menganalisis pasar dan peluang"],["Hard Skill Khusus","Kemampuan untuk membangun jaringan"],["Hard Skill Khusus","Kemampuan untuk negosiasi"],["Hard Skill Khusus","Kemampuan untuk memahami industri dan tren"],["Hard Skill Khusus","Kemampuan untuk berkomunikasi dengan efektif dan persuasif"],["Hard Skill Khusus","Kemampuan untuk menganalisis kompetitor"]];
+const KODE='FHCS 023',REVISI='00',BERLAKU='03 Februari 2025',NF='ISO/SDA-006/Form';
+const U=JSON.parse(sessionStorage.getItem('user')||'null'); if(!U) location.href='login.html';
+const WHO=U?(U.nama||U.username):'', $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const nrm=v=>String(v||'').replace(/\s+/g,' ').trim().toLowerCase();
+const Y=new Date().getFullYear(),KATS=['Soft Skill','Hard Skill Umum','Hard Skill Khusus'];
+const katRank=k=>{const i=KATS.findIndex(d=>d.toLowerCase()==String(k).toLowerCase());return i<0?99:i};
+let MASTER=[],DEPS=[],KAR=[],ALLD=[],DOC=null,ID=null,ORIG='null';
+const yrOf=r=>String(r.data.tahun||(String(r.data.periode||'').match(/20\d\d/)||[String(r.tanggal).slice(0,4)])[0]);
+const tglId=v=>v?new Date(v).toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'}):'–';
+function infoL(m,bad){$('msgL').textContent=m;$('msgL').style.color=bad?'#be123c':'#0f766e'}
+function info(m,bad){$('msg').textContent=m;$('msg').style.color=bad?'#be123c':'#0f766e'}
+const dirty=()=>info('Perubahan belum disimpan – klik Simpan');
+
+// ---------- muat ----------
+async function muat(){
+ try{const m=await supabaseClient.from('master_kompetensi').select('*').order('urutan',{ascending:true});MASTER=m.error?[]:(m.data||[])}catch(e){MASTER=[]}
+ try{const d=await supabaseClient.from('master_departemen').select('nama_departemen').order('kode_departemen',{ascending:true});DEPS=d.error?[]:(d.data||[]).map(x=>x.nama_departemen).filter(Boolean)}catch(e){DEPS=[]}
+ try{KAR=[];for(let p=0;;p+=1000){const k=await supabaseClient.from('master_karyawan').select('nik,nama,departemen,jabatan,status').order('tanggal_masuk',{ascending:true,nullsFirst:false}).range(p,p+999);if(k.error)break;KAR.push(...(k.data||[]));if(!k.data||k.data.length<1000)break}}catch(e){}
+ $('nd').innerHTML=DEPS.map(x=>`<option>${esc(x)}</option>`).join('')||'<option value="">(Master Departemen kosong)</option>';
+ const q=await supabaseClient.from('iso_isian').select('id,tanggal,data,updated_by,updated_at').eq('form_kode',KODE).order('tanggal',{ascending:false});
+ if(q.error){$('tl').innerHTML=`<tr><td style="padding:30px;text-align:center" class="mu">Gagal memuat: ${esc(q.error.message)}<br>Sudah menjalankan sql/iso_isian_schema.sql?</td></tr>`;return}
+ ALLD=q.data||[];isiFilter();gambarList();
+}
+function isiFilter(){const p=$('lt').value,ys=[...new Set(ALLD.map(yrOf))].sort().reverse();
+ $('lt').innerHTML='<option value="">Semua tahun</option>'+ys.map(y=>`<option ${y==p?'selected':''}>${y}</option>`).join('');
+ const pd=$('ld').value,ds=[...new Set(ALLD.map(r=>r.data.departemen))].sort();
+ $('ld').innerHTML='<option value="">Semua departemen</option>'+ds.map(d=>`<option ${d==pd?'selected':''}>${esc(d)}</option>`).join('')}
+const terisi=d=>(d.rows||[]).filter(r=>(r.v||[]).some(x=>x)).length;
+function gambarList(){const ft=$('lt').value,fd=$('ld').value,L=ALLD.filter(r=>(!ft||yrOf(r)==ft)&&(!fd||r.data.departemen==fd)).sort((a,b)=>yrOf(b).localeCompare(yrOf(a))||String(a.data.departemen).localeCompare(String(b.data.departemen)));
+ const head='<thead><tr><th>Departemen</th><th style="width:130px">Periode</th><th style="width:90px">Karyawan</th><th style="width:130px">Kompetensi terisi</th><th style="width:160px">Terakhir diubah</th><th style="width:190px">Aksi</th></tr></thead>';
+ if(!L.length){$('tl').innerHTML=head+`<tbody><tr><td colspan="6" class="mu" style="padding:34px;text-align:center">${ALLD.length?'Tidak ada dokumen yang cocok.':'Belum ada dokumen. Klik “+ Dokumen baru”.'}</td></tr></tbody>`;return}
+ let h='',cur=null;
+ L.forEach(r=>{const d=r.data,y=yrOf(r);
+  if(y!==cur){cur=y;h+=`<tr class="g"><td colspan="6">Tahun ${y} · ${L.filter(x=>yrOf(x)==y).length} dokumen</td></tr>`}
+  h+=`<tr><td><b>${esc(d.departemen)}</b></td><td>${esc(d.periode)}</td><td>${(d.emps||[]).length}</td><td>${terisi(d)} dari ${(d.rows||[]).length}</td>
+   <td>${esc(r.updated_by||d.dibuat||'–')}<br><span class="mu">${tglId(r.updated_at||r.tanggal)}</span></td>
+   <td><button class="b s" onclick="bukaDoc('${r.id}')">Buka</button> <button class="b s" onclick="bukaDoc('${r.id}',1)">Cetak</button> <button class="b s r" onclick="hapusDoc('${r.id}')">Hapus</button></td></tr>`});
+ $('tl').innerHTML=head+'<tbody>'+h+'</tbody>';
+}
+
+// ---------- dokumen baru ----------
+function perPeriode(){if(!$('np').dataset.s)$('np').value=`I - ${$('nt').value}`}
+function bukaBaru(){$('nt').value=Y;delete $('np').dataset.s;perPeriode();$('mb').classList.add('on')}
+function tutupBaru(){$('mb').classList.remove('on')}
+function kompList(){
+ const m=MASTER.filter(x=>x.kategori&&x.nama);
+ if(m.length)return m.map((x,i)=>({kat:x.kategori,nama:x.nama,i})).sort((a,b)=>katRank(a.kat)-katRank(b.kat)||a.i-b.i).map(x=>[x.kat,x.nama]);
+ return KOMP_DEFAULT.map(x=>[x[0],x[1]]);
+}
+const newRow=(kat,nama,n)=>({kat,nama,v:Array(n).fill('')});
+const karDept=dep=>KAR.filter(k=>nrm(k.departemen)==nrm(dep)&&nrm(k.status)!=='non aktif').map(k=>({nik:k.nik,nama:k.nama,jabatan:k.jabatan||''}));
+function draft(dep,tahun,periode){
+ const emps=karDept(dep),last=ALLD.filter(r=>nrm(r.data.departemen)==nrm(dep)).sort((a,b)=>String(b.tanggal).localeCompare(String(a.tanggal))||String(b.updated_at).localeCompare(String(a.updated_at)))[0];
+ const rows=last?last.data.rows.map(r=>newRow(r.kat,r.nama,emps.length)):kompList().filter(k=>katRank(k[0])==0).map(k=>newRow(k[0],k[1],emps.length));
+ return {tahun,periode,departemen:dep,emps,rows,ket:'',dibuat:WHO};
+}
+async function buatDok(){
+ const dep=$('nd').value,thn=String($('nt').value).trim(),per=$('np').value.trim()||`I - ${thn}`;
+ if(!dep)return alert('Pilih departemen dulu.');
+ if(!/^20\d\d$/.test(thn))return alert('Isi tahun dengan benar, mis. 2026.');
+ if(ALLD.some(r=>nrm(r.data.departemen)==nrm(dep)&&yrOf(r)==thn&&nrm(r.data.periode)==nrm(per)))return alert(`Dokumen ${dep} periode “${per}” tahun ${thn} sudah ada. Ubah Periode bila ingin membuat dokumen lain.`);
+ const doc=draft(dep,thn,per),now={tanggal:new Date().toISOString().slice(0,10),data:doc,files:[],updated_by:WHO,updated_at:new Date().toISOString()};
+ const q=await supabaseClient.from('iso_isian').insert({...now,form_kode:KODE,created_by:WHO}).select().single();
+ if(q.error)return alert('Gagal membuat dokumen: '+q.error.message);
+ await supabaseClient.from('iso_isian_log').insert({isian_id:q.data.id,form_kode:KODE,aksi:'Buat',oleh:WHO,sebelum:null,sesudah:doc});
+ ALLD.unshift({id:q.data.id,tanggal:now.tanggal,data:doc,updated_by:WHO,updated_at:now.updated_at});
+ tutupBaru();isiFilter();gambarList();bukaDoc(q.data.id);
+}
+
+// ---------- buka / tutup ----------
+function bukaDoc(id,print){const r=ALLD.find(x=>x.id==id);if(!r)return;
+ ID=id;DOC=JSON.parse(JSON.stringify(r.data));ORIG=JSON.stringify(DOC);
+ DOC.emps=DOC.emps||[];DOC.rows.forEach(x=>{while(x.v.length<DOC.emps.length)x.v.push('')});
+ $('listView').style.display='none';$('formView').style.display='block';$('hist').style.display='none';info('');
+ $('chip').textContent=`${DOC.departemen} · ${DOC.periode}`;R();if(print)setTimeout(cetak,150)}
+function kembali(){if(DOC&&JSON.stringify(DOC)!==ORIG&&!confirm('Ada perubahan yang belum disimpan. Tetap kembali ke daftar?'))return;
+ DOC=null;ID=null;$('formView').style.display='none';$('listView').style.display='block';gambarList()}
+async function hapusDoc(id){ID=id;const r=ALLD.find(x=>x.id==id);DOC=r?JSON.parse(JSON.stringify(r.data)):null;await hapus()}
+
+// ---------- lembar ----------
+const sortRows=()=>DOC.rows.map((r,i)=>({r,i})).sort((a,b)=>katRank(a.r.kat)-katRank(b.r.kat)||a.i-b.i);
+function groupJab(){const g=[];DOC.emps.forEach(e=>{const j=String(e.jabatan||'').trim(),L=g[g.length-1];if(L&&nrm(L.j)==nrm(j))L.n++;else g.push({j,n:1})});return g}
+function R(){
+ const E=DOC.emps,n=Math.max(E.length,1),NR=Math.max(DOC.rows.length,0);
+ let h=`<table class="xl"><colgroup><col style="width:28px"><col style="width:330px">${'<col style="width:23px">'.repeat(n)}${'<col style="width:26px">'.repeat(3)}</colgroup>`;
+ h+=`<tr><td colspan="2" rowspan="2" class="bo" style="height:44px;font-size:11pt"><img src="images/logo-sda-global.png" alt="" style="height:26px;vertical-align:middle;margin-right:6px">PT. SDA GLOBAL</td><td colspan="${n}" rowspan="2" class="c bo" style="font-size:11pt">REKAP GAP MATRIKS KOMPETENSI</td><td colspan="3" class="c bo" style="vertical-align:top">FHCS – 023</td></tr><tr><td colspan="3" class="nb" style="border:0"></td></tr>`;
+ h+=`<tr><td colspan="2" class="bo">Jabatan</td>${E.length?groupJab().map(g=>`<td colspan="${g.n}" class="c bo" style="font-size:7.5pt;white-space:normal;line-height:1">${esc(g.j)}</td>`).join(''):'<td></td>'}<td colspan="3" class="c bo">JUM</td></tr>`;
+ h+=`<tr><td colspan="2" class="bo">Departement  : ${esc(DOC.departemen)}</td>${E.length?E.map((e,k)=>`<td rowspan="3" class="rot nmx" title="${esc(e.nama)}"><span>${esc(e.nama)}</span></td>`).join(''):'<td rowspan="3"></td>'}`+
+  ['PIKIR','TINDAK','URGENT'].map((t,k)=>`<td rowspan="3" class="rot ${['gp','gt','gu'][k]}"><span>${t}</span></td>`).join('')+`</tr>`;
+ h+=`<tr><td colspan="2" class="bo" style="height:24px">Periode : <input class="c pr" style="width:170px;text-align:left" value="${esc(DOC.periode)}" onchange="DOC.periode=this.value;$('chip').textContent=DOC.departemen+' · '+this.value;dirty()"></td></tr>`;
+ h+=`<tr><td class="c bo" style="height:44px;vertical-align:bottom">NO</td><td class="bo" style="vertical-align:bottom">Kompetensi yang diperlukan</td></tr>`;
+ // baris nama karyawan (kontrol hapus, hanya layar)
+ h+=`<tr class="noprint ctlrow"><td colspan="2" class="nb" style="border:0;font:11px 'Segoe UI'">Hapus kolom karyawan:</td>${E.map((e,k)=>`<td class="nb" style="border:0;text-align:center"><span class="ctl" style="margin:0" onclick="hapusKar(${k})" title="Hapus ${esc(e.nama)}">✕</span></td>`).join('')}<td colspan="3" class="nb" style="border:0"></td></tr>`;
+ sortRows().forEach(({r,i},d)=>{
+  h+=`<tr><td class="c">${d+1}</td><td class="nm" title="${esc(r.nama)}">${esc(r.nama)} <span class="ctl" onclick="hapusBaris(${i})" title="Hapus baris ini">✕</span></td>`+
+   (E.length?E.map((e,j)=>`<td class="in n k${r.v[j]||''}"><input class="c" maxlength="1" inputmode="numeric" data-d="${d}" data-j="${j}" value="${esc(r.v[j]||'')}" oninput="setC(${i},${j},this)" onkeydown="nav(event,${d},${j})"></td>`).join(''):'<td></td>')+
+   [0,1,2].map(k=>`<td class="c bo" id="rs-${i}-${k}"></td>`).join('')+`</tr>`;
+ });
+ h+=`<tr><td colspan="2" class="bo" style="height:18px">Nilai</td>${E.length?E.map((e,j)=>`<td class="c bo" id="nl-${j}" style="font-size:7.5pt;padding:0"></td>`).join(''):'<td></td>'}${[0,1,2].map(k=>`<td class="c bo" id="tt-${k}"></td>`).join('')}</tr>`;
+ const NC=2+n+3;
+ h+=`<tr><td colspan="${NC}" class="nb" style="height:10px;border:0"></td></tr>`;
+ h+=`<tr><td colspan="${NC}" class="nb" style="border:0;height:auto;white-space:normal"><div style="margin-left:36px"><div>Keterangan :</div><textarea rows="2" oninput="DOC.ket=this.value;this.style.height='auto';this.style.height=this.scrollHeight+'px';dirty()" placeholder="(opsional)">${esc(DOC.ket||'')}</textarea>
+  <div style="margin-top:8px">Distribusi :</div><div>1.Dept. terkait (Copy)</div>
+  <div style="margin-top:8px;display:flex;gap:16px;align-items:center"><b>KET :</b><span><span class="k1" style="display:inline-block;width:16px;height:11px;border:1px solid #000;vertical-align:middle"></span> 1 = PIKIR</span><span><span class="k2" style="display:inline-block;width:16px;height:11px;border:1px solid #000;vertical-align:middle"></span> 2 = TINDAK</span><span><span class="k3" style="display:inline-block;width:16px;height:11px;border:1px solid #000;vertical-align:middle"></span> 3 = URGENT</span></div></div></td></tr>`;
+ h+=`<tr><td colspan="${NC}" class="nb" style="height:8px;border:0"></td></tr>`;
+ const half=Math.ceil(NC/2);
+ h+=`<tr><td colspan="${half}" style="height:17px">Revisi   : ${REVISI}</td><td colspan="${NC-half}">Hal 1 dari 1</td></tr><tr><td colspan="${half}" style="height:17px">Berlaku : ${BERLAKU}</td><td colspan="${NC-half}">NF: ${NF}</td></tr></table>`;
+ $('paper').innerHTML=h;hitung();
+ const ta=$('paper').querySelector('textarea');if(ta){ta.style.height='auto';ta.style.height=Math.max(ta.scrollHeight,28)+'px'}
+}
+function nav(ev,d,j){const k=ev.key,mv={ArrowUp:[-1,0],ArrowDown:[1,0],Enter:[1,0],ArrowLeft:[0,-1],ArrowRight:[0,1]}[k];if(!mv)return;
+ const t=document.querySelector(`#paper input[data-d="${d+mv[0]}"][data-j="${j+mv[1]}"]`);if(t){ev.preventDefault();t.focus();t.select()}}
+function setC(i,j,el){const v=el.value.replace(/[^123]/g,'').slice(-1);el.value=v;DOC.rows[i].v[j]=v;el.parentNode.className='in n k'+v;hitung();dirty()}
+function hitung(){const E=DOC.emps,nl=Array(E.length).fill(0),tt=[0,0,0];
+ DOC.rows.forEach((r,i)=>{const c=[0,0,0];r.v.forEach((v,j)=>{const n=+v;if(n>=1&&n<=3){c[n-1]++;if(j<nl.length)nl[j]+=n}});c.forEach((x,k)=>{tt[k]+=x;const e=$(`rs-${i}-${k}`);if(e)e.textContent=x})});
+ nl.forEach((x,j)=>{const e=$('nl-'+j);if(e)e.textContent=x});tt.forEach((x,k)=>{const e=$('tt-'+k);if(e)e.textContent=x})}
+
+// ---------- baris & karyawan ----------
+function tambahBaris(){const kat=prompt('Kategori (Soft Skill / Hard Skill Umum / Hard Skill Khusus):','Hard Skill Khusus');if(!kat||!kat.trim())return;
+ const nama=prompt('Nama kompetensi yang diperlukan:');if(!nama||!nama.trim())return;
+ DOC.rows.push(newRow(kat.trim(),nama.trim(),DOC.emps.length));R();dirty()}
+function hapusBaris(i){const r=DOC.rows[i];if(!confirm(`Hapus “${r.nama}” dari dokumen ini?\n(Master Kompetensi tidak berubah)`))return;DOC.rows.splice(i,1);R();dirty()}
+function tambahKar(){const nama=prompt('Nama karyawan:');if(!nama||!nama.trim())return;const jab=prompt('Jabatan:','')||'';
+ DOC.emps.push({nik:'m'+Date.now(),nama:nama.trim(),jabatan:jab.trim()});DOC.rows.forEach(r=>r.v.push(''));R();dirty()}
+function hapusKar(k){const e=DOC.emps[k];if(!confirm(`Hapus kolom “${e.nama}” dari dokumen ini?\n(Master Karyawan tidak berubah; nilai kolom ini ikut terhapus)`))return;DOC.emps.splice(k,1);DOC.rows.forEach(r=>r.v.splice(k,1));R();dirty()}
+function sinkronKar(){const ada=new Set(DOC.emps.map(e=>String(e.nik)));let n=0;
+ karDept(DOC.departemen).forEach(k=>{if(!ada.has(String(k.nik))){DOC.emps.push(k);DOC.rows.forEach(r=>r.v.push(''));n++}});
+ if(!KAR.length)return info('Master Karyawan tidak terbaca / kosong.',1);
+ R();info(n?`${n} karyawan baru ditambahkan – klik Simpan`:'Semua karyawan aktif departemen ini sudah ada di lembar')}
+
+// ---------- pilih kompetensi ----------
+let PSEL=new Set();const kk=(k,n)=>nrm(k)+'|'+nrm(n);
+function bukaPilih(){PSEL=new Set(DOC.rows.map(r=>kk(r.kat,r.nama)));$('pq').value='';gambarPilih();$('mp').classList.add('on')}
+function gambarPilih(){const q=nrm($('pq').value),L=kompList();let h='',cur=null;
+ L.forEach(([k,n])=>{if(q&&!nrm(n).includes(q))return;if(k!==cur){cur=k;h+=`<div class="kat">${esc(k)}</div>`}
+  h+=`<label class="c"><input type="checkbox" ${PSEL.has(kk(k,n))?'checked':''} onchange="pilihTog('${esc(kk(k,n)).replace(/'/g,"\\'")}',this.checked)"> <span>${esc(n)}</span></label>`});
+ $('pl').innerHTML=h||'<div class="mu" style="padding:14px 0">Tidak ada kompetensi yang cocok.</div>';
+ const manual=DOC.rows.filter(r=>!L.some(x=>kk(x[0],x[1])==kk(r.kat,r.nama))).length;
+ $('pc').textContent=`${PSEL.size} dipilih`+(manual?` · ${manual} baris manual tetap dipertahankan`:'')}
+function pilihTog(key,on){on?PSEL.add(key):PSEL.delete(key);gambarPilih()}
+function terapPilih(){const L=kompList(),inMaster=new Set(L.map(x=>kk(x[0],x[1])));
+ const hilang=DOC.rows.filter(r=>inMaster.has(kk(r.kat,r.nama))&&!PSEL.has(kk(r.kat,r.nama)));
+ if(hilang.some(r=>r.v.some(x=>x))&&!confirm(`${hilang.filter(r=>r.v.some(x=>x)).length} kompetensi yang akan dilepas sudah berisi nilai. Lanjutkan? (nilainya ikut hilang)`))return;
+ const rows=DOC.rows.filter(r=>!inMaster.has(kk(r.kat,r.nama))||PSEL.has(kk(r.kat,r.nama)));
+ const ada=new Set(rows.map(r=>kk(r.kat,r.nama)));
+ L.forEach(([k,n])=>{if(PSEL.has(kk(k,n))&&!ada.has(kk(k,n)))rows.push(newRow(k,n,DOC.emps.length))});
+ DOC.rows=rows;$('mp').classList.remove('on');R();dirty()}
+
+// ---------- simpan / hapus / riwayat ----------
+async function simpan(){if(!DOC||!ID)return;
+ const now={tanggal:new Date().toISOString().slice(0,10),data:DOC,files:[],updated_by:WHO,updated_at:new Date().toISOString()};
+ const q=await supabaseClient.from('iso_isian').update(now).eq('id',ID).select().single();
+ if(q.error)return info('Gagal simpan: '+q.error.message,1);
+ await supabaseClient.from('iso_isian_log').insert({isian_id:ID,form_kode:KODE,aksi:'Ubah',oleh:WHO,sebelum:JSON.parse(ORIG),sesudah:DOC});
+ ORIG=JSON.stringify(DOC);const r=ALLD.find(x=>x.id==ID);if(r){r.data=JSON.parse(ORIG);r.updated_by=WHO;r.updated_at=now.updated_at}
+ info('Tersimpan ✓ '+new Date().toLocaleTimeString('id-ID'))}
+async function hapus(){if(!ID||!DOC)return;const id=ID;if(!confirm('Hapus dokumen ini? Penghapusan tetap tercatat di riwayat.'))return;
+ await supabaseClient.from('iso_isian_log').insert({isian_id:id,form_kode:KODE,aksi:'Hapus',oleh:WHO,sebelum:DOC,sesudah:null});
+ await supabaseClient.from('iso_isian').delete().eq('id',id);ALLD=ALLD.filter(r=>r.id!=id);DOC=null;ID=null;ORIG='null';$('formView').style.display='none';$('listView').style.display='block';isiFilter();gambarList()}
+const fl=(o,p='',r={})=>{if(o&&typeof o=='object'){for(const k in o)fl(o[k],p+(p?'.':'')+k,r)}else r[p]=o;return r};
+const NILAI={1:'1 (PIKIR)',2:'2 (TINDAK)',3:'3 (URGENT)'};
+function lab(p){const m=p.match(/^rows\.(\d+)\.v\.(\d+)$/);
+ if(m&&DOC){const rw=DOC.rows[+m[1]]||{},e=DOC.emps[+m[2]]||{};return `${rw.nama||'Baris '+(+m[1]+1)} · ${e.nama||'kolom '+(+m[2]+1)}`}
+ return p.replace(/(\w+)\.(\d+)/g,(x,a,n)=>a+' '+(+n+1)).replace(/\./g,' · ')}
+const fv=v=>v===undefined||v===null||v===''?'–':(NILAI[v]||v);
+async function riwayat(){if(!ID){info('Simpan dulu untuk melihat riwayat',1);return}const {data}=await supabaseClient.from('iso_isian_log').select('*').eq('isian_id',ID).order('waktu',{ascending:false});
+ const hist=$('hist');hist.style.display='block';hist.innerHTML='<b>Riwayat perubahan</b>'+(data||[]).map(l=>{const a=fl(l.sebelum||{}),b=fl(l.sesudah||{});const ch=l.aksi=='Ubah'?[...new Set([...Object.keys(a),...Object.keys(b)])].filter(k=>(a[k]??'')!==(b[k]??'')).map(k=>`${esc(lab(k))}: ${esc(fv(a[k]))} → ${esc(fv(b[k]))}`):[];
+  return `<div><b>${l.aksi}</b> oleh ${esc(l.oleh)} · ${l.waktu?new Date(l.waktu).toLocaleString('id-ID'):''}${ch.length?'<br>'+ch.join('<br>'):''}</div>`}).join('');hist.scrollIntoView()}
+
+// ---------- cetak ----------
+function cetak(){const p=$('paper');p.style.zoom=1;
+ const pw=p.scrollWidth,ph=p.scrollHeight,z=Math.min(1020/pw,690/ph,1);p.style.zoom=z;
+ const done=()=>{p.style.zoom='';removeEventListener('afterprint',done)};addEventListener('afterprint',done);
+ window.print();setTimeout(done,1500)}
+
+// ---------- excel ----------
+function ekspor(){if(!DOC)return;
+ const X=XLSX.utils,col=c=>X.encode_col(c),E=DOC.emps,n=Math.max(E.length,1),rows=sortRows(),aoa=[],merges=[];
+ const J=2+n;                                   // kolom JUM (0-based)
+ aoa.push([' PT. SDA GLOBAL ',null,'REKAP GAP MATRIKS KOMPETENSI',...Array(n-1).fill(null),'FHCS – 023',null,null]);
+ const r2=['Jabatan',null];let c0=2;groupJab().forEach(g=>{r2.push(g.j||null,...Array(g.n-1).fill(null));if(g.n>1)merges.push({s:{r:1,c:c0},e:{r:1,c:c0+g.n-1}});c0+=g.n});
+ if(!E.length)r2.push(null);r2.push('JUM',null,null);aoa.push(r2);
+ aoa.push(['Departement  : '+DOC.departemen,null,...(E.length?E.map(e=>e.nama):[null]),'PIKIR','TINDAK','URGENT']);
+ aoa.push(['Periode : '+DOC.periode]);aoa.push(['NO','Kompetensi yang diperlukan']);
+ merges.push({s:{r:0,c:0},e:{r:0,c:1}},{s:{r:0,c:2},e:{r:0,c:1+n}},{s:{r:0,c:J},e:{r:0,c:J+2}},{s:{r:1,c:0},e:{r:1,c:1}},{s:{r:1,c:J},e:{r:1,c:J+2}},{s:{r:2,c:0},e:{r:2,c:1}},{s:{r:3,c:0},e:{r:3,c:1}});
+ const first=aoa.length;
+ rows.forEach(({r},d)=>{const x=[d+1,r.nama];for(let j=0;j<n;j++){const v=+r.v[j];x.push(v>=1&&v<=3?v:null)}x.push(null,null,null);aoa.push(x)});
+ const last=aoa.length-1,nilR=aoa.length;aoa.push(['Nilai',null]);merges.push({s:{r:nilR,c:0},e:{r:nilR,c:1}});
+ aoa.push([]);aoa.push([null,'Keterangan :']);if(DOC.ket)aoa.push([null,DOC.ket]);aoa.push([]);aoa.push([null,'Distribusi :']);aoa.push([null,'1.Dept. terkait (Copy)']);aoa.push([]);
+ aoa.push([`Revisi   : ${REVISI}`,...Array(Math.max(n,2)).fill(null),'Hal 1 dari 1']);aoa.push([`Berlaku : ${BERLAKU}`,...Array(Math.max(n,2)).fill(null),`NF: ${NF}`]);
+ const ws=X.aoa_to_sheet(aoa),setF=(r,c,f,v)=>{ws[X.encode_cell({r,c})]={t:'n',f,v}};
+ const cE=col(2+n-1);
+ rows.forEach(({r},k)=>{const ri=first+k,c=[0,0,0];r.v.forEach(v=>{if(+v>=1&&+v<=3)c[+v-1]++});for(let q=0;q<3;q++)setF(ri,J+q,`COUNTIF(C${ri+1}:${cE}${ri+1},${q+1})`,c[q])});
+ if(rows.length){for(let j=0;j<n;j++){let s=0;rows.forEach(({r})=>{const v=+r.v[j];if(v>=1&&v<=3)s+=v});setF(nilR,2+j,`SUM(${col(2+j)}${first+1}:${col(2+j)}${last+1})`,s)}
+  for(let q=0;q<3;q++){let s=0;rows.forEach(({r})=>r.v.forEach(v=>{if(+v==q+1)s++}));setF(nilR,J+q,`SUM(${col(J+q)}${first+1}:${col(J+q)}${last+1})`,s)}}
+ ws['!merges']=merges;ws['!cols']=[{wch:5},{wch:55},...Array(n).fill({wch:7}),...Array(3).fill({wch:8})];
+ const wb=X.book_new();X.book_append_sheet(wb,ws,String(DOC.departemen).replace(/[\\\/?*\[\]:]/g,' ').slice(0,31)||'Matrik');
+ XLSX.writeFile(wb,`FHCS023_${String(DOC.departemen).replace(/[^\w-]+/g,'_')}_${String(DOC.periode).replace(/[^\w-]+/g,'_')}.xlsx`)}
+muat();
+</script></body></html>

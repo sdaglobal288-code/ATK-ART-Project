@@ -58,7 +58,7 @@ select,.fi{background:var(--p2);border:1px solid var(--ln);color:var(--tx);paddi
 
 <div id="formView" style="display:none">
 <div class="w noprint"><div class="bar"><button class="b s" onclick="kembali()">← Daftar</button><span class="chip" id="chip"></span>
-<button class="b" onclick="simpan()">Simpan</button><button class="b s" onclick="cetak()">Cetak</button><button class="b s" onclick="ekspor()">Unduh Excel</button><button class="b s" onclick="riwayat()">Riwayat</button><button class="b s" onclick="sinkron()">Sinkron Master Kompetensi</button><button class="b s r" onclick="hapus()">Hapus dokumen</button><span id="msg"></span></div>
+<button class="b" onclick="simpan()">Simpan</button><button class="b s" onclick="cetak()">Cetak</button><button class="b s" onclick="ekspor()">Unduh Excel</button><button class="b s" onclick="riwayat()">Riwayat</button><button class="b s" onclick="sinkron()">Sinkron Master Kompetensi</button><button class="b s" onclick="ambilMatrik()">Isi dari Matrik Kompetensi (FHCS 023)</button><button class="b s r" onclick="hapus()">Hapus dokumen</button><span id="msg"></span></div>
 <div class="mu">Isi nama departemen di bawah (maksimal 12), lalu ketik angka pada kotak kuning di lembar. Kolom Jumlah dan baris total terhitung otomatis. Daftar kompetensi mengikuti Master Kompetensi.</div></div>
 <div class="card noprint dp"><b style="font-size:13px">Departemen pada lembar</b> <span class="mu">(pilih dari Master Departemen atau ketik sendiri)</span><div class="g" id="depIn"></div></div>
 <div class="pwrap"><div id="paper"></div></div>
@@ -153,7 +153,7 @@ function bukaDoc(id,print){const r=ALLD.find(x=>x.id==id);if(!r)return;
  $('listView').style.display='none';$('formView').style.display='block';$('hist').style.display='none';info('');
  $('chip').textContent=`${DOC.periode}`;R();if(print)setTimeout(cetak,150)}
 function kembali(){if(DOC&&JSON.stringify(DOC)!==ORIG&&!confirm('Ada perubahan yang belum disimpan. Tetap kembali ke daftar?'))return;
- DOC=null;ID=null;$('formView').style.display='none';$('listView').style.display='block'}
+ DOC=null;ID=null;$('formView').style.display='none';$('listView').style.display='block';gambarList()}
 async function hapusDoc(id){ID=id;const r=ALLD.find(x=>x.id==id);DOC=r?JSON.parse(JSON.stringify(r.data)):null;await hapus()}
 
 // ---------- render lembar ----------
@@ -206,6 +206,24 @@ function sinkron(){
  kompList().forEach(k=>{if(!ada.has(nrm(k[0])+'|'+nrm(k[1]))){DOC.rows.push(newRow(k[0],k[1]));n++}});
  if(!MASTER.length)return info('Master Kompetensi masih kosong; daftar bawaan formulir yang dipakai.',1);
  R();info(n?`${n} kompetensi baru dari Master ditambahkan – klik Simpan`:'Daftar sudah sama dengan Master Kompetensi')}
+
+
+// ---------- isi otomatis dari FHCS 023 (Matrik Kompetensi) ----------
+async function ambilMatrik(){if(!DOC)return;
+ const q=await supabaseClient.from('iso_isian').select('id,data,updated_at').eq('form_kode','FHCS 023');
+ if(q.error)return info('Gagal membaca FHCS 023: '+q.error.message,1);
+ const docs=(q.data||[]).filter(r=>String(r.data.tahun||'')==String(DOC.tahun)),pakai=[],kosong=[];
+ DOC.depts.forEach((d,s)=>{if(!String(d||'').trim())return;
+  const c=docs.filter(r=>nrm(r.data.departemen)==nrm(d)).sort((a,b)=>String(b.updated_at).localeCompare(String(a.updated_at)))[0];
+  c?pakai.push({s,d,c:c.data}):kosong.push(d)});
+ if(!pakai.length)return info(`Belum ada dokumen Matrik Kompetensi (FHCS 023) tahun ${DOC.tahun} untuk departemen di lembar ini.`,1);
+ if(!confirm('Angka PIKIR / TINDAK / URGEN diisi dari FHCS 023 (dokumen terbaru tahun '+DOC.tahun+'):\n\n'+pakai.map(x=>`• ${x.d} ← periode ${x.c.periode}`).join('\n')+(kosong.length?`\n\nTanpa dokumen FHCS 023 (tidak diubah): ${kosong.join(', ')}`:'')+'\n\nSeluruh nilai pada kolom departemen di atas akan DITIMPA. Lanjutkan?'))return;
+ pakai.forEach(({s,c})=>{
+  DOC.rows.forEach(r=>{for(let k=0;k<3;k++)r.v[s*3+k]=''});
+  (c.rows||[]).forEach(cr=>{const cnt=[0,0,0];(cr.v||[]).forEach(v=>{if(+v>=1&&+v<=3)cnt[+v-1]++});if(!cnt.some(x=>x))return;
+   let r=DOC.rows.find(x=>nrm(x.nama)==nrm(cr.nama));if(!r){r=newRow(cr.kat,cr.nama);DOC.rows.push(r)}
+   cnt.forEach((x,k)=>{r.v[s*3+k]=x?String(x):''})})});
+ R();info(`Terisi dari FHCS 023: ${pakai.length} departemen – klik Simpan. Baris Prosentase tetap diisi manual.`)}
 
 // ---------- simpan / hapus / riwayat ----------
 async function simpan(){if(!DOC||!ID)return;
