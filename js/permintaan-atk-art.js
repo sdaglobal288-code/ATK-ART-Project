@@ -861,8 +861,13 @@ if(btnPermintaanBaruEl){
     });
 }
 
+let sedangMenyimpan = false;
+
 form.addEventListener("submit", async function(e){
     e.preventDefault();
+    if(sedangMenyimpan) return;          // abaikan klik/submit ganda
+    sedangMenyimpan = true;
+    if(btnSimpanEl) btnSimpanEl.disabled = true;
 
     try{
         if(!selectedGudang){ alert("Pilih Gudang terlebih dahulu."); return; }
@@ -896,11 +901,30 @@ form.addEventListener("submit", async function(e){
             status: STATUS_MENUNGGU
         }));
 
-        const { error } = await supabaseClient.from("barang_keluar").insert(transaksiList);
-        if(error) throw error;
+        // 1) potong stok DULU secara atomik (cek cukup di dalam database)
+        const sudahDipotong = [];
+        try{
+            for(const { barang, qty } of itemList){
+                await reservasiStokAtomik(barang.id, selectedGudang, qty);
+                sudahDipotong.push({ barang, qty });
+            }
+        }catch(errStok){
+            for(const r of sudahDipotong){
+                try{ await kurangiStokGudangDiGudang(r.barang.id, selectedGudang, -r.qty); }catch(_){}
+            }
+            await loadStokGudang();
+            refreshSemuaBarisStok();
+            alert(errStok.message || "Stok tidak cukup.");
+            return;
+        }
 
-        for(const { barang, qty } of itemList){
-            await kurangiStokGudangDiGudang(barang.id, selectedGudang, qty);
+        // 2) baru simpan permintaan; kalau gagal, kembalikan stok yang sudah dipotong
+        const { error } = await supabaseClient.from("barang_keluar").insert(transaksiList);
+        if(error){
+            for(const r of sudahDipotong){
+                try{ await kurangiStokGudangDiGudang(r.barang.id, selectedGudang, -r.qty); }catch(_){}
+            }
+            throw error;
         }
 
         await loadStokGudang();
@@ -925,6 +949,10 @@ form.addEventListener("submit", async function(e){
         }
 
     }catch(err){ console.error(err); alert(err.message); }
+    finally{
+        sedangMenyimpan = false;
+        if(btnSimpanEl) btnSimpanEl.disabled = false;
+    }
 });
 
 function resetForm(){
@@ -973,24 +1001,23 @@ async function ambilStokUntukGudang(barangId, gudang){
 
 async function kurangiStokGudangDiGudang(barangId, gudang, qty){
     if(!qty || !gudang) return;
+    // ATOMIK di database (fungsi ubah_stok_gudang): tidak ada lagi
+    // "baca lalu tulis" dari browser yang bisa saling menimpa.
+    const { error } = await supabaseClient.rpc("ubah_stok_gudang", {
+        p_barang_id: String(barangId), p_gudang: gudang,
+        p_delta: -Number(qty), p_cek: false
+    });
+    if(error) throw error;
+}
 
-    const { data: existing, error: selErr } = await supabaseClient
-        .from("stok_gudang").select("*")
-        .eq("barang_id", barangId).eq("gudang", gudang).maybeSingle();
-
-    if(selErr) throw selErr;
-
-    const stokBaru = (existing ? (Number(existing.stok) || 0) : 0) - qty;
-
-    if(existing){
-        const { error: updErr } = await supabaseClient.from("stok_gudang")
-            .update({ stok: stokBaru, updated_at: new Date().toISOString() }).eq("id", existing.id);
-        if(updErr) throw updErr;
-    } else {
-        const { error: insErr } = await supabaseClient.from("stok_gudang")
-            .insert([{ barang_id: barangId, gudang: gudang, stok: stokBaru, updated_at: new Date().toISOString() }]);
-        if(insErr) throw insErr;
-    }
+// Memotong stok DENGAN pengecekan atomik (error kalau stok tidak cukup).
+// Dipakai saat pengajuan, supaya dua submit bersamaan tidak lolos bersama.
+async function reservasiStokAtomik(barangId, gudang, qty){
+    const { error } = await supabaseClient.rpc("ubah_stok_gudang", {
+        p_barang_id: String(barangId), p_gudang: gudang,
+        p_delta: -Number(qty), p_cek: true
+    });
+    if(error) throw error;
 }
 
 let validasiGroupsCache = [];
