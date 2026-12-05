@@ -24,28 +24,28 @@ select,.fi{background:var(--p2);border:1px solid var(--ln);color:var(--tx);paddi
 .mbx label.f{display:block;font-size:12px;color:var(--mu);font-weight:600;margin-bottom:12px}.mbx label.f input,.mbx label.f select{width:100%;margin-top:4px;background:var(--p2);border:1px solid var(--ln);padding:9px 11px;border-radius:8px;font:inherit}
 .act{display:flex;justify-content:flex-end;gap:10px;margin-top:14px}
 .kp{width:640px}.kp .kat{font-weight:700;margin:12px 0 4px;color:#7a4a08}.kp label.c{display:flex;gap:8px;align-items:flex-start;padding:3px 0;font-size:13px;cursor:pointer}.kp input[type=checkbox]{margin-top:3px}
-/* ===== LEMBAR ===== */
-#paper{width:max-content;max-width:100%;margin:0 auto;background:#fff;color:#000;font:8.5pt/1.1 Arial,'Segoe UI',sans-serif}
-#paper table.xl{border-collapse:collapse;table-layout:fixed}
-#paper .xl td{border:1px solid #000;padding:0 3px;overflow:hidden;vertical-align:middle;height:17px;white-space:nowrap}
-#paper .xl td.nb{border:0}#paper .xl td.c{text-align:center}#paper .xl td.bo{font-weight:700}
-#paper .xl td.nm{white-space:normal;line-height:1.05;font-size:8pt}
-#paper .xl td.n{text-align:center;padding:0}
-#paper .xl td.rot{padding:0}
-#paper .xl td.rot span{display:block;writing-mode:vertical-rl;transform:rotate(180deg);font-weight:700;font-size:7.5pt;margin:auto;line-height:1;white-space:nowrap}
-#paper .xl td.rot.nmx span{font-weight:400;writing-mode:vertical-rl;transform:none}
-.sd{background:#99ccff}
-#paper input.c{width:100%;height:100%;border:0;background:transparent;text-align:center;font:inherit;padding:0;margin:0;outline:none;min-width:0}
-#paper td.in input.c{height:16px}
-#paper textarea{width:100%;border:0;font:inherit;resize:none;outline:none;background:transparent;padding:0;overflow:hidden}
+/* ===== LEMBAR (ukuran mengikuti Excel) ===== */
+#paper{width:max-content;margin:0 auto;background:#fff;color:#000;font:10pt 'Times New Roman',Times,serif}
+#paper table{border-collapse:collapse;table-layout:fixed;margin:0}
+#paper table.xl{border:2px solid #000}
+#paper td{border:1px solid #000;padding:0 2px;overflow:hidden;white-space:nowrap;vertical-align:middle;line-height:1.1;font-size:10pt}
+#paper td.nb{border:0}#paper td.c{text-align:center}#paper td.bo{font-weight:700}#paper td.tnr,#paper .tnr{font-family:'Times New Roman',serif}
+#paper td.gl{border-left:2px solid #000}#paper td.mt{border-top:2px solid #000}#paper td.mb{border-bottom:2px solid #000}
+#paper td.rot{padding:0}#paper td.rot span{display:block;writing-mode:vertical-rl;margin:auto;line-height:1;white-space:nowrap}
+#paper td.ft{font:11pt 'Times New Roman',serif;vertical-align:top;text-align:left}
+#paper td.nm{text-align:left}#paper td.n{padding:0;text-align:center}
+.gj{background:#9dc3e6}
+#paper input.c{display:block;width:100%;height:var(--ih,17px);border:0;background:transparent;text-align:center;font:inherit;padding:0;margin:0;outline:none;min-width:0}
+#paper input.ket{width:100%;border:0;background:transparent;font:inherit;outline:none;padding:0}
 .ctl{font-size:11px;color:var(--no);cursor:pointer;text-decoration:underline;margin-left:4px;font-family:'Segoe UI',system-ui,sans-serif}
 .pwrap{overflow-x:auto;padding:0 0 6px}.add{margin:10px 0;font:12.5px 'Segoe UI',system-ui,sans-serif;display:flex;gap:18px;flex-wrap:wrap}
-@media screen{#paper td.in{background:#fffbe6}#paper td.in.sd{background:#cfe5ff}#paper td.in.lo input{color:#be123c;font-weight:700}#paper td.in:focus-within{outline:2px solid #c98a2e;outline-offset:-2px}#paper .pr,#paper textarea{background:#fffbe6}}
-@media print{@page{size:A4 landscape;margin:1cm}
+@media screen{#paper td.in{background:#fffbe6}#paper td.in:focus-within{outline:2px solid #c98a2e;outline-offset:-2px}#paper .pr,#paper input.ket{background:#fffbe6}}
+@media print{@page{size:A4 landscape;margin:.39in .35in .35in .28in}
  html,html.emb,body,html.emb body{padding:0!important;margin:0!important;height:auto!important;background:#fff!important}
  .noprint,.ctl,.add{display:none!important}.pwrap{overflow:visible!important;padding:0!important}
- #paper{margin:0;max-width:none;-webkit-print-color-adjust:exact;print-color-adjust:exact}
- #paper input.c,#paper textarea{background:transparent!important}}
+ #paper{margin:0 auto;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ #paper input.c,#paper input.ket{background:transparent!important}}
+#paper td.sd{background:#99ccff}#paper td.lo{color:#be123c}@media screen{#paper td.in.lo input{color:#be123c;font-weight:700}#paper td.in.sd{background:#99ccff}}
 
 .bp{padding:12px 18px}.bp .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:8px 0;border-bottom:1px solid var(--ln)}.bp .row:last-child{border:0}
 .bp .row input{width:210px;padding:6px 9px}.bp .n{color:var(--mu);font-size:12px;min-width:90px}
@@ -183,32 +183,35 @@ function sinkronKar(){const ada=new Set(DOC.blocks.flatMap(b=>b.emps.map(e=>Stri
 
 // ---------- lembar ----------
 const sortRows=()=>DOC.rows.map((r,i)=>({r,i})).sort((a,b)=>katRank(a.r.kat)-katRank(b.r.kat)||a.i-b.i);
+const DW=[5.13,5.13,5.13,5.13,5.71,5.71,5.71,5.28,5.13,5.28,5.28,6.28,5.13,5.13,5.28,5.28,5.13,5.13,5.13];
 function R(){
  panel();
- const B=DOC.blocks,ncol=B.reduce((a,b)=>a+1+b.emps.length,0),n=Math.max(ncol,1),NC=2+n+1;
- let h=`<table class="xl"><colgroup><col style="width:28px"><col style="width:330px">${'<col style="width:24px">'.repeat(n)}<col style="width:34px"></colgroup>`;
- h+=`<tr><td colspan="2" class="bo" style="height:44px;font-size:11pt"><img src="images/logo-sda-global.png" alt="" style="height:26px;vertical-align:middle;margin-right:6px">PT. SDA GLOBAL</td><td colspan="${n}" class="c bo" style="font-size:11pt">MATRIKS KOMPETENSI</td><td class="c bo" style="font-size:7.5pt;white-space:normal">FHCS – 018</td></tr>`;
- h+=`<tr><td colspan="2" class="bo">Jabatan</td>${B.length?B.map(b=>`<td colspan="${1+b.emps.length}" class="c bo" style="font-size:7.5pt;white-space:normal;line-height:1">${esc(b.jabatan)}</td>`).join(''):'<td></td>'}<td rowspan="${4+DOC.rows.length}" class="rot c bo" style="padding:0"><span style="font-size:7pt;white-space:normal;line-height:1.15;max-height:100%">Prosentase kemampuan yang dimiliki departemen</span></td></tr>`;
- h+=`<tr><td colspan="2" class="bo">Departement : ${esc(DOC.departemen)}</td>${B.length?B.map((b,k)=>`<td rowspan="3" class="rot sd"><span>Standart</span></td>`+b.emps.map((e,j)=>`<td rowspan="3" class="rot nmx" title="${esc(e.nama)}"><span class="ctl" style="writing-mode:horizontal-tb;transform:none;margin:0 auto 2px;text-align:center;font-size:10px" onclick="hapusKar(${k},${j})" title="Hapus kolom ${esc(e.nama)}">✕</span><span>${esc(e.nama)}</span></td>`).join('')).join(''):'<td rowspan="3"></td>'}</tr>`;
- h+=`<tr><td colspan="2" class="bo" style="height:24px">Periode : <input class="c pr" style="width:170px;text-align:left" value="${esc(DOC.periode)}" onchange="DOC.periode=this.value;$('chip').textContent=DOC.departemen+' · '+this.value;dirty()"></td></tr>`;
- h+=`<tr><td class="c bo" style="height:48px;vertical-align:bottom">NO</td><td class="c bo" style="vertical-align:bottom">Kompetensi yang diperlukan</td></tr>`;
- sortRows().forEach(({r,i},d)=>{let c=0;
-  h+=`<tr><td class="c">${d+1}</td><td class="nm" title="${esc(r.nama)}">${esc(r.nama)} <span class="ctl" onclick="hapusBaris(${i})" title="Hapus baris ini">✕</span></td>`+
-   (B.length?B.map((b,k)=>`<td class="in n sd"><input class="c" maxlength="1" inputmode="numeric" data-d="${d}" data-c="${c++}" data-k="${k}" data-i="${i}" value="${esc(b.std[i]||'')}" oninput="setS(${k},${i},this)" onkeydown="nav(event,${d},this)"></td>`+
-     b.emps.map((e,j)=>`<td class="in n" id="ce-${k}-${j}-${i}"><input class="c" maxlength="1" inputmode="numeric" data-d="${d}" data-c="${c++}" data-k="${k}" data-j="${j}" data-i="${i}" value="${esc(e.v[i]||'')}" oninput="setE(${k},${j},${i},this)" onkeydown="nav(event,${d},this)"></td>`).join('')).join(''):'<td></td>')+`</tr>`;
- });
- // baris Nilai & Presentase
- h+=`<tr><td colspan="2" class="bo" style="height:18px">Nilai</td>${B.length?B.map((b,k)=>`<td class="c bo" id="ns-${k}" style="font-size:7.5pt;padding:0"></td>`+b.emps.map((e,j)=>`<td class="c bo" id="ne-${k}-${j}" style="font-size:7.5pt;padding:0"></td>`).join('')).join(''):'<td></td>'}<td rowspan="2" class="c bo" id="dp" style="font-size:8pt;padding:0;white-space:normal"></td></tr>`;
- h+=`<tr><td colspan="2" class="bo" style="height:18px">Presentase</td>${B.length?B.map((b,k)=>`<td></td>`+b.emps.map((e,j)=>`<td class="c" id="pe-${k}-${j}" style="font-size:6.5pt;padding:0"></td>`).join('')).join(''):'<td></td>'}</tr>`;
- h+=`<tr><td colspan="${NC}" class="nb" style="height:8px;border:0"></td></tr>`;
- const lg=LEVEL.map(([t,v])=>`<tr><td colspan="${Math.max(n-3,4)}" class="nb" style="border:0"></td><td colspan="3" class="bo" style="font-size:7.5pt;border:1px solid #000;white-space:nowrap">${t}</td><td class="c" style="font-size:8pt">${v}</td></tr>`).join('');
- h+=`<tr><td colspan="${NC}" class="nb" style="border:0;height:auto;white-space:normal;vertical-align:top"><div style="display:flex;justify-content:space-between;gap:14px;margin-left:36px;align-items:flex-start"><div style="flex:1"><div>Keterangan :</div><textarea rows="2" oninput="DOC.ket=this.value;this.style.height='auto';this.style.height=this.scrollHeight+'px';dirty()" placeholder="(opsional)">${esc(DOC.ket||'')}</textarea><div style="margin-top:8px">Distribusi :</div><div>1.  HCS Dept. (Asli)</div><div>2.  Dept. terkait (Copy)</div></div>
-  <table class="xl" style="margin-right:6px;flex:none">${LEVEL.map(([t,v])=>`<tr><td class="bo" style="font-size:7.5pt;width:150px">${t}</td><td class="c" style="width:30px;font-size:8pt">${v}</td></tr>`).join('')}</table></div></td></tr>`;
- h+=`<tr><td colspan="${NC}" class="nb" style="height:8px;border:0"></td></tr>`;
- const half=Math.ceil(NC/2);
- h+=`<tr><td colspan="${half}" style="height:17px">Revisi      : ${REVISI}</td><td colspan="${NC-half}">Hal 1 dari 1</td></tr><tr><td colspan="${half}" style="height:17px">Berlaku    : ${BERLAKU}</td><td colspan="${NC-half}">NF: ${NF}</td></tr></table>`;
+ const B=DOC.blocks,used=B.reduce((a,b)=>a+1+b.emps.length,0),NC=Math.max(19,used),S=sortRows(),NR=Math.max(30,S.length);
+ const slots=[];B.forEach((b,k)=>{slots.push({t:'s',k});b.emps.forEach((e,j)=>slots.push({t:'e',k,j}))});while(slots.length<NC)slots.push({t:'x'});
+ const col=w=>`<col style="width:${w}px">`,widths=Array.from({length:NC},(_,c)=>Math.round((DW[c]||5.2)*7));
+ const cg0=col(32)+col(347)+widths.map(col).join('')+col(60),cg=cg0+col(26);
+ let h=`<table class="xl" style="--ih:15px"><colgroup>${cg0}</colgroup>`;
+ h+=`<tr style="height:45pt"><td colspan="2" class="mb" style="vertical-align:bottom;padding:0 3px"><img src="images/logo-sda-global.png" alt="" style="display:block;height:26pt"><b style="font-size:12pt">PT. SDA GLOBAL</b></td><td colspan="2" class="mb" style="border-right:0"></td><td colspan="${NC-3}" class="bo mb" style="border-left:0;font-size:12pt;text-align:left">MATRIKS KOMPETENSI</td><td colspan="2" class="bo mb" style="text-align:right;vertical-align:top;font-size:11pt">FHCS – 018</td></tr>`;
+ const hd=B.map(b=>`<td colspan="${1+b.emps.length}" class="c bo" style="font-size:9pt">${esc(b.jabatan)}</td>`);for(let c=used;c<NC;c++)hd.push('<td></td>');
+ h+=`<tr style="height:18pt"><td colspan="2" class="bo mt">Jabatan</td>${hd.join('')}<td rowspan="${4+NR}" class="rot c bo gl" style="border-right:2px solid #000"><span>Prosentase kemampuan yang dimiliki departemen</span></td></tr>`;
+ const names=slots.map(s=>s.t=='s'?`<td rowspan="3" class="rot c bo sd"><span>Standart</span></td>`:s.t=='e'?`<td rowspan="3" class="rot" title="${esc(B[s.k].emps[s.j].nama)}"><span class="ctl" style="writing-mode:horizontal-tb;margin:0 auto 2px;font-size:10px" onclick="hapusKar(${s.k},${s.j})" title="Hapus kolom ${esc(B[s.k].emps[s.j].nama)}">✕</span><span>${esc(B[s.k].emps[s.j].nama)}</span></td>`:'<td rowspan="3"></td>').join('');
+ h+=`<tr style="height:21pt"><td colspan="2" class="bo">Departement : ${esc(DOC.departemen)}</td>${names}</tr>`;
+ h+=`<tr style="height:21.95pt"><td colspan="2" class="bo">Periode : <input class="c pr" style="display:inline-block;width:170px;text-align:left" value="${esc(DOC.periode)}" onchange="DOC.periode=this.value;$('chip').textContent=DOC.departemen+' · '+this.value;dirty()"></td></tr>`;
+ h+=`<tr style="height:21pt"><td class="c bo">NO</td><td class="c bo">Kompetensi yang diperlukan</td></tr>`;
+ for(let d=0;d<NR;d++){const it=S[d],r=it&&it.r,i=it&&it.i;
+  h+=`<tr style="height:12.75pt"><td class="c">${d+1}</td><td class="nm"${r?` title="${esc(r.nama)}"`:''}>${r?esc(r.nama)+` <span class="ctl" onclick="hapusBaris(${i})" title="Hapus baris ini">✕</span>`:''}</td>`;
+  slots.forEach((s,c)=>{
+   if(s.t=='s')h+=r?`<td class="in n sd bo"><input class="c" maxlength="1" inputmode="numeric" data-d="${d}" data-c="${c}" data-k="${s.k}" data-i="${i}" value="${esc(B[s.k].std[i]||'')}" oninput="setS(${s.k},${i},this)" onkeydown="nav(event,${d},this)"></td>`:'<td class="sd"></td>';
+   else if(s.t=='e')h+=r?`<td class="in n" id="ce-${s.k}-${s.j}-${i}"><input class="c" maxlength="1" inputmode="numeric" data-d="${d}" data-c="${c}" data-k="${s.k}" data-j="${s.j}" data-i="${i}" value="${esc(B[s.k].emps[s.j].v[i]||'')}" oninput="setE(${s.k},${s.j},${i},this)" onkeydown="nav(event,${d},this)"></td>`:'<td></td>';
+   else h+='<td></td>'});
+  h+='</tr>'}
+ h+=`<tr style="height:12.75pt"><td colspan="2" class="mt">Nilai</td>${slots.map(s=>s.t=='s'?`<td class="c bo sd mt" id="ns-${s.k}"></td>`:s.t=='e'?`<td class="c bo mt" id="ne-${s.k}-${s.j}"></td>`:'<td class="mt"></td>').join('')}<td rowspan="2" class="c bo mt gl" id="dp" style="border-right:2px solid #000"></td></tr>`;
+ h+=`<tr style="height:12.75pt"><td colspan="2">Presentase</td>${slots.map(s=>s.t=='e'?`<td class="c" id="pe-${s.k}-${s.j}"></td>`:'<td></td>').join('')}</tr></table>`;
+ const mid=NC-5,LG=[['Expert / Pembimbing',5],['Professional / Improv',4],['Proficiant / Meny. Masalah',3],['Leaner / Pelaksana',2],['Novice / Pemahaman',1]];
+ const tx=(ht,t,lg)=>`<tr style="height:${ht}pt"><td class="nb"></td><td colspan="${1+mid}" class="nb" style="text-align:left">${t}</td>${lg?`<td colspan="5" class="bo" style="text-align:left">${lg[0]}</td><td class="c" style="border-left:0">${lg[1]}</td>`:'<td colspan="6" class="nb"></td>'}<td class="nb"></td></tr>`;
+ h+=`<table class="xl2"><colgroup>${cg}</colgroup>`+tx(12.75,'Keterangan :')+tx(12.75,`<input class="ket" value="${esc(DOC.ket||'')}" oninput="DOC.ket=this.value;dirty()" placeholder="(opsional)">`,LG[0])+tx(12.75,'Distribusi :',LG[1])+tx(12.75,'1.  HCS Dept. (Asli)',LG[2])+tx(12.75,'2.  Dept. terkait (Copy)',LG[3])+tx(12.75,'',LG[4])+tx(12.75,'')+
+  `<tr style="height:15pt"><td colspan="7" class="ft">Revisi      : ${REVISI}</td><td colspan="${NC-4}" class="ft">Hal 1 dari 1 </td><td class="nb"></td></tr><tr style="height:15pt"><td colspan="7" class="ft">Berlaku    : ${BERLAKU}</td><td colspan="${NC-4}" class="ft">NF: ${NF}</td><td class="nb"></td></tr></table>`;
  $('paper').innerHTML=h;hitung();
- const ta=$('paper').querySelector('textarea');if(ta){ta.style.height='auto';ta.style.height=Math.max(ta.scrollHeight,28)+'px'}
 }
 function nav(ev,d,el){const mv={ArrowUp:[-1,0],ArrowDown:[1,0],Enter:[1,0],ArrowLeft:[0,-1],ArrowRight:[0,1]}[ev.key];if(!mv)return;
  const t=document.querySelector(`#paper input[data-d="${d+mv[0]}"][data-c="${+el.dataset.c+mv[1]}"]`);if(t){ev.preventDefault();t.focus();t.select()}}
@@ -220,7 +223,7 @@ function hitung(){let s=0,n=0;
   b.emps.forEach((e,j)=>{const nl=e.v.reduce((a,v)=>a+(+v||0),0);$('ne-'+k+'-'+j).textContent=nl;
    const pe=$('pe-'+k+'-'+j);if(st>0){const p=nl/st;pe.textContent=pct(p,0);s+=p;n++}else pe.textContent='';
    e.v.forEach((v,i)=>{const c=$(`ce-${k}-${j}-${i}`);if(c)c.classList.toggle('lo',!!v&&!!b.std[i]&&+v<+b.std[i])})})});
- const dp=$('dp');if(dp)dp.textContent=n?pct(s/n,1):''}
+ const dp=$('dp');if(dp)dp.textContent=n?pct(s/n,2):''}
 
 // ---------- baris kompetensi ----------
 function tambahBaris(){const kat=prompt('Kategori (Soft Skill / Hard Skill Umum / Hard Skill Khusus):','Hard Skill Khusus');if(!kat||!kat.trim())return;
@@ -271,14 +274,14 @@ async function riwayat(){if(!ID){info('Simpan dulu untuk melihat riwayat',1);ret
 
 // ---------- cetak ----------
 function cetak(){const p=$('paper');p.style.zoom=1;
- const pw=p.scrollWidth,ph=p.scrollHeight,z=Math.min(1020/pw,690/ph,1);p.style.zoom=z;
+ const pw=p.scrollWidth,ph=p.scrollHeight,z=Math.min(1062/pw,722/ph,1);p.style.zoom=z;
  const done=()=>{p.style.zoom='';removeEventListener('afterprint',done)};addEventListener('afterprint',done);
  window.print();setTimeout(done,1500)}
 
 // ---------- excel ----------
 function ekspor(){if(!DOC)return;
- const X=XLSX.utils,col=c=>X.encode_col(c),B=DOC.blocks,rows=sortRows(),aoa=[],merges=[];
- const ncol=Math.max(B.reduce((a,b)=>a+1+b.emps.length,0),1),DP=2+ncol;
+ const X=XLSX.utils,col=c=>X.encode_col(c),B=DOC.blocks,rows=sortRows(),aoa=[],merges=[];while(rows.length<30)rows.push({r:{kat:'',nama:null},i:-1});
+ const ncol=Math.max(19,B.reduce((a,b)=>a+1+b.emps.length,0)),DP=2+ncol;
  aoa.push([' PT. SDA GLOBAL ',null,'MATRIKS KOMPETENSI',...Array(ncol-1).fill(null),'FHCS – 018']);
  const r2=['Jabatan',null],r3=['Departement : '+DOC.departemen,null];let c0=2;const pos=[];
  B.forEach(b=>{const w=1+b.emps.length;r2.push(b.jabatan||null,...Array(w-1).fill(null));if(w>1)merges.push({s:{r:1,c:c0},e:{r:1,c:c0+w-1}});r3.push('Standart',...b.emps.map(e=>e.nama));pos.push(c0);c0+=w});
@@ -301,7 +304,7 @@ function ekspor(){if(!DOC)return;
    setF(presR,cc,`IFERROR(${col(cc)}${nilR+1}/$${col(c)}$${nilR+1},0)`,st>0?nl/st:0,'0%');
    if(st>0){prCells.push(col(cc)+(presR+1));sPres+=nl/st;nPres++}})});
  if(prCells.length)setF(nilR,DP,`IFERROR(AVERAGE(${prCells.join(',')}),0)`,nPres?sPres/nPres:0,'0.0%');
- ws['!merges']=merges;ws['!cols']=[{wch:5},{wch:55},...Array(ncol).fill({wch:7}),{wch:14}];
+ ws['!merges']=merges;ws['!cols']=[{wch:4.56},{wch:49.56},...Array.from({length:ncol},(_,c)=>({wch:DW[c]||5.2})),{wch:8.56}];ws['!rows']=[45,18,21,21.95,21,...rows.map(()=>12.75),12.75,12.75].map(h=>({hpt:h}));ws['!margins']={left:.28,right:.35,top:.39,bottom:.35,header:.51,footer:.51};
  const wb=X.book_new();X.book_append_sheet(wb,ws,String(DOC.departemen).replace(/[\\\/?*\[\]:]/g,' ').slice(0,31)||'Matriks');
  XLSX.writeFile(wb,`FHCS018_${String(DOC.departemen).replace(/[^\w-]+/g,'_')}_${String(DOC.periode).replace(/[^\w-]+/g,'_')}.xlsx`)}
 muat();

@@ -26,28 +26,32 @@ select,.fi{background:var(--p2);border:1px solid var(--ln);color:var(--tx);paddi
 .act{display:flex;justify-content:flex-end;gap:10px;margin-top:14px}
 .pwrap{overflow-x:auto;padding:0 0 6px}.dp{padding:14px 18px}.dp .g{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;margin-top:8px}.dp .g label{font-size:11.5px;color:var(--mu);font-weight:600}.dp .g input{width:100%;margin-top:2px;padding:7px 9px}
 
-/* ===== LEMBAR FORMULIR (sama di layar & cetak) ===== */
-#paper{width:max-content;max-width:100%;margin:0 auto;background:#fff;color:#000;font:8.5pt/1.1 Arial,'Segoe UI',sans-serif;overflow-x:auto;padding:0}
-#paper table.xl{border-collapse:collapse;table-layout:fixed}
-#paper .xl td{border:1px solid #000;padding:0 3px;overflow:hidden;vertical-align:middle;height:16px;white-space:nowrap}
-#paper .xl td.nb{border:0}#paper .xl td.c{text-align:center}#paper .xl td.bo{font-weight:700}
-#paper .xl td.kat{font-weight:700;background:#fff;height:17px}
-#paper .xl td.nm{white-space:normal;line-height:1.05;font-size:8pt}
-#paper .xl td.n{text-align:center;padding:0}
-#paper .xl td.hd{padding:0;height:46px}
-#paper .xl td.rot span{display:block;writing-mode:vertical-rl;transform:rotate(180deg);font-weight:700;font-size:7.5pt;margin:auto;line-height:1}
-.gp{background:#00ff00}.gt{background:#ffff00}.gu{background:#ff0000}.gj{background:#9dc3e6}
-#paper input.c{width:100%;height:100%;border:0;background:transparent;text-align:center;font:inherit;padding:0;margin:0;outline:none;min-width:0}
-#paper td.in input.c{height:15px}
-.dep{font-weight:700;font-size:8pt;text-align:center;white-space:normal!important;line-height:1.05}
+/* ===== LEMBAR (ukuran mengikuti Excel) ===== */
+#paper{width:max-content;margin:0 auto;background:#fff;color:#000;font:10pt Arial,'Segoe UI',sans-serif}
+#paper table{border-collapse:collapse;table-layout:fixed;margin:0}
+#paper table.xl{border:2px solid #000}
+#paper td{border:1px solid #000;padding:0 2px;overflow:hidden;white-space:nowrap;vertical-align:middle;line-height:1.1;font-size:10pt}
+#paper td.nb{border:0}#paper td.c{text-align:center}#paper td.bo{font-weight:700}#paper td.tnr,#paper .tnr{font-family:'Times New Roman',serif}
+#paper td.gl{border-left:2px solid #000}#paper td.mt{border-top:2px solid #000}#paper td.mb{border-bottom:2px solid #000}
+#paper td.rot{padding:0}#paper td.rot span{display:block;writing-mode:vertical-rl;margin:auto;line-height:1;white-space:nowrap}
+#paper td.ft{font:11pt 'Times New Roman',serif;vertical-align:top;text-align:left}
+#paper td.nm{text-align:left}#paper td.n{padding:0;text-align:center}
+.gj{background:#9dc3e6}
+#paper input.c{display:block;width:100%;height:var(--ih,17px);border:0;background:transparent;text-align:center;font:inherit;padding:0;margin:0;outline:none;min-width:0}
+#paper input.ket{width:100%;border:0;background:transparent;font:inherit;outline:none;padding:0}
 .ctl{font-size:11px;color:var(--no);cursor:pointer;text-decoration:underline;margin-left:4px;font-family:'Segoe UI',system-ui,sans-serif}
-.add{margin:10px 0;font:12.5px 'Segoe UI',system-ui,sans-serif}
-@media screen{#paper td.in{background:#fffbe6}#paper td.in:focus-within{background:#fff2b8}#paper input.c.pc,#paper input.c.pr{background:#fffbe6}#paper .xl td.hd.gp,#paper .xl td.hd.gt,#paper .xl td.hd.gu{}}
-@media print{@page{size:A4 portrait;margin:1cm}
- html,html.emb,body,html.emb body{padding:0!important;margin:0!important;height:auto!important}
- html,body{background:#fff!important}.noprint,.ctl,.add{display:none!important}
- .pwrap{overflow:visible!important;padding:0!important}#paper{margin:0;overflow:visible;max-width:none;-webkit-print-color-adjust:exact;print-color-adjust:exact}
- #paper td.in,#paper input.c{background:transparent!important}}
+.pwrap{overflow-x:auto;padding:0 0 6px}.add{margin:10px 0;font:12.5px 'Segoe UI',system-ui,sans-serif;display:flex;gap:18px;flex-wrap:wrap}
+@media screen{#paper td.in{background:#fffbe6}#paper td.in:focus-within{outline:2px solid #c98a2e;outline-offset:-2px}#paper .pr,#paper input.ket{background:#fffbe6}}
+@media print{@page{size:A4 portrait;margin:.39in .39in .04in .63in}
+ html,html.emb,body,html.emb body{padding:0!important;margin:0!important;height:auto!important;background:#fff!important}
+ .noprint,.ctl,.add{display:none!important}.pwrap{overflow:visible!important;padding:0!important}
+ #paper{margin:0 auto;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ #paper input.c,#paper input.ket{background:transparent!important}}
+#paper td.kat{font-weight:700;text-align:left}
+#paper td.dep{font-weight:700;font-size:7pt;text-align:center;padding:0}
+.gp{background:#00ff00}.gt{background:#ffff00}.gu{background:#ff0000}
+#paper td.rot.gu span{color:#c00}#paper td.rot span{font-size:8pt}
+@media screen{#paper input.c.pc,#paper input.c.pr{background:#fffbe6}}
 </style></head><body>
 <script>if(self!==top)document.documentElement.classList.add('emb')</script>
 <div id="listView" class="noprint"><div class="w"><a class="bk" href="form-iso.html">← Formulir ISO</a>
@@ -158,31 +162,32 @@ async function hapusDoc(id){ID=id;const r=ALLD.find(x=>x.id==id);DOC=r?JSON.pars
 
 // ---------- render lembar ----------
 function sortRows(){const idx=DOC.rows.map((r,i)=>({r,i}));idx.sort((a,b)=>katRank(a.r.kat)-katRank(b.r.kat)||a.i-b.i);return idx}
+const DWS=[3.56,2.7,2.7,2.99,2.7,2.7,2.7,2.7,2.7,3.28,2.7,2.7,2.99,2.7,2.7,3.28,2.7,2.7,3.14,2.7,2.7,3.14,2.7,2.7,2.7,2.7,2.7,3.14,2.7,3.85,2.28,3.14,3.85,3.14,2.7,2.7,4.14,3.7,3.7];
 function R(){
- // panel departemen
  $('depIn').innerHTML=DOC.depts.map((d,i)=>`<label>Slot ${i+1}<input class="fi" list="dlDep" value="${esc(d)}" oninput="DOC.depts[${i}]=this.value;hdrDep();info('Perubahan belum disimpan – klik Simpan')"></label>`).join('');
- let h=`<table class="xl"><colgroup><col style="width:26px"><col style="width:300px">${'<col style="width:21px">'.repeat(NS*3)}${'<col style="width:25px">'.repeat(3)}</colgroup>`;
- const NC=2+NS*3+3;
- h+=`<tr><td colspan="2" class="bo" style="height:40px;font-size:11pt"><img src="images/logo-sda-global.png" alt="" style="height:26px;vertical-align:middle;margin-right:6px">PT. SDA GLOBAL</td><td colspan="${NS*3}" class="c bo" style="font-size:11pt">REKAPITULASI SDM</td><td colspan="3" class="c bo">FHCS – 007</td></tr>`;
- h+=`<tr><td colspan="2" class="bo">Departement</td>${DOC.depts.map((d,i)=>`<td colspan="3" class="dep" id="dp${i}">${esc(d)}</td>`).join('')}<td colspan="3" class="c bo gj">Jumlah</td></tr>`;
- h+=`<tr><td colspan="2" class="bo">Prosentase Pencapaian Matriks Kompetensi</td>${DOC.pct.map((p,i)=>`<td colspan="3" class="in"><input class="c pc" value="${esc(fmtP(p))}" onchange="pctSet(${i},this)" style="font-size:7pt"></td>`).join('')}<td colspan="3" class="gj"></td></tr>`;
- h+=`<tr><td colspan="2" style="height:30px">Periode : <input class="c pr" style="width:190px;text-align:left" value="${esc(DOC.periode)}" onchange="DOC.periode=this.value;$('chip').textContent=this.value;info('Perubahan belum disimpan – klik Simpan')"></td>`+
-    Array.from({length:NS*3+3},(_,j)=>`<td rowspan="2" class="hd rot ${CLS[j%3]}"><span>${LBL[j%3]}</span></td>`).join('')+`</tr>`;
- h+=`<tr><td class="c bo" style="height:20px">NO</td><td class="c bo">Kompetensi yang diperlukan</td></tr>`;
+ const NT=NS*3+3,NC=2+NT,gl=j=>j%3==0&&j<NS*3?' gl':'';
+ const TW=399+Array.from({length:NT},(_,j)=>Math.round((DWS[j]||2.7)*7)).reduce((a,b)=>a+b,0);
+ let h=`<table class="xl" style="--ih:17px;width:${TW}px"><colgroup><col style="width:32px"><col style="width:367px">${Array.from({length:NT},(_,j)=>`<col style="width:${Math.round((DWS[j]||2.7)*7)}px">`).join('')}</colgroup>`;
+ h+=`<tr style="height:37.5pt"><td colspan="2" class="bo" style="font-size:11pt"><img src="images/logo-sda-global.png" alt="" style="height:26px;vertical-align:middle;margin-right:6px">PT. SDA GLOBAL</td><td colspan="${NS*3}" class="c bo" style="font-size:11pt">REKAPITULASI SDM</td><td colspan="3" class="c bo">FHCS – 007</td></tr>`;
+ h+=`<tr style="height:17.1pt"><td colspan="2" class="bo">Departement</td>${DOC.depts.map((d,i)=>`<td colspan="3" class="dep gl" id="dp${i}">${esc(d)}</td>`).join('')}<td colspan="3" class="c bo gj gl">Jumlah</td></tr>`;
+ h+=`<tr style="height:17.1pt"><td colspan="2" class="bo">Prosentase Pencapaian Matriks Kompetensi</td>${DOC.pct.map((p,i)=>`<td colspan="3" class="in gl"><input class="c pc" value="${esc(fmtP(p))}" onchange="pctSet(${i},this)" style="font-size:7pt"></td>`).join('')}<td colspan="3" class="gj gl"></td></tr>`;
+ h+=`<tr style="height:26.1pt"><td colspan="2" style="vertical-align:middle">Periode : <input class="c pr" style="display:inline-block;width:190px;text-align:left" value="${esc(DOC.periode)}" onchange="DOC.periode=this.value;$('chip').textContent=this.value;info('Perubahan belum disimpan – klik Simpan')"></td>`+
+    Array.from({length:NT},(_,j)=>`<td rowspan="2" class="rot ${CLS[j%3]}${gl(j)}"><span>${LBL[j%3]}</span></td>`).join('')+`</tr>`;
+ h+=`<tr style="height:26.1pt"><td class="c bo">NO</td><td class="c bo">Kompetensi yang diperlukan</td></tr>`;
+ const blank=(no)=>`<tr style="height:17.1pt"><td class="c">${no}</td><td></td>${Array.from({length:NT},(_,j)=>`<td class="${gl(j).trim()}"></td>`).join('')}</tr>`;
  let no=0,cur=null;
  sortRows().forEach(({r,i})=>{
-  if(r.kat!==cur){cur=r.kat;h+=`<tr><td colspan="${NC}" class="kat">${esc(katLabel(r.kat))}</td></tr>`}
+  if(r.kat!==cur){if(cur!==null)h+=blank('');cur=r.kat;h+=`<tr style="height:17.1pt"><td colspan="${NC}" class="kat">${esc(katLabel(r.kat))}</td></tr>`}
   no++;
-  h+=`<tr><td class="c">${no}</td><td class="nm" title="${esc(r.nama)}">${esc(r.nama)} <span class="ctl noprint" onclick="hapusBaris(${i})" title="Hapus baris ini dari dokumen">✕</span></td>`+
-    r.v.map((v,j)=>`<td class="in n"><input class="c" inputmode="decimal" value="${esc(v)}" oninput="setV(${i},${j},this.value)"></td>`).join('')+
-    [0,1,2].map(k=>`<td class="c bo" id="rs-${i}-${k}"></td>`).join('')+`</tr>`;
+  h+=`<tr style="height:17.1pt"><td class="c">${no}</td><td class="nm" title="${esc(r.nama)}">${esc(r.nama)} <span class="ctl noprint" onclick="hapusBaris(${i})" title="Hapus baris ini dari dokumen">✕</span></td>`+
+    r.v.map((v,j)=>`<td class="in n${gl(j)}"><input class="c" inputmode="decimal" value="${esc(v)}" oninput="setV(${i},${j},this.value)"></td>`).join('')+
+    [0,1,2].map(k=>`<td class="c bo${k==0?' gl':''}" id="rs-${i}-${k}"></td>`).join('')+`</tr>`;
  });
- h+=`<tr><td colspan="2" style="height:18px"></td>${Array.from({length:NS*3+3},(_,j)=>`<td class="c bo" id="tt-${j}" style="font-size:7pt;padding:0"></td>`).join('')}</tr>`;
- h+=`<tr><td colspan="${NC}" class="nb" style="height:8px"></td></tr>`;
- h+=`<tr><td colspan="${NC}" class="nb" style="height:auto"><table style="border-collapse:collapse;margin-left:140px"><tr><td class="nb" style="width:44px;font-weight:700;border:0">KET :</td><td class="gp" style="width:46px;height:14px"></td><td class="nb" style="padding-left:6px;border:0">PIKIR</td></tr><tr><td class="nb" style="border:0"></td><td class="gt" style="height:14px"></td><td class="nb" style="padding-left:6px;border:0">TINDAK</td></tr><tr><td class="nb" style="border:0"></td><td class="gu" style="height:14px"></td><td class="nb" style="padding-left:6px;border:0">URGENT</td></tr></table></td></tr>`;
- h+=`<tr><td colspan="${NC}" class="nb" style="height:6px"></td></tr>`;
- const half=1+Math.floor(NS*3/2);
- h+=`<tr><td colspan="${half}" style="height:17px">Revisi      : ${REVISI}</td><td colspan="${NC-half}">Hal 1 dari 1</td></tr><tr><td colspan="${half}" style="height:17px">Berlaku   : ${BERLAKU}</td><td colspan="${NC-half}">NF: ${NF}</td></tr></table>`;
+ while(no<89){no++;h+=blank(no)}
+ h+=`<tr style="height:17.1pt"><td colspan="2" class="mt"></td>${Array.from({length:NT},(_,j)=>`<td class="c bo mt${gl(j)}" id="tt-${j}" style="font-size:7pt;padding:0"></td>`).join('')}</tr>`;
+ const nb=(n,cls,st)=>`<td colspan="${n}" class="nb ${cls||''}" style="${st||''}"></td>`,lg=(t,c,k)=>`<tr style="height:12.75pt">${nb(4)}${k?`<td colspan="2" class="nb bo" style="text-align:left">KET :</td>`:nb(2)}<td colspan="2" class="${c}" style="border:1px solid #000"></td>${nb(1)}<td colspan="8" class="nb" style="text-align:left">${t}</td>${nb(NC-17)}</tr>`;
+ h+=`<tr style="height:12.75pt">${nb(NC)}</tr>`+lg('PIKIR','gp',1)+lg('TINDAK','gt')+lg('URGENT','gu')+`<tr style="height:12.75pt">${nb(NC)}</tr>`;
+ h+=`<tr style="height:15pt"><td colspan="17" class="ft">Revisi      : ${REVISI}</td>${nb(3)}<td colspan="${NC-20}" class="ft">Hal 1 dari 1</td></tr><tr style="height:15pt"><td colspan="17" class="ft">Berlaku   : ${BERLAKU}</td>${nb(3)}<td colspan="${NC-20}" class="ft">NF: ${NF}</td></tr></table>`;
  $('paper').innerHTML=h;hitung();
 }
 function hdrDep(){DOC.depts.forEach((d,i)=>{const e=$('dp'+i);if(e)e.textContent=d})}
@@ -248,7 +253,7 @@ async function riwayat(){if(!ID){info('Simpan dulu untuk melihat riwayat',1);ret
 
 // ---------- cetak ----------
 function cetak(){const p=$('paper');p.style.zoom=1;
- const pw=p.scrollWidth,ph=p.scrollHeight,z=Math.min(700/pw,985/ph,1);p.style.zoom=z;
+ const pw=p.scrollWidth,ph=p.scrollHeight,z=Math.min(696/pw,1080/ph,1);p.style.zoom=z;
  const done=()=>{p.style.zoom='';removeEventListener('afterprint',done)};addEventListener('afterprint',done);
  window.print();setTimeout(done,1500)}
 
@@ -269,7 +274,7 @@ function ekspor(){if(!DOC)return;
   no++;const x=[no,r.nama];r.v.forEach(v=>{const s=String(v??'').trim();x.push(s===''?null:(isNaN(num(s))?s:num(s)))});for(let k=0;k<3;k++)x.push(null);
   aoa.push(x);body.push(aoa.length-1);
  });
- const totR=aoa.length;aoa.push([null,null,...Array(NS*3+3).fill(null)]);
+ while(no<89){no++;aoa.push([no])}const totR=aoa.length;aoa.push([null,null,...Array(NS*3+3).fill(null)]);
  aoa.push([]);aoa.push([null,null,null,null,'KET :',null,null,null,null,'PIKIR']);aoa.push([null,null,null,null,null,null,null,null,null,'TINDAK']);aoa.push([null,null,null,null,null,null,null,null,null,'URGENT']);aoa.push([]);
  aoa.push([`Revisi      : ${REVISI}`,...Array(20).fill(null),'Hal 1 dari 1']);aoa.push([`Berlaku   : ${BERLAKU}`,...Array(20).fill(null),`NF: ${NF}`]);
  const ws=E.aoa_to_sheet(aoa);
@@ -280,7 +285,7 @@ function ekspor(){if(!DOC)return;
  for(let c=2;c<NC;c++){let v=0;
   body.forEach(ri=>{if(c<2+NS*3)v+=num(aoa[ri][c]);else{const k=c-2-NS*3;for(let s=0;s<NS;s++)v+=num(aoa[ri][2+s*3+k])}});
   setF(totR,c,blocks.map(B=>`SUM(${col(c)}${B[0]+1}:${col(c)}${B[1]+1})`).join('+')||'0',v)}
- ws['!merges']=merges;ws['!cols']=[{wch:5},{wch:55},...Array(NS*3).fill({wch:4.2}),...Array(3).fill({wch:5})];
+ ws['!merges']=merges;ws['!cols']=[{wch:4.56},{wch:52.41},...DWS.map(w=>({wch:w}))];ws['!rows']=aoa.map((_,r)=>({hpt:r==0?37.5:r==3||r==4?26.1:(r>=totR+1&&r<=totR+5)?12.75:(r>=totR+6?15:17.1)}));ws['!margins']={left:.63,right:.39,top:.39,bottom:.04,header:.51,footer:.51};
  for(let s=0;s<NS;s++){const a=E.encode_cell({r:2,c:2+s*3});if(ws[a]&&typeof ws[a].v=='number')ws[a].z='0.00%'}
  const wb=E.book_new();E.book_append_sheet(wb,ws,'Rekp. MK');
  XLSX.writeFile(wb,`FHCS007_Rekapitulasi_SDM_${String(DOC.periode).replace(/[^\w-]+/g,'_')}.xlsx`)}
