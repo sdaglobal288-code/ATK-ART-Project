@@ -45,7 +45,7 @@ select,.fi{background:var(--p2);border:1px solid var(--ln);color:var(--tx);paddi
  .noprint,.ctl,.add{display:none!important}.pwrap{overflow:visible!important;padding:0!important}
  #paper{margin:0 auto;-webkit-print-color-adjust:exact;print-color-adjust:exact}
  #paper input.c,#paper input.ket{background:transparent!important}}
-#paper td.nmk{position:relative;vertical-align:bottom;padding:0 0 3px}#paper td.nmk span.nmv{transform:rotate(180deg);font-size:var(--fn,11pt);margin:0 auto;font-weight:400}#paper td.sd{background:#99ccff}#paper td.lo{color:#be123c}@media screen{#paper td.in.lo input{color:#be123c;font-weight:700}#paper td.in.sd{background:#99ccff}}
+#paper td.nmk{position:relative;vertical-align:top;padding:14px 0 0}#paper td.nmk span.nmv{font-size:var(--fn,10pt);margin:0 auto;font-weight:400}#paper td.sd{background:#99ccff}#paper td.lo{color:#be123c}@media screen{#paper td.in.lo input{color:#be123c;font-weight:700}#paper td.in.sd{background:#99ccff}}
 
 .bp{padding:12px 18px}.bp .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:8px 0;border-bottom:1px solid var(--ln)}.bp .row:last-child{border:0}
 .bp .row input{width:210px;padding:6px 9px}.bp .n{color:var(--mu);font-size:12px;min-width:90px}
@@ -296,7 +296,7 @@ async function riwayat(){if(!ID){info('Simpan dulu untuk melihat riwayat',1);ret
 
 // ---------- cetak ----------
 // ---------- Atur Ukuran Lembar (seperti Sasaran Mutu) ----------
-const LY_DEF={"cA": 32, "cB": 347, "cD": 0, "cP": 60, "cX": 26, "h_logo": 45, "h_jab": 18, "h_dep": 21, "h_per": 21.95, "h_no": 21, "h_row": 12.75, "h_nilai": 12.75, "h_ket": 12.75, "h_ft": 15, "fs_isi": 10, "fs_judul": 12, "fs_nama": 11, "skala": 0, "m_atas": 0.99, "m_kanan": 0.89, "m_bawah": 0.89, "m_kiri": 0.71};
+const LY_DEF={"cA": 32, "cB": 347, "cD": 0, "cP": 60, "cX": 26, "h_logo": 45, "h_jab": 18, "h_dep": 21, "h_per": 21.95, "h_no": 21, "h_row": 12.75, "h_nilai": 12.75, "h_ket": 12.75, "h_ft": 15, "fs_isi": 10, "fs_judul": 12, "fs_nama": 10, "skala": 0, "m_atas": 0.99, "m_kanan": 0.89, "m_bawah": 0.89, "m_kiri": 0.71};
 const LY_COL=[["cA", "NO (kolom A)", "1"], ["cB", "Kompetensi (kolom B)", "1"], ["cD", "Kolom Standart / karyawan – 0 = ikut Excel", "1"], ["cP", "Kolom Prosentase kemampuan", "1"], ["cX", "Kolom tepi kanan", "1"]],LY_ROW=[["h_logo", "Baris logo / judul"], ["h_jab", "Baris Jabatan"], ["h_dep", "Baris Departement"], ["h_per", "Baris Periode"], ["h_no", "Baris NO / Kompetensi"], ["h_row", "Baris isi kompetensi"], ["h_nilai", "Baris Nilai / Presentase"], ["h_ket", "Baris Keterangan / Distribusi"], ["h_ft", "Baris Revisi / Berlaku"]],LY_FS=[["fs_isi", "Ukuran huruf isi", "0.5"], ["fs_judul", "Ukuran huruf judul", "0.5"], ["fs_nama", "Ukuran huruf nama karyawan", "0.5"]],LY_PG={w:29.7,h:21,zmax:1};
 let LY=JSON.parse(JSON.stringify(LY_DEF)),LYID=null;const LKODE=KODE+'-LAYOUT',LSK='fiso_layout_'+KODE.replace(/\W+/g,'');
 const lyMerge=o=>{const x=JSON.parse(JSON.stringify(LY_DEF));Object.keys(x).forEach(k=>{if(o&&o[k]!==undefined&&o[k]!==null&&!isNaN(+o[k]))x[k]=+o[k]});return x};
