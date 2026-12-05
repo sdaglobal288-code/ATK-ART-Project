@@ -173,15 +173,16 @@ async function hapusDoc(id){ID=id;const r=ALLD.find(x=>x.id==id);DOC=r?JSON.pars
 
 // ---------- panel blok ----------
 function panel(){
- $('bpl').innerHTML=DOC.blocks.length?DOC.blocks.map((b,k)=>`<div class="row"><input class="fi" value="${esc(b.jabatan)}" placeholder="Nama jabatan" onchange="DOC.blocks[${k}].jabatan=this.value;R();dirty()"><span class="n">${b.emps.length} karyawan</span>
+ $('bpl').innerHTML=DOC.blocks.length?DOC.blocks.map((b,k)=>`<div class="row"><input class="fi" value="${esc(b.jabatan)}" placeholder="Nama jabatan" onchange="DOC.blocks[${k}].jabatan=this.value;R();dirty()"><span class="n">${b.emps.filter(e=>e.nama).length} karyawan${b.emps.some(e=>!e.nama)?` + ${b.emps.filter(e=>!e.nama).length} kosong`:''}</span>
  <button class="b s" onclick="geser(${k},-1)" title="Geser ke kiri">‹</button><button class="b s" onclick="geser(${k},1)" title="Geser ke kanan">›</button>
- <button class="b s" onclick="isiStd(${k})">Isi standar…</button><button class="b s" onclick="tambahKar(${k})">+ Karyawan</button><button class="b s r" onclick="hapusBlok(${k})">Hapus blok</button></div>`).join(''):'<div class="mu" style="padding:10px 0">Belum ada blok. Tambahkan blok jabatan atau ambil karyawan dari Master Karyawan.</div>'}
+ <button class="b s" onclick="isiStd(${k})">Isi standar…</button><button class="b s" onclick="tambahKar(${k})">+ Karyawan</button><button class="b s" onclick="tambahKosong(${k})" title="Tambah kolom tanpa nama (bisa diisi nanti / dibiarkan kosong)">+ Kolom kosong</button><button class="b s r" onclick="hapusBlok(${k})">Hapus blok</button></div>`).join(''):'<div class="mu" style="padding:10px 0">Belum ada blok. Tambahkan blok jabatan atau ambil karyawan dari Master Karyawan.</div>'}
 function tambahBlok(){const j=prompt('Nama jabatan untuk blok baru:');if(j===null)return;DOC.blocks.push(newBlock(j.trim(),DOC.rows.length));R();dirty()}
 function geser(k,d){const t=k+d;if(t<0||t>=DOC.blocks.length)return;[DOC.blocks[k],DOC.blocks[t]]=[DOC.blocks[t],DOC.blocks[k]];R();dirty()}
 function hapusBlok(k){const b=DOC.blocks[k];if(!confirm(`Hapus blok “${b.jabatan||'(tanpa jabatan)'}” beserta ${b.emps.length} karyawan di dalamnya dari dokumen ini?\n(Master Karyawan tidak berubah)`))return;DOC.blocks.splice(k,1);R();dirty()}
 function isiStd(k){const v=prompt('Isi SEMUA baris standar blok ini dengan level (1–5):\n(baris yang sudah terisi akan ditimpa)','4');if(v===null)return;if(!/^[1-5]$/.test(v.trim()))return alert('Isi satu angka 1–5.');DOC.blocks[k].std=DOC.rows.map(()=>v.trim());R();dirty()}
+function tambahKosong(k){DOC.blocks[k].emps.push(newEmp({nik:'m'+Date.now()+Math.random().toString(36).slice(2,5),nama:''},DOC.rows.length));R();dirty()}
 function tambahKar(k){const n=prompt('Nama karyawan:');if(!n||!n.trim())return;DOC.blocks[k].emps.push(newEmp({nik:'m'+Date.now(),nama:n.trim()},DOC.rows.length));R();dirty()}
-function hapusKar(b,e){const x=DOC.blocks[b].emps[e];if(!confirm(`Hapus kolom “${x.nama}” dari dokumen ini?\n(Master Karyawan tidak berubah; level karyawan ini ikut terhapus)`))return;DOC.blocks[b].emps.splice(e,1);R();dirty()}
+function hapusKar(b,e){const x=DOC.blocks[b].emps[e];if(!confirm(`Hapus kolom “${x.nama||'(tanpa nama)'}” dari dokumen ini?\n(Master Karyawan tidak berubah; level karyawan ini ikut terhapus)`))return;DOC.blocks[b].emps.splice(e,1);R();dirty()}
 function sinkronKar(){if(!KAR.length)return alert('Master Karyawan tidak terbaca / kosong.'+(window.KARERR?'\n'+window.KARERR:''));
  const ada=adaNik();let n=0;
  karDept(DOC.departemen).forEach(k=>{if(!ada.has(String(k.nik))){addKar(DOC.blocks,k,DOC.rows.length);n++}});
