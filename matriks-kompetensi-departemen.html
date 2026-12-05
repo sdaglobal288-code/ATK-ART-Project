@@ -45,7 +45,7 @@ select,.fi{background:var(--p2);border:1px solid var(--ln);color:var(--tx);paddi
  .noprint,.ctl,.add{display:none!important}.pwrap{overflow:visible!important;padding:0!important}
  #paper{margin:0 auto;-webkit-print-color-adjust:exact;print-color-adjust:exact}
  #paper input.c,#paper input.ket{background:transparent!important}}
-#paper td.sd{background:#99ccff}#paper td.lo{color:#be123c}@media screen{#paper td.in.lo input{color:#be123c;font-weight:700}#paper td.in.sd{background:#99ccff}}
+#paper td.nmk{position:relative;vertical-align:bottom;padding:0 0 3px}#paper td.nmk span.nmv{transform:rotate(180deg);font-size:var(--fn,11pt);margin:0 auto;font-weight:400}#paper td.sd{background:#99ccff}#paper td.lo{color:#be123c}@media screen{#paper td.in.lo input{color:#be123c;font-weight:700}#paper td.in.sd{background:#99ccff}}
 
 .bp{padding:12px 18px}.bp .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:8px 0;border-bottom:1px solid var(--ln)}.bp .row:last-child{border:0}
 .bp .row input{width:210px;padding:6px 9px}.bp .n{color:var(--mu);font-size:12px;min-width:90px}
@@ -59,11 +59,12 @@ select,.fi{background:var(--p2);border:1px solid var(--ln);color:var(--tx);paddi
 
 <div id="formView" style="display:none">
 <div class="w noprint"><div class="bar"><button class="b s" onclick="kembali()">← Daftar</button><span class="chip" id="chip"></span>
-<button class="b" onclick="simpan()">Simpan</button><button class="b s" onclick="cetak()">Cetak</button><span class="mu" style="margin-left:6px">Layar <select id="zl" onchange="setZL(this.value)"><option value="0.5">50%</option><option value="0.75">75%</option><option value="1" selected>100%</option><option value="1.25">125%</option><option value="1.5">150%</option><option value="2">200%</option></select> Skala cetak <select id="zp" onchange="setZP(this.value)"><option value="auto">Otomatis (1 hal.)</option><option value="1">100%</option><option value="0.9">90%</option><option value="0.8">80%</option><option value="0.7">70%</option><option value="0.6">60%</option><option value="0.5">50%</option><option value="0.4">40%</option></select></span><button class="b s" onclick="ekspor()">Unduh Excel</button><button class="b s" onclick="riwayat()">Riwayat</button><button class="b s r" onclick="hapus()">Hapus dokumen</button><span id="msg"></span></div>
+<button class="b" onclick="simpan()">Simpan</button><button class="b s" onclick="cetak()">Cetak</button><button class="b s" onclick="lyToggle()">Atur Ukuran</button><button class="b s" onclick="ekspor()">Unduh Excel</button><button class="b s" onclick="riwayat()">Riwayat</button><button class="b s r" onclick="hapus()">Hapus dokumen</button><span id="msg"></span></div>
 <div class="mu">Isi kolom <b>Standart</b> (level yang dibutuhkan jabatan) dan level tiap karyawan dengan angka <b>1–5</b>: 5 Expert / Pembimbing · 4 Professional / Improv · 3 Proficiant / Meny. Masalah · 2 Leaner / Pelaksana · 1 Novice / Pemahaman. Angka karyawan di bawah standar tampil merah di layar.</div></div>
 <div class="card noprint bp"><b style="font-size:13px">Blok jabatan</b> <span class="mu">(tiap blok = satu kolom Standart + karyawan berjabatan itu)</span><div id="bpl"></div><div style="margin-top:8px"><button class="b s" onclick="tambahBlok()">+ Blok jabatan</button></div></div>
+<div class="card noprint" id="lyPanel" style="display:none;padding:14px 18px"></div>
 <div class="pwrap"><div id="paper"></div></div>
-<div class="w noprint"><div class="add"><a href="#" onclick="bukaPilih();return false">☑ Pilih kompetensi (dari Master)</a><a href="#" onclick="tambahBaris();return false">+ Tambah kompetensi manual</a><a href="#" onclick="bukaKar();return false">👥 Pilih karyawan (dari Master Karyawan)</a><a href="#" onclick="sinkronKar();return false">⟳ Tambah semua karyawan aktif departemen ini</a></div></div>
+<div class="w noprint"><div class="add"><a href="#" onclick="bukaPilih();return false">☑ Pilih kompetensi (dari Master)</a><a href="#" onclick="tambahBaris();return false">+ Tambah kompetensi manual</a></div></div>
 <div class="hist noprint" id="hist"></div></div>
 
 <div class="ov noprint" id="mb"><div class="mbx"><h3>Dokumen baru</h3>
@@ -99,6 +100,7 @@ const pct=(x,d)=>(x*100).toFixed(d).replace('.',',')+'%';
 
 // ---------- muat & daftar ----------
 async function muat(){
+ await lyMuat();
  try{const m=await supabaseClient.from('master_kompetensi').select('*').order('urutan',{ascending:true});MASTER=m.error?[]:(m.data||[])}catch(e){MASTER=[]}
  try{const d=await supabaseClient.from('master_departemen').select('nama_departemen').order('kode_departemen',{ascending:true});DEPS=d.error?[]:(d.data||[]).map(x=>x.nama_departemen).filter(Boolean)}catch(e){DEPS=[]}
  try{KAR=[];for(let p=0;;p+=1000){const k=await supabaseClient.from('master_karyawan').select('*').order('tanggal_masuk',{ascending:true,nullsFirst:false}).range(p,p+999);if(k.error){window.KARERR=k.error.message;console.error(k.error);break}KAR.push(...(k.data||[]));if(!k.data||k.data.length<1000)break}}catch(e){}
@@ -207,29 +209,29 @@ function R(){
  panel();
  const B=DOC.blocks,used=B.reduce((a,b)=>a+1+b.emps.length,0),NC=Math.max(19,used),S=sortRows(),NR=Math.max(30,S.length);
  const slots=[];B.forEach((b,k)=>{slots.push({t:'s',k});b.emps.forEach((e,j)=>slots.push({t:'e',k,j}))});while(slots.length<NC)slots.push({t:'x'});
- const col=w=>`<col style="width:${w}px">`,widths=Array.from({length:NC},(_,c)=>Math.round((DW[c]||5.2)*7));
- const cg0=col(32)+col(347)+widths.map(col).join('')+col(60),cg=cg0+col(26);
+ const col=w=>`<col style="width:${w}px">`,widths=Array.from({length:NC},(_,c)=>LY.cD||Math.round((DW[c]||5.2)*7));
+ const cg0=col(LY.cA)+col(LY.cB)+widths.map(col).join('')+col(LY.cP),cg=cg0+col(LY.cX);
  let h=`<table class="xl" style="--ih:15px"><colgroup>${cg0}</colgroup>`;
- h+=`<tr style="height:45pt"><td colspan="2" class="mb" style="vertical-align:bottom;padding:0 3px"><img src="images/logo-sda-global.png" alt="" style="display:block;height:26pt"><b style="font-size:12pt">PT. SDA GLOBAL</b></td><td colspan="2" class="mb" style="border-right:0"></td><td colspan="${NC-3}" class="bo mb" style="border-left:0;font-size:12pt;text-align:left">MATRIKS KOMPETENSI</td><td colspan="2" class="bo mb" style="text-align:right;vertical-align:top;font-size:11pt">FHCS – 018</td></tr>`;
+ h+=`<tr style="height:${LY.h_logo}pt"><td colspan="2" class="mb" style="vertical-align:bottom;padding:0 3px"><img src="images/logo-sda-global.png" alt="" style="display:block;height:26pt"><b style="font-size:var(--fj)">PT. SDA GLOBAL</b></td><td colspan="2" class="mb" style="border-right:0"></td><td colspan="${NC-3}" class="bo mb" style="border-left:0;font-size:var(--fj);text-align:left">MATRIKS KOMPETENSI</td><td colspan="2" class="bo mb" style="text-align:right;vertical-align:top;font-size:11pt">FHCS – 018</td></tr>`;
  const hd=B.map(b=>`<td colspan="${1+b.emps.length}" class="c bo" style="font-size:9pt">${esc(b.jabatan)}</td>`);for(let c=used;c<NC;c++)hd.push('<td></td>');
- h+=`<tr style="height:18pt"><td colspan="2" class="bo mt">Jabatan</td>${hd.join('')}<td rowspan="${4+NR}" class="rot c bo gl" style="border-right:2px solid #000"><span>Prosentase kemampuan yang dimiliki departemen</span></td></tr>`;
- const names=slots.map(s=>s.t=='s'?`<td rowspan="3" class="rot c bo sd"><span>Standart</span></td>`:s.t=='e'?`<td rowspan="3" class="rot" title="${esc(B[s.k].emps[s.j].nama)}"><span class="ctl" style="writing-mode:horizontal-tb;margin:0 auto 2px;font-size:10px" onclick="hapusKar(${s.k},${s.j})" title="Hapus kolom ${esc(B[s.k].emps[s.j].nama)}">✕</span><span>${esc(B[s.k].emps[s.j].nama)}</span></td>`:'<td rowspan="3"></td>').join('');
- h+=`<tr style="height:21pt"><td colspan="2" class="bo">Departement : ${esc(DOC.departemen)}</td>${names}</tr>`;
- h+=`<tr style="height:21.95pt"><td colspan="2" class="bo">Periode : <input class="c pr" style="display:inline-block;width:170px;text-align:left" value="${esc(DOC.periode)}" onchange="DOC.periode=this.value;$('chip').textContent=DOC.departemen+' · '+this.value;dirty()"></td></tr>`;
- h+=`<tr style="height:21pt"><td class="c bo">NO</td><td class="c bo">Kompetensi yang diperlukan</td></tr>`;
+ h+=`<tr style="height:${LY.h_jab}pt"><td colspan="2" class="bo mt">Jabatan</td>${hd.join('')}<td rowspan="${4+NR}" class="rot c bo gl" style="border-right:2px solid #000"><span>Prosentase kemampuan yang dimiliki departemen</span></td></tr>`;
+ const names=slots.map(s=>s.t=='s'?`<td rowspan="3" class="rot c bo sd"><span>Standart</span></td>`:s.t=='e'?`<td rowspan="3" class="rot nmk" title="${esc(B[s.k].emps[s.j].nama)}"><span class="ctl" style="position:absolute;top:1px;left:0;right:0;text-align:center;writing-mode:horizontal-tb;margin:0" onclick="hapusKar(${s.k},${s.j})" title="Hapus kolom ${esc(B[s.k].emps[s.j].nama)}">✕</span><span class="nmv">${esc(B[s.k].emps[s.j].nama)}</span></td>`:'<td rowspan="3"></td>').join('');
+ h+=`<tr style="height:${LY.h_dep}pt"><td colspan="2" class="bo">Departement : ${esc(DOC.departemen)}</td>${names}</tr>`;
+ h+=`<tr style="height:${LY.h_per}pt"><td colspan="2" class="bo">Periode : <input class="c pr" style="display:inline-block;width:170px;text-align:left" value="${esc(DOC.periode)}" onchange="DOC.periode=this.value;$('chip').textContent=DOC.departemen+' · '+this.value;dirty()"></td></tr>`;
+ h+=`<tr style="height:${LY.h_no}pt"><td class="c bo">NO</td><td class="c bo">Kompetensi yang diperlukan</td></tr>`;
  for(let d=0;d<NR;d++){const it=S[d],r=it&&it.r,i=it&&it.i;
-  h+=`<tr style="height:12.75pt"><td class="c">${d+1}</td><td class="nm"${r?` title="${esc(r.nama)}"`:''}>${r?esc(r.nama)+` <span class="ctl" onclick="hapusBaris(${i})" title="Hapus baris ini">✕</span>`:''}</td>`;
+  h+=`<tr style="height:${LY.h_row}pt"><td class="c">${d+1}</td><td class="nm"${r?` title="${esc(r.nama)}"`:''}>${r?esc(r.nama)+` <span class="ctl" onclick="hapusBaris(${i})" title="Hapus baris ini">✕</span>`:''}</td>`;
   slots.forEach((s,c)=>{
    if(s.t=='s')h+=r?`<td class="in n sd bo"><input class="c" maxlength="1" inputmode="numeric" data-d="${d}" data-c="${c}" data-k="${s.k}" data-i="${i}" value="${esc(B[s.k].std[i]||'')}" oninput="setS(${s.k},${i},this)" onkeydown="nav(event,${d},this)"></td>`:'<td class="sd"></td>';
    else if(s.t=='e')h+=r?`<td class="in n" id="ce-${s.k}-${s.j}-${i}"><input class="c" maxlength="1" inputmode="numeric" data-d="${d}" data-c="${c}" data-k="${s.k}" data-j="${s.j}" data-i="${i}" value="${esc(B[s.k].emps[s.j].v[i]||'')}" oninput="setE(${s.k},${s.j},${i},this)" onkeydown="nav(event,${d},this)"></td>`:'<td></td>';
    else h+='<td></td>'});
   h+='</tr>'}
- h+=`<tr style="height:12.75pt"><td colspan="2" class="mt">Nilai</td>${slots.map(s=>s.t=='s'?`<td class="c bo sd mt" id="ns-${s.k}"></td>`:s.t=='e'?`<td class="c bo mt" id="ne-${s.k}-${s.j}"></td>`:'<td class="mt"></td>').join('')}<td rowspan="2" class="c bo mt gl" id="dp" style="border-right:2px solid #000"></td></tr>`;
- h+=`<tr style="height:12.75pt"><td colspan="2">Presentase</td>${slots.map(s=>s.t=='e'?`<td class="c" id="pe-${s.k}-${s.j}"></td>`:'<td></td>').join('')}</tr></table>`;
+ h+=`<tr style="height:${LY.h_nilai}pt"><td colspan="2" class="mt">Nilai</td>${slots.map(s=>s.t=='s'?`<td class="c bo sd mt" id="ns-${s.k}"></td>`:s.t=='e'?`<td class="c bo mt" id="ne-${s.k}-${s.j}"></td>`:'<td class="mt"></td>').join('')}<td rowspan="2" class="c bo mt gl" id="dp" style="border-right:2px solid #000"></td></tr>`;
+ h+=`<tr style="height:${LY.h_nilai}pt"><td colspan="2">Presentase</td>${slots.map(s=>s.t=='e'?`<td class="c" id="pe-${s.k}-${s.j}"></td>`:'<td></td>').join('')}</tr></table>`;
  const mid=NC-5,LG=[['Expert / Pembimbing',5],['Professional / Improv',4],['Proficiant / Meny. Masalah',3],['Leaner / Pelaksana',2],['Novice / Pemahaman',1]];
  const tx=(ht,t,lg)=>`<tr style="height:${ht}pt"><td class="nb"></td><td colspan="${1+mid}" class="nb" style="text-align:left">${t}</td>${lg?`<td colspan="5" class="bo" style="text-align:left">${lg[0]}</td><td class="c" style="border-left:0">${lg[1]}</td>`:'<td colspan="6" class="nb"></td>'}<td class="nb"></td></tr>`;
- h+=`<table class="xl2"><colgroup>${cg}</colgroup>`+tx(12.75,'Keterangan :')+tx(12.75,`<input class="ket" value="${esc(DOC.ket||'')}" oninput="DOC.ket=this.value;dirty()" placeholder="(opsional)">`,LG[0])+tx(12.75,'Distribusi :',LG[1])+tx(12.75,'1.  HCS Dept. (Asli)',LG[2])+tx(12.75,'2.  Dept. terkait (Copy)',LG[3])+tx(12.75,'',LG[4])+tx(12.75,'')+
-  `<tr style="height:15pt"><td colspan="7" class="ft">Revisi      : ${REVISI}</td><td colspan="${NC-4}" class="ft">Hal 1 dari 1 </td><td class="nb"></td></tr><tr style="height:15pt"><td colspan="7" class="ft">Berlaku    : ${BERLAKU}</td><td colspan="${NC-4}" class="ft">NF: ${NF}</td><td class="nb"></td></tr></table>`;
+ h+=`<table class="xl2"><colgroup>${cg}</colgroup>`+tx(LY.h_ket,'Keterangan :')+tx(LY.h_ket,`<input class="ket" value="${esc(DOC.ket||'')}" oninput="DOC.ket=this.value;dirty()" placeholder="(opsional)">`,LG[0])+tx(LY.h_ket,'Distribusi :',LG[1])+tx(LY.h_ket,'1.  HCS Dept. (Asli)',LG[2])+tx(LY.h_ket,'2.  Dept. terkait (Copy)',LG[3])+tx(LY.h_ket,'',LG[4])+tx(LY.h_ket,'')+
+  `<tr style="height:${LY.h_ft}pt"><td colspan="7" class="ft">Revisi      : ${REVISI}</td><td colspan="${NC-4}" class="ft">Hal 1 dari 1 </td><td class="nb"></td></tr><tr style="height:${LY.h_ft}pt"><td colspan="7" class="ft">Berlaku    : ${BERLAKU}</td><td colspan="${NC-4}" class="ft">NF: ${NF}</td><td class="nb"></td></tr></table>`;
  $('paper').innerHTML=h;hitung();
 }
 function nav(ev,d,el){const mv={ArrowUp:[-1,0],ArrowDown:[1,0],Enter:[1,0],ArrowLeft:[0,-1],ArrowRight:[0,1]}[ev.key];if(!mv)return;
@@ -292,16 +294,38 @@ async function riwayat(){if(!ID){info('Simpan dulu untuk melihat riwayat',1);ret
   return `<div><b>${l.aksi}</b> oleh ${esc(l.oleh)} · ${l.waktu?new Date(l.waktu).toLocaleString('id-ID'):''}${ch.length?'<br>'+ch.join('<br>'):''}</div>`}).join('');hist.scrollIntoView()}
 
 // ---------- cetak ----------
-const ZK='fiso018_';let ZL=1,ZP='auto';
-try{ZL=parseFloat(localStorage.getItem(ZK+'l'))||1;ZP=localStorage.getItem(ZK+'p')||'auto'}catch(e){}
-function terapZL(){const p=$('paper');if(p)p.style.zoom=ZL==1?'':ZL;const e=$('zl');if(e)e.value=String(ZL);const q=$('zp');if(q)q.value=ZP}
-function setZL(v){ZL=parseFloat(v)||1;try{localStorage.setItem(ZK+'l',ZL)}catch(e){}terapZL()}
-function setZP(v){ZP=v;try{localStorage.setItem(ZK+'p',v)}catch(e){}}
-function cetak(){const p=$('paper');p.style.zoom=1;
- const pw=p.scrollWidth,ph=p.scrollHeight,z=ZP=='auto'?Math.min(1062/pw,722/ph,1):parseFloat(ZP);p.style.zoom=z;
- const done=()=>{terapZL();removeEventListener('afterprint',done)};addEventListener('afterprint',done);
+// ---------- Atur Ukuran Lembar (seperti Sasaran Mutu) ----------
+const LY_DEF={"cA": 32, "cB": 347, "cD": 0, "cP": 60, "cX": 26, "h_logo": 45, "h_jab": 18, "h_dep": 21, "h_per": 21.95, "h_no": 21, "h_row": 12.75, "h_nilai": 12.75, "h_ket": 12.75, "h_ft": 15, "fs_isi": 10, "fs_judul": 12, "fs_nama": 11, "skala": 0, "m_atas": 0.99, "m_kanan": 0.89, "m_bawah": 0.89, "m_kiri": 0.71};
+const LY_COL=[["cA", "NO (kolom A)", "1"], ["cB", "Kompetensi (kolom B)", "1"], ["cD", "Kolom Standart / karyawan – 0 = ikut Excel", "1"], ["cP", "Kolom Prosentase kemampuan", "1"], ["cX", "Kolom tepi kanan", "1"]],LY_ROW=[["h_logo", "Baris logo / judul"], ["h_jab", "Baris Jabatan"], ["h_dep", "Baris Departement"], ["h_per", "Baris Periode"], ["h_no", "Baris NO / Kompetensi"], ["h_row", "Baris isi kompetensi"], ["h_nilai", "Baris Nilai / Presentase"], ["h_ket", "Baris Keterangan / Distribusi"], ["h_ft", "Baris Revisi / Berlaku"]],LY_FS=[["fs_isi", "Ukuran huruf isi", "0.5"], ["fs_judul", "Ukuran huruf judul", "0.5"], ["fs_nama", "Ukuran huruf nama karyawan", "0.5"]],LY_PG={w:29.7,h:21,zmax:1};
+let LY=JSON.parse(JSON.stringify(LY_DEF)),LYID=null;const LKODE=KODE+'-LAYOUT',LSK='fiso_layout_'+KODE.replace(/\W+/g,'');
+const lyMerge=o=>{const x=JSON.parse(JSON.stringify(LY_DEF));Object.keys(x).forEach(k=>{if(o&&o[k]!==undefined&&o[k]!==null&&!isNaN(+o[k]))x[k]=+o[k]});return x};
+function lyCss(){let e=document.getElementById('lyCss');if(!e){e=document.createElement('style');e.id='lyCss';document.head.appendChild(e)}
+ e.textContent=`#paper{--fs:${LY.fs_isi}pt;--fj:${LY.fs_judul}pt;--fn:${LY.fs_nama||LY.fs_isi}pt}@media print{@page{size:A4 landscape;margin:${LY.m_atas}cm ${LY.m_kanan}cm ${LY.m_bawah}cm ${LY.m_kiri}cm}}`}
+async function lyMuat(){let o=null;try{o=JSON.parse(localStorage.getItem(LSK)||'null')}catch(e){}
+ try{const r=await supabaseClient.from('iso_isian').select('id,data').eq('form_kode',LKODE);const x=r.data&&r.data[0];if(x){LYID=x.id;o=x.data||o}}catch(e){}
+ LY=lyMerge(o);lyCss()}
+function lyToggle(){const el=$('lyPanel');if(el.style.display=='none'){lyUI();el.style.display='block'}else el.style.display='none'}
+function lyUI(){const n=(k,v,st='0.01',w=70)=>`<input type="number" step="${st}" min="0" value="${v}" style="width:${w}px;padding:5px 6px" oninput="lySet('${k}',this.value)">`;
+ const tb=(L,st)=>`<table style="margin-top:6px;border-collapse:collapse">${L.map(([k,l,s])=>`<tr><td style="padding:2px 10px 2px 0">${l}</td><td>${n(k,LY[k],s||st)}</td></tr>`).join('')}</table>`;
+ $('lyPanel').innerHTML=`<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px"><b>Atur Ukuran Lembar</b><span class="mu">Perubahan langsung terlihat di lembar. Klik “Simpan ukuran” agar berlaku untuk semua dokumen & semua pengguna.</span><span style="margin-left:auto;display:flex;gap:8px"><button class="b" onclick="lySimpan()">Simpan ukuran</button><button class="b s" onclick="lyReset()">Kembalikan ke ukuran Excel</button><button class="b s" onclick="lyToggle()">Tutup</button></span></div>
+ <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px;font-size:13px">
+ <div><b>Lebar kolom (px)</b>${tb(LY_COL,'1')}</div>
+ <div><b>Tinggi baris (pt)</b>${tb(LY_ROW,'0.01')}</div>
+ <div><b>Huruf (pt)</b>${tb(LY_FS,'0.5')}<b style="display:block;margin-top:12px">Cetak</b>${tb([['skala','Skala (%) – 0 = otomatis muat 1 halaman','1'],['m_atas','Margin atas (cm)'],['m_kanan','Margin kanan (cm)'],['m_bawah','Margin bawah (cm)'],['m_kiri','Margin kiri (cm)']],'0.1')}</div></div>
+ <div id="lyInfo" class="mu" style="margin-top:10px"></div>`;lyInfo()}
+function lyInfo(){const e=$('lyInfo'),p=$('paper');if(!e||!p)return;p.style.zoom=1;const w=p.scrollWidth,h=p.scrollHeight;p.style.zoom='';const z=lyZoom(w,h);
+ e.textContent=`Lembar ${w} × ${h} px ≈ ${(w/96*2.54).toFixed(1)} × ${(h/96*2.54).toFixed(1)} cm × skala ${(z*100).toFixed(0)}%${LY.skala>0?'':' (otomatis)'} = ${(w/96*2.54*z).toFixed(1)} × ${(h/96*2.54*z).toFixed(1)} cm di kertas (area cetak ${(LY_PG.w-LY.m_kiri-LY.m_kanan).toFixed(1)} × ${(LY_PG.h-LY.m_atas-LY.m_bawah).toFixed(1)} cm).`}
+function lyZoom(pw,ph){if(LY.skala>0)return LY.skala/100;const aw=(LY_PG.w-LY.m_kiri-LY.m_kanan)/2.54*96,ah=(LY_PG.h-LY.m_atas-LY.m_bawah)/2.54*96;return Math.min(LY_PG.zmax,aw/pw,ah/ph)}
+function lySet(k,v){v=parseFloat(v);if(!(v>=0))return;LY[k]=v;lyCss();if(DOC)R();lyInfo()}
+async function lySimpan(){try{localStorage.setItem(LSK,JSON.stringify(LY))}catch(e){}
+ try{let q;if(LYID)q=await supabaseClient.from('iso_isian').update({data:LY,updated_by:WHO,updated_at:new Date().toISOString()}).eq('id',LYID).select().single();
+  else q=await supabaseClient.from('iso_isian').insert({form_kode:LKODE,tanggal:new Date().toISOString().slice(0,10),data:LY,files:[],created_by:WHO,updated_by:WHO,updated_at:new Date().toISOString()}).select().single();
+  if(q.error)throw q.error;LYID=q.data.id;info('Ukuran tersimpan untuk semua pengguna ✓')}catch(e){info('Tersimpan di browser ini saja (gagal simpan ke server: '+(e.message||e)+')',1)}}
+function lyReset(){if(!confirm('Kembalikan semua ukuran ke ukuran Excel? (klik “Simpan ukuran” setelahnya agar berlaku permanen)'))return;LY=JSON.parse(JSON.stringify(LY_DEF));lyCss();lyUI();if(DOC)R()}
+function cetak(){const p=$('paper');p.style.zoom=1;const z=lyZoom(p.scrollWidth,p.scrollHeight);p.style.zoom=z;
+ const done=()=>{p.style.zoom='';removeEventListener('afterprint',done)};addEventListener('afterprint',done);
  window.print();setTimeout(done,1500)}
-terapZL();
+lyCss();
 
 // ---------- excel ----------
 function ekspor(){if(!DOC)return;
