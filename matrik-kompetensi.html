@@ -58,7 +58,7 @@ select,.fi{background:var(--p2);border:1px solid var(--ln);color:var(--tx);paddi
 <button class="b" onclick="simpan()">Simpan</button><button class="b s" onclick="cetak()">Cetak</button><span class="mu" style="margin-left:6px">Layar <select id="zl" onchange="setZL(this.value)"><option value="0.5">50%</option><option value="0.75">75%</option><option value="1" selected>100%</option><option value="1.25">125%</option><option value="1.5">150%</option><option value="2">200%</option></select> Skala cetak <select id="zp" onchange="setZP(this.value)"><option value="auto">Otomatis (1 hal.)</option><option value="1">100%</option><option value="0.9">90%</option><option value="0.8">80%</option><option value="0.7">70%</option><option value="0.6">60%</option><option value="0.5">50%</option><option value="0.4">40%</option></select></span><button class="b s" onclick="ekspor()">Unduh Excel</button><button class="b s" onclick="riwayat()">Riwayat</button><button class="b s r" onclick="hapus()">Hapus dokumen</button><span id="msg"></span></div>
 <div class="mu">Ketik <b>1</b>, <b>2</b> atau <b>3</b> pada kotak kuning (hapus untuk mengosongkan; panah/Enter untuk pindah sel). Kolom JUM dan baris Nilai terhitung otomatis. Pilih kompetensi yang relevan untuk departemen ini lewat “Pilih kompetensi”.</div></div>
 <div class="pwrap"><div id="paper"></div></div>
-<div class="w noprint"><div class="add"><a href="#" onclick="bukaPilih();return false">☑ Pilih kompetensi (dari Master)</a><a href="#" onclick="tambahBaris();return false">+ Tambah kompetensi manual</a><a href="#" onclick="sinkronKar();return false">⟳ Tambah karyawan baru dari Master Karyawan</a><a href="#" onclick="tambahKar();return false">+ Tambah kolom karyawan manual</a></div></div>
+<div class="w noprint"><div class="add"><a href="#" onclick="bukaPilih();return false">☑ Pilih kompetensi (dari Master)</a><a href="#" onclick="tambahBaris();return false">+ Tambah kompetensi manual</a><a href="#" onclick="bukaKar();return false">👥 Pilih karyawan (dari Master Karyawan)</a><a href="#" onclick="sinkronKar();return false">⟳ Tambah semua karyawan aktif departemen ini</a><a href="#" onclick="tambahKar();return false">+ Tambah kolom karyawan manual</a></div></div>
 <div class="hist noprint" id="hist"></div></div>
 
 <div class="ov noprint" id="mb"><div class="mbx"><h3>Dokumen baru</h3>
@@ -67,6 +67,10 @@ select,.fi{background:var(--p2);border:1px solid var(--ln);color:var(--tx);paddi
 <label class="f">Periode<input id="np" oninput="this.dataset.s=1"></label>
 <div class="mu">Karyawan aktif departemen ini diambil dari Master Karyawan. Kompetensi disalin dari dokumen terakhir departemen yang sama; bila belum ada, dimulai dari kompetensi Soft Skill. Nilai dimulai kosong.</div>
 <div class="act"><button class="b s" onclick="tutupBaru()">Batal</button><button class="b" onclick="buatDok()">Buat dokumen</button></div></div></div>
+<div class="ov noprint" id="mk"><div class="mbx kp"><h3>Pilih karyawan dari Master Karyawan</h3>
+<div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><input class="fi" id="kq" placeholder="Cari nama / NIK / jabatan…" oninput="gambarKar()" style="flex:1;min-width:200px"><label class="c" style="white-space:nowrap;align-items:center"><input type="checkbox" id="ksemua" onchange="gambarKar()" style="margin:0"> Semua departemen</label></div>
+<div id="kl" style="max-height:50vh;overflow:auto;margin-top:6px"></div>
+<div class="act"><span class="mu" id="kc" style="margin-right:auto;align-self:center"></span><button class="b s" onclick="$('mk').classList.remove('on')">Batal</button><button class="b" onclick="terapKar()">Tambahkan</button></div></div></div>
 <div class="ov noprint" id="mp"><div class="mbx kp"><h3>Pilih kompetensi untuk departemen ini</h3>
 <input class="fi" id="pq" placeholder="Cari kompetensi…" oninput="gambarPilih()" style="width:100%"><div id="pl"></div>
 <div class="act"><span class="mu" id="pc" style="margin-right:auto;align-self:center"></span><button class="b s" onclick="$('mp').classList.remove('on')">Batal</button><button class="b" onclick="terapPilih()">Terapkan</button></div></div></div>
@@ -91,7 +95,7 @@ const dirty=()=>info('Perubahan belum disimpan – klik Simpan');
 async function muat(){
  try{const m=await supabaseClient.from('master_kompetensi').select('*').order('urutan',{ascending:true});MASTER=m.error?[]:(m.data||[])}catch(e){MASTER=[]}
  try{const d=await supabaseClient.from('master_departemen').select('nama_departemen').order('kode_departemen',{ascending:true});DEPS=d.error?[]:(d.data||[]).map(x=>x.nama_departemen).filter(Boolean)}catch(e){DEPS=[]}
- try{KAR=[];for(let p=0;;p+=1000){const k=await supabaseClient.from('master_karyawan').select('nik,nama,departemen,jabatan,status').order('tanggal_masuk',{ascending:true,nullsFirst:false}).range(p,p+999);if(k.error)break;KAR.push(...(k.data||[]));if(!k.data||k.data.length<1000)break}}catch(e){}
+ try{KAR=[];for(let p=0;;p+=1000){const k=await supabaseClient.from('master_karyawan').select('*').order('tanggal_masuk',{ascending:true,nullsFirst:false}).range(p,p+999);if(k.error){window.KARERR=k.error.message;console.error(k.error);break}KAR.push(...(k.data||[]));if(!k.data||k.data.length<1000)break}}catch(e){}
  $('nd').innerHTML=DEPS.map(x=>`<option>${esc(x)}</option>`).join('')||'<option value="">(Master Departemen kosong)</option>';
  const q=await supabaseClient.from('iso_isian').select('id,tanggal,data,updated_by,updated_at').eq('form_kode',KODE).order('tanggal',{ascending:false});
  if(q.error){$('tl').innerHTML=`<tr><td style="padding:30px;text-align:center" class="mu">Gagal memuat: ${esc(q.error.message)}<br>Sudah menjalankan sql/iso_isian_schema.sql?</td></tr>`;return}
@@ -195,11 +199,26 @@ function hapusBaris(i){const r=DOC.rows[i];if(!confirm(`Hapus “${r.nama}” da
 function tambahKar(){const nama=prompt('Nama karyawan:');if(!nama||!nama.trim())return;const jab=prompt('Jabatan:','')||'';
  DOC.emps.push({nik:'m'+Date.now(),nama:nama.trim(),jabatan:jab.trim()});DOC.rows.forEach(r=>r.v.push(''));R();dirty()}
 function hapusKar(k){const e=DOC.emps[k];if(!confirm(`Hapus kolom “${e.nama}” dari dokumen ini?\n(Master Karyawan tidak berubah; nilai kolom ini ikut terhapus)`))return;DOC.emps.splice(k,1);DOC.rows.forEach(r=>r.v.splice(k,1));R();dirty()}
-function sinkronKar(){const ada=new Set(DOC.emps.map(e=>String(e.nik)));let n=0;
+function sinkronKar(){if(!KAR.length)return alert('Master Karyawan tidak terbaca / kosong.'+(window.KARERR?'\n'+window.KARERR:''));
+ const ada=adaNik();let n=0;
  karDept(DOC.departemen).forEach(k=>{if(!ada.has(String(k.nik))){DOC.emps.push(k);DOC.rows.forEach(r=>r.v.push(''));n++}});
- if(!KAR.length)return info('Master Karyawan tidak terbaca / kosong.',1);
- R();info(n?`${n} karyawan baru ditambahkan – klik Simpan`:'Semua karyawan aktif departemen ini sudah ada di lembar')}
+ if(n){R();dirty();info(n+' karyawan baru ditambahkan – klik Simpan')}
+ alert(n?n+' karyawan aktif departemen '+DOC.departemen+' ditambahkan. Klik Simpan untuk menyimpan.':'Semua karyawan aktif departemen '+DOC.departemen+' sudah ada di lembar.\nGunakan “Pilih karyawan” untuk menambah dari departemen lain.')}
 
+// ---------- pilih karyawan dari master ----------
+let KSEL=new Set();const adaNik=()=>new Set(DOC.emps.map(e=>String(e.nik)));
+function bukaKar(){if(!DOC)return;KSEL=new Set();$('kq').value='';$('ksemua').checked=false;gambarKar();$('mk').classList.add('on')}
+function gambarKar(){const q=nrm($('kq').value),all=$('ksemua').checked,ada=adaNik();
+ if(!KAR.length){$('kl').innerHTML='<div class="mu" style="padding:14px 0;color:#be123c">Master Karyawan tidak terbaca / kosong'+(window.KARERR?' ('+esc(window.KARERR)+')':'')+'. Periksa tabel master_karyawan & izin akses.</div>';$('kc').textContent='';return}
+ const L=KAR.map((k,i)=>({k,i})).filter(({k})=>nrm(k.status)!=='non aktif'&&(all||nrm(k.departemen)==nrm(DOC.departemen))&&(!q||[k.nama,k.nik,k.jabatan,k.departemen].some(v=>nrm(v).includes(q))));
+ let h='',cur=null;L.forEach(({k,i})=>{if(all&&k.departemen!==cur){cur=k.departemen;h+=`<div class="kat">${esc(cur||'-')}</div>`}
+  const sd=ada.has(String(k.nik));
+  h+=`<label class="c"${sd?' style="opacity:.5;cursor:default"':''}><input type="checkbox" ${sd?'checked disabled':(KSEL.has(i)?'checked':'')} onchange="karTog(${i},this.checked)"> <span><b>${esc(k.nama)}</b> <span class="mu">${esc(k.nik||'')} · ${esc(k.jabatan||'-')}${sd?' · sudah ada':''}</span></span></label>`});
+ $('kl').innerHTML=h||'<div class="mu" style="padding:14px 0">Tidak ada karyawan aktif yang cocok'+(all?'':' di departemen ini (centang “Semua departemen” untuk melihat departemen lain)')+'.</div>';
+ $('kc').textContent=KSEL.size+' dipilih'}
+function karTog(i,on){on?KSEL.add(i):KSEL.delete(i);$('kc').textContent=KSEL.size+' dipilih'}
+function terapKar(){const ada=adaNik();let n=0;[...KSEL].sort((a,b)=>a-b).forEach(i=>{const k=KAR[i];if(!k||ada.has(String(k.nik)))return;DOC.emps.push({nik:k.nik,nama:k.nama,jabatan:k.jabatan||''});DOC.rows.forEach(r=>r.v.push(''));n++});
+ $('mk').classList.remove('on');if(!n)return;R();dirty();info(n+' karyawan ditambahkan – klik Simpan')}
 // ---------- pilih kompetensi ----------
 let PSEL=new Set();const kk=(k,n)=>nrm(k)+'|'+nrm(n);
 function bukaPilih(){PSEL=new Set(DOC.rows.map(r=>kk(r.kat,r.nama)));$('pq').value='';gambarPilih();$('mp').classList.add('on')}
