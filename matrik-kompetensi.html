@@ -110,17 +110,29 @@ let M018=[];
 function doc018(dep,tahun,periode){const L=M018.filter(r=>r.data&&nrm(r.data.departemen)==nrm(dep)&&(r.data.rows||[]).length);
  const pick=f=>L.filter(f).sort((a,b)=>String(b.updated_at||'').localeCompare(String(a.updated_at||'')))[0];
  return pick(r=>String(r.data.tahun)==String(tahun)&&nrm(r.data.periode)==nrm(periode))||pick(r=>String(r.data.tahun)==String(tahun))||pick(()=>true)||null}
+const emp018=m=>{const o=[];(m.data.blocks||[]).forEach(b=>(b.emps||[]).forEach(e=>{if(String(e.nama||'').trim())o.push({nik:e.nik,nama:String(e.nama).trim(),jabatan:b.jabatan||''})}));return o};
+const samaEmp=(a,b)=>(a.nik!==undefined&&a.nik!==''&&String(a.nik)==String(b.nik))||nrm(a.nama)==nrm(b.nama);
+function susunEmp(srcE,hapus){const old=DOC.emps,used=new Set(),list=[];
+ srcE.forEach(s=>{const oi=old.findIndex((e,i)=>!used.has(i)&&samaEmp(e,s));if(oi>=0)used.add(oi);list.push({e:oi>=0?{...old[oi],jabatan:s.jabatan}:{nik:s.nik,nama:s.nama,jabatan:s.jabatan},oi})});
+ let buang=0;old.forEach((e,i)=>{if(used.has(i))return;const isi=DOC.rows.some(r=>(r.v||[])[i]);if(hapus&&!isi){buang++;return}list.push({e,oi:i})});
+ const tambah=list.filter(x=>x.oi<0).length,sebelum=JSON.stringify(old);
+ DOC.rows.forEach(r=>{r.v=list.map(x=>x.oi>=0?(r.v[x.oi]||''):'')});DOC.emps=list.map(x=>x.e);
+ return {tambah,buang,ubah:sebelum!==JSON.stringify(DOC.emps)}}
 function samakan018(auto){if(!DOC)return;const m=doc018(DOC.departemen,DOC.tahun,DOC.periode);
  if(!m){if(!auto)alert('Belum ada dokumen Matriks Kompetensi (FHCS 018) untuk departemen '+DOC.departemen+'.\nBuat dulu di menu Matriks Kompetensi (FHCS 018).');return 0}
  const src=m.data.rows.filter(r=>r&&String(r.nama||'').trim()),key=r=>kk(r.kat,r.nama),inSrc=new Set(src.map(key)),ada=new Set(DOC.rows.map(key));
- const tambah=src.filter(r=>!ada.has(key(r))),lebih=DOC.rows.filter(r=>!inSrc.has(key(r)));
- if(auto){if(!tambah.length)return 0;tambah.forEach(r=>DOC.rows.push(newRow(r.kat,r.nama,DOC.emps.length)));R();dirty();info(tambah.length+' kompetensi baru diambil dari Matriks Kompetensi (FHCS 018) – klik Simpan');return tambah.length}
+ const tambah=src.filter(r=>!ada.has(key(r))),lebih=DOC.rows.filter(r=>!inSrc.has(key(r))),srcE=emp018(m);
  const kosong=lebih.filter(r=>!(r.v||[]).some(x=>x)),terisi=lebih.length-kosong.length;
- if(!tambah.length&&!lebih.length)return alert('Daftar kompetensi sudah sama dengan Matriks Kompetensi (FHCS 018).');
- if(!confirm(`Samakan dengan Matriks Kompetensi (FHCS 018) · ${m.data.periode}?\n\n+ ${tambah.length} kompetensi ditambahkan\n− ${kosong.length} kompetensi yang tidak ada di FHCS 018 dihapus (masih kosong)`+(terisi?`\n• ${terisi} kompetensi lain dipertahankan karena sudah berisi nilai`:'')))return;
- DOC.rows=DOC.rows.filter(r=>inSrc.has(key(r))||(r.v||[]).some(x=>x));tambah.forEach(r=>DOC.rows.push(newRow(r.kat,r.nama,DOC.emps.length)));
- const o=new Map(src.map((r,i)=>[key(r),i]));DOC.rows.sort((a,b)=>(o.has(key(a))?o.get(key(a)):1e6)-(o.has(key(b))?o.get(key(b)):1e6));
- R();dirty();info('Kompetensi disamakan dengan FHCS 018 – klik Simpan')}
+ if(!auto){const eOld=DOC.emps.filter(e=>!srcE.some(s=>samaEmp(e,s)));const eKosong=eOld.filter(e=>!DOC.rows.some(r=>(r.v||[])[DOC.emps.indexOf(e)])).length;
+  const eTambah=srcE.filter(s=>!DOC.emps.some(e=>samaEmp(e,s))).length;
+  if(!tambah.length&&!lebih.length&&!eTambah&&!eOld.length&&JSON.stringify(DOC.emps.map(e=>[e.nama,e.jabatan]))==JSON.stringify(srcE.map(e=>[e.nama,e.jabatan])))return alert('Kompetensi, nama, dan jabatan sudah sama dengan Matriks Kompetensi (FHCS 018).');
+  if(!confirm(`Samakan dengan Matriks Kompetensi (FHCS 018) · ${m.data.periode}?\n\nKompetensi: +${tambah.length} ditambahkan, −${kosong.length} dihapus (tidak ada di FHCS 018 & masih kosong)`+(terisi?`, ${terisi} dipertahankan karena sudah berisi nilai`:'')+`\nKaryawan: +${eTambah} ditambahkan, −${eKosong} dihapus (tidak ada di FHCS 018 & masih kosong)`+(eOld.length-eKosong?`, ${eOld.length-eKosong} dipertahankan karena sudah berisi nilai`:'')+`\nUrutan dan jabatan karyawan mengikuti FHCS 018.`))return;
+  DOC.rows=DOC.rows.filter(r=>inSrc.has(key(r))||(r.v||[]).some(x=>x))}
+ tambah.forEach(r=>DOC.rows.push(newRow(r.kat,r.nama,DOC.emps.length)));
+ const o=new Map(src.map((r,i)=>[key(r),i]));if(!auto)DOC.rows.sort((a,b)=>(o.has(key(a))?o.get(key(a)):1e6)-(o.has(key(b))?o.get(key(b)):1e6));
+ const E=susunEmp(srcE,!auto);
+ if(!tambah.length&&!E.tambah&&!E.ubah&&!E.buang&&auto)return 0;
+ R();dirty();info(auto?`Disesuaikan dengan Matriks Kompetensi (FHCS 018): +${tambah.length} kompetensi, +${E.tambah} karyawan, urutan & jabatan mengikuti 018 – klik Simpan`:'Disamakan dengan FHCS 018 – klik Simpan');return 1}
 function isiFilter(){const p=$('lt').value,ys=[...new Set(ALLD.map(yrOf))].sort().reverse();
  $('lt').innerHTML='<option value="">Semua tahun</option>'+ys.map(y=>`<option ${y==p?'selected':''}>${y}</option>`).join('');
  const pd=$('ld').value,ds=[...new Set(ALLD.map(r=>r.data.departemen))].sort();
@@ -150,7 +162,7 @@ function kompList(){
 const newRow=(kat,nama,n)=>({kat,nama,v:Array(n).fill('')});
 const karDept=dep=>KAR.filter(k=>nrm(k.departemen)==nrm(dep)&&nrm(k.status)!=='non aktif').map(k=>({nik:k.nik,nama:k.nama,jabatan:k.jabatan||''}));
 function draft(dep,tahun,periode){
- const emps=karDept(dep),last=ALLD.filter(r=>nrm(r.data.departemen)==nrm(dep)).sort((a,b)=>String(b.tanggal).localeCompare(String(a.tanggal))||String(b.updated_at).localeCompare(String(a.updated_at)))[0];
+ const m18x=doc018(dep,tahun,periode),emps=m18x&&emp018(m18x).length?emp018(m18x):karDept(dep),last=ALLD.filter(r=>nrm(r.data.departemen)==nrm(dep)).sort((a,b)=>String(b.tanggal).localeCompare(String(a.tanggal))||String(b.updated_at).localeCompare(String(a.updated_at)))[0];
  const m18=doc018(dep,tahun,periode),rows=m18?m18.data.rows.filter(r=>r&&String(r.nama||'').trim()).map(r=>newRow(r.kat,r.nama,emps.length)):last?last.data.rows.map(r=>newRow(r.kat,r.nama,emps.length)):kompList().filter(k=>katRank(k[0])==0).map(k=>newRow(k[0],k[1],emps.length));
  return {tahun,periode,departemen:dep,emps,rows,ket:'',dibuat:WHO};
 }
