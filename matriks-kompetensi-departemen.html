@@ -243,7 +243,7 @@ function setE(k,j,i,el){DOC.blocks[k].emps[j].v[i]=lv(el);hitung();dirty()}
 function hitung(){let s=0,n=0;
  DOC.blocks.forEach((b,k)=>{const st=b.std.reduce((a,v)=>a+(+v||0),0);const e0=$('ns-'+k);if(e0)e0.textContent=st;
   b.emps.forEach((e,j)=>{const nl=e.v.reduce((a,v)=>a+(+v||0),0);$('ne-'+k+'-'+j).textContent=nl;
-   const pe=$('pe-'+k+'-'+j);if(st>0){const p=nl/st;pe.textContent=pct(p,0);s+=p;n++}else pe.textContent='';
+   const pe=$('pe-'+k+'-'+j),ada=!!String(e.nama||'').trim()||nl>0;if(st>0&&ada){const p=nl/st;pe.textContent=pct(p,0);s+=p;n++}else pe.textContent='';
    e.v.forEach((v,i)=>{const c=$(`ce-${k}-${j}-${i}`);if(c)c.classList.toggle('lo',!!v&&!!b.std[i]&&+v<+b.std[i])})})});
  const dp=$('dp');if(dp)dp.textContent=n?pct(s/n,2):''}
 
@@ -352,7 +352,7 @@ function ekspor(){if(!DOC)return;
   b.emps.forEach((e,j)=>{const cc=c+1+j,nl=rows.reduce((a,{i})=>a+(+e.v[i]||0),0);
    setF(nilR,cc,`SUM(${col(cc)}${first+1}:${col(cc)}${last+1})`,nl);
    setF(presR,cc,`IFERROR(${col(cc)}${nilR+1}/$${col(c)}$${nilR+1},0)`,st>0?nl/st:0,'0%');
-   if(st>0){prCells.push(col(cc)+(presR+1));sPres+=nl/st;nPres++}})});
+   if(st>0&&(String(e.nama||'').trim()||nl>0)){prCells.push(col(cc)+(presR+1));sPres+=nl/st;nPres++}})});
  if(prCells.length)setF(nilR,DP,`IFERROR(AVERAGE(${prCells.join(',')}),0)`,nPres?sPres/nPres:0,'0.0%');
  ws['!merges']=merges;ws['!cols']=[{wch:4.56},{wch:49.56},...Array.from({length:ncol},(_,c)=>({wch:DW[c]||5.2})),{wch:8.56}];ws['!rows']=[45,18,21,21.95,21,...rows.map(()=>12.75),12.75,12.75].map(h=>({hpt:h}));ws['!margins']={left:.28,right:.35,top:.39,bottom:.35,header:.51,footer:.51};
  const wb=X.book_new();X.book_append_sheet(wb,ws,String(DOC.departemen).replace(/[\\\/?*\[\]:]/g,' ').slice(0,31)||'Matriks');

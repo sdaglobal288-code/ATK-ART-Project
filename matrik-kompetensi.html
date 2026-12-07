@@ -59,7 +59,7 @@ select,.fi{background:var(--p2);border:1px solid var(--ln);color:var(--tx);paddi
 <div class="mu">Ketik <b>1</b>, <b>2</b> atau <b>3</b> pada kotak kuning (hapus untuk mengosongkan; panah/Enter untuk pindah sel). Kolom JUM dan baris Nilai terhitung otomatis. Pilih kompetensi yang relevan untuk departemen ini lewat “Pilih kompetensi”.</div></div>
 <div class="card noprint" id="lyPanel" style="display:none;padding:14px 18px"></div>
 <div class="pwrap"><div id="paper"></div></div>
-<div class="w noprint"><div class="add"><a href="#" onclick="bukaPilih();return false">☑ Pilih kompetensi (dari Master)</a><a href="#" onclick="tambahBaris();return false">+ Tambah kompetensi manual</a><a href="#" onclick="tambahKar();return false">+ Tambah kolom karyawan manual</a></div></div>
+<div class="w noprint"><div class="add"><a href="#" onclick="samakan018();return false">⟳ Samakan dengan Matriks Kompetensi (FHCS 018)</a><a href="#" onclick="bukaPilih();return false">☑ Pilih kompetensi (dari Master)</a><a href="#" onclick="tambahBaris();return false">+ Tambah kompetensi manual</a><a href="#" onclick="tambahKar();return false">+ Tambah kolom karyawan manual</a></div></div>
 <div class="hist noprint" id="hist"></div></div>
 
 <div class="ov noprint" id="mb"><div class="mbx"><h3>Dokumen baru</h3>
@@ -101,8 +101,26 @@ async function muat(){
  $('nd').innerHTML=DEPS.map(x=>`<option>${esc(x)}</option>`).join('')||'<option value="">(Master Departemen kosong)</option>';
  const q=await supabaseClient.from('iso_isian').select('id,tanggal,data,updated_by,updated_at').eq('form_kode',KODE).order('tanggal',{ascending:false});
  if(q.error){$('tl').innerHTML=`<tr><td style="padding:30px;text-align:center" class="mu">Gagal memuat: ${esc(q.error.message)}<br>Sudah menjalankan sql/iso_isian_schema.sql?</td></tr>`;return}
- ALLD=q.data||[];isiFilter();gambarList();
+ ALLD=q.data||[];
+ try{const m=await supabaseClient.from('iso_isian').select('id,tanggal,data,updated_at').eq('form_kode','FHCS 018').order('tanggal',{ascending:false});M018=m.error?[]:(m.data||[])}catch(e){M018=[]}
+ isiFilter();gambarList();
 }
+// ---------- kompetensi diambil dari Matriks Kompetensi (FHCS 018) ----------
+let M018=[];
+function doc018(dep,tahun,periode){const L=M018.filter(r=>r.data&&nrm(r.data.departemen)==nrm(dep)&&(r.data.rows||[]).length);
+ const pick=f=>L.filter(f).sort((a,b)=>String(b.updated_at||'').localeCompare(String(a.updated_at||'')))[0];
+ return pick(r=>String(r.data.tahun)==String(tahun)&&nrm(r.data.periode)==nrm(periode))||pick(r=>String(r.data.tahun)==String(tahun))||pick(()=>true)||null}
+function samakan018(auto){if(!DOC)return;const m=doc018(DOC.departemen,DOC.tahun,DOC.periode);
+ if(!m){if(!auto)alert('Belum ada dokumen Matriks Kompetensi (FHCS 018) untuk departemen '+DOC.departemen+'.\nBuat dulu di menu Matriks Kompetensi (FHCS 018).');return 0}
+ const src=m.data.rows.filter(r=>r&&String(r.nama||'').trim()),key=r=>kk(r.kat,r.nama),inSrc=new Set(src.map(key)),ada=new Set(DOC.rows.map(key));
+ const tambah=src.filter(r=>!ada.has(key(r))),lebih=DOC.rows.filter(r=>!inSrc.has(key(r)));
+ if(auto){if(!tambah.length)return 0;tambah.forEach(r=>DOC.rows.push(newRow(r.kat,r.nama,DOC.emps.length)));R();dirty();info(tambah.length+' kompetensi baru diambil dari Matriks Kompetensi (FHCS 018) – klik Simpan');return tambah.length}
+ const kosong=lebih.filter(r=>!(r.v||[]).some(x=>x)),terisi=lebih.length-kosong.length;
+ if(!tambah.length&&!lebih.length)return alert('Daftar kompetensi sudah sama dengan Matriks Kompetensi (FHCS 018).');
+ if(!confirm(`Samakan dengan Matriks Kompetensi (FHCS 018) · ${m.data.periode}?\n\n+ ${tambah.length} kompetensi ditambahkan\n− ${kosong.length} kompetensi yang tidak ada di FHCS 018 dihapus (masih kosong)`+(terisi?`\n• ${terisi} kompetensi lain dipertahankan karena sudah berisi nilai`:'')))return;
+ DOC.rows=DOC.rows.filter(r=>inSrc.has(key(r))||(r.v||[]).some(x=>x));tambah.forEach(r=>DOC.rows.push(newRow(r.kat,r.nama,DOC.emps.length)));
+ const o=new Map(src.map((r,i)=>[key(r),i]));DOC.rows.sort((a,b)=>(o.has(key(a))?o.get(key(a)):1e6)-(o.has(key(b))?o.get(key(b)):1e6));
+ R();dirty();info('Kompetensi disamakan dengan FHCS 018 – klik Simpan')}
 function isiFilter(){const p=$('lt').value,ys=[...new Set(ALLD.map(yrOf))].sort().reverse();
  $('lt').innerHTML='<option value="">Semua tahun</option>'+ys.map(y=>`<option ${y==p?'selected':''}>${y}</option>`).join('');
  const pd=$('ld').value,ds=[...new Set(ALLD.map(r=>r.data.departemen))].sort();
@@ -133,7 +151,7 @@ const newRow=(kat,nama,n)=>({kat,nama,v:Array(n).fill('')});
 const karDept=dep=>KAR.filter(k=>nrm(k.departemen)==nrm(dep)&&nrm(k.status)!=='non aktif').map(k=>({nik:k.nik,nama:k.nama,jabatan:k.jabatan||''}));
 function draft(dep,tahun,periode){
  const emps=karDept(dep),last=ALLD.filter(r=>nrm(r.data.departemen)==nrm(dep)).sort((a,b)=>String(b.tanggal).localeCompare(String(a.tanggal))||String(b.updated_at).localeCompare(String(a.updated_at)))[0];
- const rows=last?last.data.rows.map(r=>newRow(r.kat,r.nama,emps.length)):kompList().filter(k=>katRank(k[0])==0).map(k=>newRow(k[0],k[1],emps.length));
+ const m18=doc018(dep,tahun,periode),rows=m18?m18.data.rows.filter(r=>r&&String(r.nama||'').trim()).map(r=>newRow(r.kat,r.nama,emps.length)):last?last.data.rows.map(r=>newRow(r.kat,r.nama,emps.length)):kompList().filter(k=>katRank(k[0])==0).map(k=>newRow(k[0],k[1],emps.length));
  return {tahun,periode,departemen:dep,emps,rows,ket:'',dibuat:WHO};
 }
 async function buatDok(){
@@ -154,7 +172,7 @@ function bukaDoc(id,print){const r=ALLD.find(x=>x.id==id);if(!r)return;
  ID=id;DOC=JSON.parse(JSON.stringify(r.data));ORIG=JSON.stringify(DOC);
  DOC.emps=DOC.emps||[];DOC.rows.forEach(x=>{while(x.v.length<DOC.emps.length)x.v.push('')});
  $('listView').style.display='none';$('formView').style.display='block';$('hist').style.display='none';info('');
- $('chip').textContent=`${DOC.departemen} · ${DOC.periode}`;R();if(print)setTimeout(cetak,150)}
+ $('chip').textContent=`${DOC.departemen} · ${DOC.periode}`;R();if(!print)samakan018(true);if(print)setTimeout(cetak,150)}
 function kembali(){if(DOC&&JSON.stringify(DOC)!==ORIG&&!confirm('Ada perubahan yang belum disimpan. Tetap kembali ke daftar?'))return;
  DOC=null;ID=null;$('formView').style.display='none';$('listView').style.display='block';gambarList()}
 async function hapusDoc(id){ID=id;const r=ALLD.find(x=>x.id==id);DOC=r?JSON.parse(JSON.stringify(r.data)):null;await hapus()}
