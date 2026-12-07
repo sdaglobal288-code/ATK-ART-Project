@@ -56,7 +56,7 @@ select,.fi{background:var(--p2);border:1px solid var(--ln);color:var(--tx);paddi
 <div id="formView" style="display:none">
 <div class="w noprint"><div class="bar"><button class="b s" onclick="kembali()">← Daftar</button><span class="chip" id="chip"></span>
 <button class="b" onclick="simpan()">Simpan</button><button class="b s" onclick="cetak()">Cetak</button><button class="b s" onclick="lyToggle()">Atur Ukuran</button><button class="b s" onclick="ekspor()">Unduh Excel</button><button class="b s" onclick="riwayat()">Riwayat</button><button class="b s r" onclick="hapus()">Hapus dokumen</button><span id="msg"></span></div>
-<div class="mu">Ketik <b>1</b>, <b>2</b> atau <b>3</b> pada kotak kuning (hapus untuk mengosongkan; panah/Enter untuk pindah sel). Kolom JUM dan baris Nilai terhitung otomatis. Pilih kompetensi yang relevan untuk departemen ini lewat “Pilih kompetensi”.</div></div>
+<div class="mu">Ketik <b>1</b>, <b>2</b> atau <b>3</b> pada kotak kuning (hapus untuk mengosongkan; panah/Enter untuk pindah sel). Kolom JUM dan baris Nilai terhitung otomatis. Kompetensi, nama, jabatan, dan urutan diambil dari Matriks Kompetensi (FHCS 018). Nilai karyawan yang <b>di bawah standar</b> di FHCS 018 terisi otomatis: selisih 1 = PIKIR (1), selisih 2 = TINDAK (2), selisih ≥3 = URGENT (3); isian manual tidak ditimpa.</div></div>
 <div class="card noprint" id="lyPanel" style="display:none;padding:14px 18px"></div>
 <div class="pwrap"><div id="paper"></div></div>
 <div class="w noprint"><div class="add"><a href="#" onclick="samakan018();return false">⟳ Samakan dengan Matriks Kompetensi (FHCS 018)</a></div></div>
@@ -112,6 +112,17 @@ function doc018(dep,tahun,periode){const L=M018.filter(r=>r.data&&nrm(r.data.dep
  return pick(r=>String(r.data.tahun)==String(tahun)&&nrm(r.data.periode)==nrm(periode))||pick(r=>String(r.data.tahun)==String(tahun))||pick(()=>true)||null}
 const emp018=m=>{const o=[];(m.data.blocks||[]).forEach(b=>(b.emps||[]).forEach(e=>{if(String(e.nama||'').trim())o.push({nik:e.nik,nama:String(e.nama).trim(),jabatan:b.jabatan||''})}));return o};
 const samaEmp=(a,b)=>(a.nik!==undefined&&a.nik!==''&&String(a.nik)==String(b.nik))||nrm(a.nama)==nrm(b.nama);
+// Nilai karyawan di FHCS 018 yang di bawah Standart -> GAP otomatis (selisih 1 = PIKIR, 2 = TINDAK, ≥3 = URGENT).
+// Isian manual tidak pernah ditimpa; sel yang dikosongkan sendiri oleh pengguna tidak diisi ulang.
+function isiGap(D,m){D.auto=D.auto||{};let n=0;
+ const ri=new Map((m.data.rows||[]).map((r,i)=>[kk(r.kat,r.nama),i])),se=[];
+ (m.data.blocks||[]).forEach(b=>(b.emps||[]).forEach(e=>{if(String(e.nama||'').trim())se.push({e,b})}));
+ D.emps.forEach((e,j)=>{const s=se.find(x=>samaEmp(x.e,e));
+  D.rows.forEach(r=>{const i=ri.get(kk(r.kat,r.nama)),key=String(e.nik||e.nama)+'|'+kk(r.kat,r.nama);
+   let c='';if(s&&i!==undefined){const st=+s.b.std[i]||0,lv=+s.e.v[i]||0;if(st>0&&lv>0&&lv<st)c=String(Math.min(3,st-lv))}
+   const cur=(r.v||[])[j]||'',au=D.auto[key];
+   if((cur===''&&!au)||(cur!==''&&cur===au)){if(cur!==c){r.v[j]=c;n++}if(c)D.auto[key]=c;else delete D.auto[key]}})});
+ return n}
 function susunEmp(srcE,hapus){const old=DOC.emps,used=new Set(),list=[];
  srcE.forEach(s=>{const oi=old.findIndex((e,i)=>!used.has(i)&&samaEmp(e,s));if(oi>=0)used.add(oi);list.push({e:oi>=0?{...old[oi],jabatan:s.jabatan}:{nik:s.nik,nama:s.nama,jabatan:s.jabatan},oi})});
  let buang=0;old.forEach((e,i)=>{if(used.has(i))return;const isi=DOC.rows.some(r=>(r.v||[])[i]);if(hapus&&!isi){buang++;return}list.push({e,oi:i})});
@@ -125,15 +136,15 @@ function samakan018(auto){if(!DOC)return;const m=doc018(DOC.departemen,DOC.tahun
  const kosong=lebih.filter(r=>!(r.v||[]).some(x=>x)),terisi=lebih.length-kosong.length;
  if(!auto){const eOld=DOC.emps.filter(e=>!srcE.some(s=>samaEmp(e,s)));const eKosong=eOld.filter(e=>!DOC.rows.some(r=>(r.v||[])[DOC.emps.indexOf(e)])).length;
   const eTambah=srcE.filter(s=>!DOC.emps.some(e=>samaEmp(e,s))).length;
-  if(!tambah.length&&!lebih.length&&!eTambah&&!eOld.length&&JSON.stringify(DOC.emps.map(e=>[e.nama,e.jabatan]))==JSON.stringify(srcE.map(e=>[e.nama,e.jabatan])))return alert('Kompetensi, nama, dan jabatan sudah sama dengan Matriks Kompetensi (FHCS 018).');
+  if(!tambah.length&&!lebih.length&&!eTambah&&!eOld.length&&!isiGap(JSON.parse(JSON.stringify(DOC)),m)&&JSON.stringify(DOC.emps.map(e=>[e.nama,e.jabatan]))==JSON.stringify(srcE.map(e=>[e.nama,e.jabatan])))return alert('Kompetensi, nama, jabatan, dan GAP sudah sama dengan Matriks Kompetensi (FHCS 018).');
   if(!confirm(`Samakan dengan Matriks Kompetensi (FHCS 018) · ${m.data.periode}?\n\nKompetensi: +${tambah.length} ditambahkan, −${kosong.length} dihapus (tidak ada di FHCS 018 & masih kosong)`+(terisi?`, ${terisi} dipertahankan karena sudah berisi nilai`:'')+`\nKaryawan: +${eTambah} ditambahkan, −${eKosong} dihapus (tidak ada di FHCS 018 & masih kosong)`+(eOld.length-eKosong?`, ${eOld.length-eKosong} dipertahankan karena sudah berisi nilai`:'')+`\nUrutan dan jabatan karyawan mengikuti FHCS 018.`))return;
   }
  const nR=DOC.rows.length;DOC.rows=DOC.rows.filter(r=>inSrc.has(key(r))||(r.v||[]).some(x=>x));const rBuang=nR-DOC.rows.length;
  tambah.forEach(r=>DOC.rows.push(newRow(r.kat,r.nama,DOC.emps.length)));
  const o=new Map(src.map((r,i)=>[key(r),i]));if(!auto)DOC.rows.sort((a,b)=>(o.has(key(a))?o.get(key(a)):1e6)-(o.has(key(b))?o.get(key(b)):1e6));
- const E=susunEmp(srcE,true);
- if(!tambah.length&&!E.tambah&&!E.ubah&&!E.buang&&!rBuang&&auto)return 0;
- R();dirty();info(auto?`Disesuaikan dengan Matriks Kompetensi (FHCS 018): kompetensi +${tambah.length}/−${rBuang}, karyawan +${E.tambah}/−${E.buang}, urutan & jabatan mengikuti 018 – klik Simpan`:'Disamakan dengan FHCS 018 – klik Simpan');return 1}
+ const E=susunEmp(srcE,true),G=isiGap(DOC,m);
+ if(!tambah.length&&!E.tambah&&!E.ubah&&!E.buang&&!rBuang&&!G&&auto)return 0;
+ R();dirty();info(auto?`Disesuaikan dengan Matriks Kompetensi (FHCS 018): kompetensi +${tambah.length}/−${rBuang}, karyawan +${E.tambah}/−${E.buang}, urutan & jabatan mengikuti 018, ${G} sel GAP dari nilai di bawah standar – klik Simpan`:'Disamakan dengan FHCS 018 – klik Simpan');return 1}
 function isiFilter(){const p=$('lt').value,ys=[...new Set(ALLD.map(yrOf))].sort().reverse();
  $('lt').innerHTML='<option value="">Semua tahun</option>'+ys.map(y=>`<option ${y==p?'selected':''}>${y}</option>`).join('');
  const pd=$('ld').value,ds=[...new Set(ALLD.map(r=>r.data.departemen))].sort();
@@ -165,7 +176,7 @@ const karDept=dep=>KAR.filter(k=>nrm(k.departemen)==nrm(dep)&&nrm(k.status)!=='n
 function draft(dep,tahun,periode){
  const m18x=doc018(dep,tahun,periode),emps=m18x&&emp018(m18x).length?emp018(m18x):karDept(dep),last=ALLD.filter(r=>nrm(r.data.departemen)==nrm(dep)).sort((a,b)=>String(b.tanggal).localeCompare(String(a.tanggal))||String(b.updated_at).localeCompare(String(a.updated_at)))[0];
  const m18=doc018(dep,tahun,periode),rows=m18?m18.data.rows.filter(r=>r&&String(r.nama||'').trim()).map(r=>newRow(r.kat,r.nama,emps.length)):last?last.data.rows.map(r=>newRow(r.kat,r.nama,emps.length)):kompList().filter(k=>katRank(k[0])==0).map(k=>newRow(k[0],k[1],emps.length));
- return {tahun,periode,departemen:dep,emps,rows,ket:'',dibuat:WHO};
+ const d={tahun,periode,departemen:dep,emps,rows,ket:'',dibuat:WHO};if(m18x)isiGap(d,m18x);return d;
 }
 async function buatDok(){
  const dep=$('nd').value,thn=String($('nt').value).trim(),per=$('np').value.trim()||`I - ${thn}`;
