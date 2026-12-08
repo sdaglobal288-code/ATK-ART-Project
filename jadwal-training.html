@@ -50,41 +50,69 @@ select,.fi{background:var(--p2);border:1px solid var(--ln);color:var(--tx);paddi
  #paper td.in{background:transparent!important}
  body.dua .pwrap,body.dua #listView,body.dua #formView{display:none!important}
  body.dua #p2{display:flex!important;align-items:flex-start;justify-content:center}}
-#paper table{border:0}
-#memo{width:794px;box-sizing:border-box;margin:18px auto 0;background:#fff;color:#000;font:12pt 'Times New Roman',Times,serif;padding:45px 112px 40px 57px;min-height:1123px;position:relative;border:1px solid #cfd4dc}
-#memo .lg{display:block;width:250px;height:auto;margin:0 0 14px}
-#memo h2{font:700 14pt 'Times New Roman',serif;text-decoration:underline;margin:0}
-#memo .no{font-weight:700;font-size:12pt;margin:0 0 14px}
-#memo .mr{display:flex;align-items:flex-start;line-height:1.25}
-#memo .mr .l{flex:none}#memo .mr .k{flex:none;width:14px}
-#memo .mr .v{flex:1;min-width:0}
-#memo .mi,#memo .mt{display:block;width:100%;border:0;background:transparent;font:inherit;color:inherit;padding:0;margin:0;outline:none;resize:none;overflow:hidden;line-height:1.25;box-sizing:border-box;text-align:inherit}
-#memo .bd{text-align:justify}
-@media screen{#memo .mi,#memo .mt{background:#fffbe6}#memo .mi:focus,#memo .mt:focus{outline:2px solid #c98a2e}}
-#memo .sp{height:16px}
-#memo .ttd{height:70px}
-#memo .nm{text-decoration:underline;display:inline-block}
-#memo .jb{font-style:italic}
-@media print{#memo{display:none!important}
- body.memoonly #memo{display:block!important;margin:0 auto;border:0;width:210mm;min-height:297mm;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+
+#paper{width:max-content}
+#paper table.xl{border:0}
+#paper .sheet{background:#fff;margin:0 0 24px;box-shadow:0 1px 3px rgba(0,0,0,.12),0 6px 18px rgba(0,0,0,.06);border-radius:3px;position:relative}
+#paper .shl{display:flex;align-items:center;gap:10px;padding:7px 12px;background:#f4f6fa;border-bottom:1px solid #e1e5ec;border-radius:3px 3px 0 0;font:600 12.5px system-ui,sans-serif;color:#2b3442}
+#paper .shl span{font-weight:400;color:#6b7686}#paper .shl .b{margin-left:auto;font-size:12px;padding:4px 10px}
+#paper td.ed{vertical-align:top}
+#paper td.ed textarea,#paper td.ed input.ei{display:block;width:100%;border:0;background:transparent;font:inherit;font-size:var(--fs);line-height:1.25;padding:3px 5px;margin:0;outline:none;resize:none;overflow:hidden;box-sizing:border-box;white-space:pre-wrap;color:#000}
+#paper td.ed input.ei{white-space:nowrap}
+#paper td.nm{vertical-align:top;padding:3px 4px;font-size:var(--fs)}
+@media screen{#paper td.ed{background:#fffbe6}#paper td.ed:focus-within{outline:2px solid #c98a2e;outline-offset:-2px}}
+.tb2{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:10px 0 4px;padding:9px 12px;background:#fff;border:1px solid #dfe3ea;border-radius:10px}
+.tb2 .ib{font:600 13px system-ui,sans-serif;color:#1b2430;background:#fdf3dc;border-radius:999px;padding:3px 11px}
+.tb2 .mu{margin:0;flex:1;min-width:220px}
+@media print{#paper .shl{display:none!important}
+ #paper .sheet{box-shadow:none!important;border-radius:0!important;margin:0!important;break-after:page}
+ #paper .sheet:last-child{break-after:auto}
+ #paper td.ed{background:transparent!important}}
+
+#memo{margin:26px auto 0;width:794px;max-width:100%}
+#memo .mtabs{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 10px;padding:10px 12px;background:#fff;border:1px solid #dfe3ea;border-radius:10px;font:13px system-ui,sans-serif}
+#memo .mtabs .ttl{font-weight:700;margin-right:6px;color:#1b2430}
+#memo .mtabs .tb{border:1px solid #d3d8e0;background:#f7f8fa;border-radius:999px;padding:5px 12px;cursor:pointer;font:inherit;color:#334}
+#memo .mtabs .tb.mon{background:#c98a2e;border-color:#c98a2e;color:#fff;font-weight:600}
+#memo .mtabs .gap{flex:1}
+#memo .mtabs .ac{border:1px solid #d3d8e0;background:#fff;border-radius:7px;padding:5px 10px;cursor:pointer;font:inherit}
+#memo .mtabs .ac:hover{background:#f2f4f8}#memo .mtabs .ac.r{color:#b3261e}
+.mpage{width:794px;box-sizing:border-box;margin:0 auto 22px;background:#fff;color:#000;font:12pt 'Times New Roman',Times,serif;padding:45px 112px 40px 57px;min-height:1123px;position:relative;box-shadow:0 1px 3px rgba(0,0,0,.12),0 6px 18px rgba(0,0,0,.06);border-radius:3px}
+.mpage:not(.mon){display:none}
+.mpage .lg{display:block;width:250px;height:auto;margin:0 0 14px}
+.mpage h2{font:700 14pt 'Times New Roman',serif;text-decoration:underline;margin:0}
+.mpage .no{font-weight:700;font-size:12pt;margin:0 0 14px}
+.mpage .mr{display:flex;align-items:flex-start;line-height:1.25}
+.mpage .mr .l{flex:none}.mpage .mr .k{flex:none;width:14px}.mpage .mr .v{flex:1;min-width:0}
+.mpage .mi,.mpage .mt{display:block;width:100%;border:0;background:transparent;font:inherit;color:inherit;padding:0;margin:0;outline:none;resize:none;overflow:hidden;line-height:1.25;box-sizing:border-box;text-align:inherit}
+.mpage .bd{text-align:justify}
+@media screen{.mpage .mi,.mpage .mt{background:#fffbe6}.mpage .mi:focus,.mpage .mt:focus{outline:2px solid #c98a2e}}
+.mpage .sp{height:16px}.mpage .ttd{height:70px}.mpage .jb{font-style:italic}
+@media print{#memo{display:none!important;margin:0;width:auto}
+ body.memoonly #memo{display:block!important}
+ body.memoonly #memo .mtabs{display:none!important}
+ body.memoonly .mpage{display:none!important}
+ body.memoonly:not(.memoall) .mpage.mon{display:block!important;margin:0 auto;box-shadow:none;border-radius:0;width:210mm;min-height:297mm}
+ body.memoall .mpage{display:block!important;margin:0 auto;box-shadow:none;border-radius:0;width:210mm;min-height:297mm;break-after:page}
+ body.memoall .mpage:last-child{break-after:auto}
  body.memoonly #paper{display:none!important}
- #memo .mi,#memo .mt{background:transparent!important}}
+ .mpage .mi,.mpage .mt{background:transparent!important}}
 
 </style></head><body>
 <script>if(self!==top)document.documentElement.classList.add('emb')</script>
 <div id="listView" class="noprint"><div class="w"><a class="bk" href="form-iso.html">← Formulir ISO</a>
-<h1>FHCS 014 – Jadwal Training Hcs</h1>
-<div class="mu">Dokumen per periode; baris dapat ditambah sesuai kebutuhan.</div>
+<h1>FHCS 014 – Jadwal Training HCS</h1>
+<div class="mu">Jadwal training beserta lampiran undangan (Internal Memo) untuk tiap training. Maksimal 3 baris per halaman; baris berikutnya otomatis menjadi halaman (form) baru.</div>
 <div class="bar"><button class="b" onclick="bukaBaru()">+ Dokumen baru</button><span id="msgL" class="mu"></span></div>
 <div class="card"><div class="tw"><table id="tl"></table></div></div></div></div>
 
 <div id="formView" style="display:none">
 <div class="w noprint"><div class="bar"><button class="b s" onclick="kembali()">← Daftar</button><span class="chip" id="chip"></span>
 <button class="b" onclick="simpan()">Simpan</button><button class="b s" onclick="cetak()">Cetak</button><button class="b s" onclick="lyToggle()">Atur Ukuran</button><button class="b s" onclick="ekspor()">Unduh Excel</button><button class="b s" onclick="riwayat()">Riwayat</button><button class="b s r" onclick="hapus()">Hapus dokumen</button><span id="msg"></span></div>
-<div class="mu">Isi langsung pada kotak di bawah; “+ Tambah baris” untuk menambah.</div></div>
+<div class="tb2"><span class="ib" id="cnt"></span><span class="mu">Maksimal 3 baris per halaman. Bila lebih, halaman (form) baru ditambahkan otomatis dengan header, tanda tangan dan footer yang sama.</span><button class="b" onclick="tambahHal()">+ Halaman baru</button></div></div>
 <div class="card noprint" id="lyPanel" style="display:none;padding:14px 18px"></div>
 <div class="pwrap"><div id="paper"></div></div>
-<div class="w noprint"><div class="add"><a href="#" onclick="tambahBaris();return false">+ Tambah baris</a> &nbsp;·&nbsp; <label style="cursor:pointer"><input type="checkbox" id="memoOn" checked onchange="memoToggle(this.checked)"> Tampilkan lampiran undangan</label> &nbsp;·&nbsp; <a href="#" onclick="memoIsi();return false">Isi undangan dari baris jadwal pertama</a> &nbsp;·&nbsp; <a href="#" onclick="cetakMemo();return false">Cetak undangan (A4)</a></div></div>
+<div class="w noprint"><div class="add"><button class="b" onclick="tambahHal()">+ Halaman baru (3 baris)</button> <label style="cursor:pointer;margin-left:14px;font-size:13px"><input type="checkbox" id="memoOn" checked onchange="memoToggle(this.checked)"> Tampilkan lampiran undangan</label></div></div>
 <div class="hist noprint" id="hist"></div></div>
 <datalist id="dlDep"></datalist><datalist id="dlNama"></datalist>
 <div class="ov noprint" id="mb"><div class="mbx"><h3>Dokumen baru</h3>
@@ -159,81 +187,98 @@ async function riwayat(){if(!ID){info('Simpan dulu untuk melihat riwayat',1);ret
 function ekspor(){if(!DOC)return;const X=XLSX.utils,wb=X.book_new(),ws=CFG.xl(X);X.book_append_sheet(wb,ws,KODE);XLSX.writeFile(wb,KODE.replace(/\W+/g,'')+'_'+CFG.fname(DOC).replace(/[^\w-]+/g,'_')+'.xlsx')}
 
 
-const FLD=['tgl', 'topik', 'penyelenggara', 'pengajar', 'tempat', 'peserta'],HDR=['No', 'Tanggal', 'Topik', 'Penyelenggara', 'Pengajar / Pembina', 'Tempat', 'Peserta'],SG=[[5, 'Dibuat Oleh,', 'HCS Manager'], [7, 'Disetujui Oleh,', 'HCS Director']],DSP=['HCS Manager (Asli)'],EMPTY=()=>({tgl:'',topik:'',penyelenggara:'',pengajar:'',tempat:'',peserta:''});
-const CFG={
- urut:(a,b)=>String(b.data.tanggal||'').localeCompare(String(a.data.tanggal||''))||String(b.updated_at).localeCompare(String(a.updated_at)),
- cols:[['Tanggal dibuat',d=>esc(fmtTgl(d.tanggal)||'–'),160],['Periode',d=>esc(d.periode||'–')],['Jumlah jadwal',d=>String((d.rows||[]).filter(r=>r.topik||r.tgl).length),130]],
- resetBaru(){$('n_th').value='';$('n_tgl').value=hariIni()},
- baru(){return {periode:$('n_th').value.trim(),tanggal:$('n_tgl').value||hariIni(),rows:Array.from({length:4},()=>({tgl:'',topik:'',penyelenggara:'',pengajar:'',tempat:'',peserta:''})),dibuat:WHO}},
- norm(d){memoNorm(d);d.rows=d.rows||[];while(d.rows.length<4)d.rows.push(EMPTY())},
- chip:d=>'Jadwal Training '+(d.periode||fmtTgl(d.tanggal)),lbl:{periode:'Periode',tanggal:'Tanggal',tgl:'Tanggal',topik:'Topik',penyelenggara:'Penyelenggara',pengajar:'Pengajar / Pembina',tempat:'Tempat',peserta:'Peserta'},
- css:()=>`#paper{--fs:${LY.fs_isi}pt;--fj:${LY.fs_judul}pt;--fk:${LY.fs_ket}pt}@media print{@page{size:11in 8.5in;margin:${LY.m_atas}cm ${LY.m_kanan}cm ${LY.m_bawah}cm ${LY.m_kiri}cm}}`,
- zoom:(pw,ph)=>Math.min(1,(27.94-LY.m_kiri-LY.m_kanan)/2.54*96/pw,(21.59-LY.m_atas-LY.m_bawah)/2.54*96/ph),
- fname:d=>'jadwal-training_'+(d.tanggal||''),
- xl(X){const g=[[T0],[],["Periode :",DOC.periode||"",null,"Tanggal :",fmtTgl(DOC.tanggal)],[],['No',...HDR.slice(1)]];
-  DOC.rows.forEach((r,i)=>g.push([i+1+'.',...FLD.map(f=>r[f]||'')]));g.push([]);g.push(['Dibuat Oleh,',null,null,'Disetujui Oleh,']);g.push([],[],['HCS Manager',null,null,'HCS Director']);g.push([]);g.push(['Distribusi :']);DSP.forEach((t,i)=>g.push([(i+1)+'. '+t]));g.push([],['Revisi',': '+REVISI,'Hal 1 dari 1'],['Berlaku',': '+BERLAKU,'NF : '+NF]);
-  memoXl(g);const ws=X.aoa_to_sheet(g);ws['!cols']=[8,22,22,22,24,20,22].map(w=>({wch:w}));ws['!pageSetup']={orientation:'landscape',paperSize:1,fitToWidth:1,fitToHeight:1};ws['!sheetPr']={pageSetUpPr:{fitToPage:true}};return ws}
-};
-const T0="JADWAL TRAINING HCS ("+"FHCS – 014"+")";
-
-
-function R(){
- const W=['cL','cNo','cA','cB','cC','cD','cE','cF','cR'].map(k=>LY[k]),TW=W.reduce((a,b)=>a+b,0),pt=k=>`style="height:${LY[k]}pt"`;
- const inp=(v,h,cls='')=>`<input class="f ${cls}" value="${esc(v)}" ${h} style="font-size:var(--fs)">`;
- const sp=(k)=>`<tr ${pt(k)}><td colspan="9" class="nb"></td></tr>`;
- let h=`<table class="xl" style="width:${TW}px;table-layout:fixed"><colgroup>${W.map(w=>`<col style="width:${w}px">`).join('')}</colgroup>`;
- h+=`<tr ${pt('h_logo')}><td class="nb"></td><td colspan="4" class="nb" style="vertical-align:bottom;padding:0"><img src="images/logo-sda-global.png" alt="" style="display:block;width:150px;height:auto"></td><td colspan="3" class="nb bo" style="text-align:right;vertical-align:top;padding:8px 6px 0 0;font-size:var(--fk)">FHCS – 014</td><td class="nb"></td></tr>`;
- h+=`<tr style="height:16pt"><td class="nb"></td><td colspan="7" class="nb bo" style="vertical-align:top;font-size:var(--fk)">PT. SDA GLOBAL</td><td class="nb"></td></tr>`;
- h+=`<tr ${pt('h_ttl')}><td class="nb"></td><td colspan="7" class="nb bo c" style="font-size:var(--fj);vertical-align:middle">JADWAL TRAINING HCS</td><td class="nb"></td></tr>`;
- h+=sp('h_sp');
- h+=`<tr ${pt('h_hd')}><td class="nb"></td>${HDR.map(t=>`<td class="bx c bo">${t}</td>`).join('')}<td class="nb"></td></tr>`;
- DOC.rows.forEach((r,i)=>{h+=`<tr ${pt('h_row')}><td class="nb"></td><td class="bx" style="vertical-align:top;padding:2px 4px;font-size:var(--fs)">${i+1}${i?'.':''}${i>=4?`<span class="ctl noprint" style="margin-left:2px" onclick="hapusBaris(${i})" title="Hapus baris">✕</span>`:''}</td>${FLD.map(f=>`<td class="bx in" style="vertical-align:top"><textarea class="f" rows="1" oninput="setR(${i},'${f}',this.value);ta(this)" style="width:100%;height:100%;border:0;resize:none;background:transparent;font:inherit;font-size:var(--fs);padding:2px 4px;box-sizing:border-box">${esc(r[f])}</textarea></td>`).join('')}<td class="nb"></td></tr>`});
- h+=sp('h_sp');
- const cs=(a)=>a.map(([s,l,j])=>0);
- let sgr=(fn)=>{let c=[];for(let i=0;i<9;i++)c.push('<td class="nb"></td>');SG.forEach(([ix,a,b])=>c[ix]=`<td class="nb bo" colspan="2" style="vertical-align:top;white-space:nowrap">${fn(a,b)}</td>`);return c};
- const row=(fn,k)=>{let cells=[];let skip=0;for(let i=0;i<9;i++){if(skip){skip--;continue}const s=SG.find(x=>x[0]==i);if(s){cells.push(`<td colspan="2" class="nb bo" style="vertical-align:top;white-space:nowrap">${fn(s)}</td>`);skip=1}else cells.push('<td class="nb"></td>')}return `<tr ${pt(k)}>${cells.join('')}</tr>`};
- h+=row(s=>s[1],'h_sign')+row(s=>'','h_sign')+row(s=>'','h_sign')+row(s=>s[2],'h_sign')+sp('h_sp');
- h+=`<tr style="height:12pt"><td class="nb"></td><td colspan="7" class="nb" style="font-size:var(--fk)">Distribusi :</td><td class="nb"></td></tr>`;
- DSP.forEach((t,i)=>{h+=`<tr style="height:12pt"><td class="nb"></td><td colspan="7" class="nb" style="font-size:var(--fk)">${i+1}.&nbsp; ${t}</td><td class="nb"></td></tr>`});
- h+=sp('h_sp');
- const kt=`style="font-size:var(--fk)"`;
- h+=`<tr ${pt('h_ft')}><td class="nb"></td><td colspan="2" class="bx" ${kt}>Revisi</td><td colspan="2" class="bx" ${kt}>: ${REVISI}</td><td colspan="3" class="bx" ${kt}>Hal 1 dari 1</td><td class="nb"></td></tr>`;
- h+=`<tr ${pt('h_ft')}><td class="nb"></td><td colspan="2" class="bx" ${kt}>Berlaku</td><td colspan="2" class="bx" ${kt}>: ${BERLAKU}</td><td colspan="3" class="bx" ${kt}>NF : ${NF}</td><td class="nb"></td></tr></table>`;
- $('paper').innerHTML=h;RM()}
-function ta(e){}
-function tambahBaris(){DOC.rows.push(EMPTY());R();dirty()}
-function hapusBaris(i){DOC.rows.splice(i,1);R();dirty()}
-
-const MEMO_DEF={nomor:'',kepada:'',dari:'Dept. HCS',prihal:'Undangan Training',pengantar:'Terkait adanya pelatihan, maka kami mengundang untuk ikut serta dalam training yang akan diselenggarakan pada :',hari:'',waktu:'09.00 – selesai',materi:'',tempat:'',peserta:'',penutup:'Demikian atas perhatian dan kerjasamanya kami ucapkan terima kasih',kota:'Surabaya',tglSurat:'',pembuat:'Abdul Muin Faruk',jabatan:'HCS Supervisor',cc:'Arsip\nDept FAT'};
-function memoNorm(d){d.memo=Object.assign({},MEMO_DEF,{kota:'Surabaya, '+fmtTgl(hariIni())},d.memo||{});if(d.memoOn===undefined)d.memoOn=true}
+const FM={"K": "FHCS 014", "T": "JADWAL TRAINING HCS", "sub": "", "ul": 0, "W": [45, 128, 128, 143, 179, 141, 113], "H": ["No", "Tanggal", "Topik", "Penyelenggara", "Pengajar / Pembina", "Tempat", "Peserta"], "F": ["tgl", "topik", "penyelenggara", "pengajar", "tempat", "peserta"], "num": "top", "dsp": ["HCS Manager (Asli)"], "sg": [[5, "Dibuat Oleh,", "HCS Manager", 2], [7, "Disetujui Oleh,", "HCS Director", 2]], "info": [], "iw": [73, 155], "page": ["11in 8.5in", 27.94, 21.59]},PER=3,IDS=['cL',...FM.W.map((_,i)=>'c'+i),'cR'],N=IDS.length;
+const EMPTY=()=>Object.fromEntries(FM.F.map(f=>[f,'']));
 function mAuto(e){e.style.height='auto';e.style.height=e.scrollHeight+'px'}
-function mSet(k,v,e){DOC.memo[k]=v;dirty();if(e&&e.tagName=='TEXTAREA')mAuto(e)}
-function RM(){
- let m=$('memo');if(!m){m=document.createElement('div');m.id='memo';$('paper').parentNode.appendChild(m)}
- m.style.display=DOC.memoOn?'':'none';
- const cb=$('memoOn');if(cb)cb.checked=!!DOC.memoOn;
- if(window._memoDoc===DOC)return;window._memoDoc=DOC;
- const M=DOC.memo,ta=(k,cls='mt')=>`<textarea class="${cls}" rows="1" oninput="mSet('${k}',this.value,this)">${esc(M[k])}</textarea>`,
+const CFG={
+ urut:(a,b)=>(String(b.data.tanggal||'').localeCompare(String(a.data.tanggal||'')))||String(b.updated_at).localeCompare(String(a.updated_at)),
+ cols:[['Tanggal dibuat',d=>esc(fmtTgl(d.tanggal)||'–'),150],['Periode',d=>esc(d.periode||'–')],['Jumlah jadwal',d=>String((d.rows||[]).filter(r=>r.topik||r.tgl).length),120],['Undangan',d=>String((d.memos||(d.memo?[1]:[])).length),100]],
+ resetBaru(){$('n_th').value='';$('n_tgl').value=hariIni()},
+ baru(){return {periode:$('n_th').value.trim(),tanggal:$('n_tgl').value||hariIni(),rows:Array.from({length:PER},EMPTY),dibuat:WHO}},
+ norm(d){memoNorm(d);d.rows=d.rows||[];while(d.rows.length<PER||d.rows.length%PER)d.rows.push(EMPTY())},
+ chip:d=>'Jadwal Training '+(d.periode||fmtTgl(d.tanggal)),
+ css:()=>`#paper{--fs:${LY.fs_isi}pt;--fj:${LY.fs_judul}pt;--fk:${LY.fs_ket}pt}@media print{@page{size:${FM.page[0]};margin:${LY.m_atas}cm ${LY.m_kanan}cm ${LY.m_bawah}cm ${LY.m_kiri}cm}}`,
+ zoom:(pw,ph)=>{let mw=0,mh=0;document.querySelectorAll('#paper .sheet').forEach(s=>{mw=Math.max(mw,s.offsetWidth);mh=Math.max(mh,s.offsetHeight)});mw=mw||pw;mh=mh||ph;
+  return Math.min(1,(FM.page[1]-LY.m_kiri-LY.m_kanan)/2.54*96/mw,(FM.page[2]-LY.m_atas-LY.m_bawah)/2.54*96/mh)},
+ fname:d=>'jadwal-training_'+(d.tanggal||''),
+ xl(X){const g=[[FM.T+' ('+FM.K.replace(' ',' – ')+')'],[]];[["Periode :",DOC.periode||"",null,"Tanggal :",fmtTgl(DOC.tanggal)]].forEach(r=>g.push(r));g.push([],['No',...FM.H.slice(1)]);
+  DOC.rows.forEach((r,i)=>{if(FM.F.some(f=>r[f]))g.push([(i+1)+'.',...FM.F.map(f=>r[f]||'')])});
+  g.push([],FM.sg.map(s=>s[1]));g.push([],[],FM.sg.map(s=>s[2]));g.push([],['Distribusi :']);FM.dsp.forEach((t,i)=>g.push([(i+1)+'. '+t]));g.push([],['Revisi',': '+REVISI],['Berlaku',': '+BERLAKU,'NF : '+NF]);
+  memoXl(g);
+  const ws=X.aoa_to_sheet(g);ws['!cols']=FM.W.map(w=>({wch:Math.round(w/7)}));ws['!pageSetup']={orientation:'landscape',paperSize:FM.page[0].startsWith('A4')?9:1,fitToWidth:1,fitToHeight:0};ws['!sheetPr']={pageSetUpPr:{fitToPage:true}};return ws}
+};
+const nHal=()=>Math.max(1,Math.ceil(DOC.rows.length/PER));
+function sheet(p,n){
+ const W=IDS.map(k=>LY[k]),TW=W.reduce((a,b)=>a+b,0),pt=k=>`style="height:${LY[k]}pt"`,sp=k=>`<tr ${pt(k)}><td colspan="${N}" class="nb"></td></tr>`,kt='style="font-size:var(--fk)"';
+ let h=`<div class="sheet"><div class="shl noprint"><b>Halaman ${p+1} dari ${n}</b><span>baris ${p*PER+1}–${p*PER+PER}</span>${p>0?`<button class="b s" onclick="hapusHal(${p})">Hapus halaman</button>`:''}</div>`;
+ h+=`<table class="xl" style="width:${TW}px"><colgroup>${W.map(w=>`<col style="width:${w}px">`).join('')}</colgroup>`;
+ const lg=Math.floor((N-2)/2);h+=`<tr ${pt('h_logo')}><td class="nb"></td><td colspan="${lg}" class="nb" style="vertical-align:bottom;padding:0"><img src="images/logo-sda-global.png" alt="" style="display:block;width:150px;height:auto"></td><td colspan="${N-2-lg}" class="nb bo" style="text-align:right;vertical-align:top;padding:8px 6px 0 0;font-size:var(--fk)">${FM.K.replace(' ',' – ')}</td><td class="nb"></td></tr>`;
+ h+=`<tr style="height:16pt"><td class="nb"></td><td colspan="${N-2}" class="nb bo" style="vertical-align:top;font-size:var(--fk)">PT. SDA GLOBAL</td><td class="nb"></td></tr>`;
+ h+=`<tr ${pt('h_ttl')}><td class="nb"></td><td colspan="${N-2}" class="nb bo c" style="font-size:var(--fj);vertical-align:middle;line-height:1.25"><span${FM.ul?' style="text-decoration:underline"':''}>${FM.T}</span>${FM.sub?`<div style="font-weight:400;font-size:var(--fk)">${FM.sub}</div>`:''}</td><td class="nb"></td></tr>`;
+ if(FM.info.length){h+=`<tr><td class="nb"></td><td colspan="${N-2}" class="nb" style="padding:0"><table style="width:${FM.iw[0]+FM.iw[1]}px;border-collapse:collapse;table-layout:fixed"><colgroup><col style="width:${FM.iw[0]}px"><col style="width:${FM.iw[1]}px"></colgroup>${FM.info.map(([l,k])=>`<tr style="height:24px"><td class="bx bo" style="padding:0 5px;vertical-align:middle">${l}</td><td class="bx ed" style="vertical-align:middle"><input class="ei" value="${esc(DOC[k]||'')}" ${k=='departemen'?'list="dlDep" ':''}oninput="setK('${k}',this.value)"></td></tr>`).join('')}</table></td><td class="nb"></td></tr>`;h+=sp('h_sp')}
+ else h+=sp('h_sp');
+ h+=`<tr ${pt('h_hd')}><td class="nb"></td>${FM.H.map(t=>`<td class="bx c bo">${t}</td>`).join('')}<td class="nb"></td></tr>`;
+ for(let i=p*PER;i<p*PER+PER;i++){const r=DOC.rows[i];
+  h+=`<tr ${pt('h_row')}><td class="nb"></td><td class="bx nm" style="${FM.num=='mid'?'text-align:center;vertical-align:middle':''}">${i+1}.</td>${FM.F.map(f=>`<td class="bx ed"><textarea rows="1" style="min-height:calc(${LY.h_row}pt - 4px)" oninput="setR(${i},'${f}',this.value);mAuto(this)">${esc(r[f])}</textarea></td>`).join('')}<td class="nb"></td></tr>`}
+ h+=sp('h_sp');
+ const row=(fn,k)=>{let cells=[],skip=0;for(let i=0;i<N;i++){if(skip){skip--;continue}const s=FM.sg.find(x=>x[0]==i);if(s){cells.push(`<td colspan="${s[3]}" class="nb bo" style="vertical-align:top;white-space:nowrap">${fn(s)}</td>`);skip=s[3]-1}else cells.push('<td class="nb"></td>')}return `<tr ${pt(k)}>${cells.join('')}</tr>`};
+ h+=row(s=>s[1],'h_sign')+row(s=>'','h_sign')+row(s=>'','h_sign')+row(s=>s[2],'h_sign')+sp('h_sp');
+ h+=`<tr style="height:12pt"><td class="nb"></td><td colspan="${N-2}" class="nb" ${kt}>Distribusi :</td><td class="nb"></td></tr>`;
+ FM.dsp.forEach((t,i)=>{h+=`<tr style="height:12pt"><td class="nb"></td><td colspan="${N-2}" class="nb" ${kt}>${i+1}.&nbsp; ${t}</td><td class="nb"></td></tr>`});
+ h+=sp('h_sp');
+ const a=Math.max(1,Math.round((N-2)*0.28)),b=Math.max(1,Math.round((N-2)*0.3)),c=N-2-a-b;
+ h+=`<tr ${pt('h_ft')}><td class="nb"></td><td colspan="${a}" class="bx" ${kt}>Revisi</td><td colspan="${b}" class="bx" ${kt}>: ${REVISI}</td><td colspan="${c}" class="bx" ${kt}>Hal ${p+1} dari ${n}</td><td class="nb"></td></tr>`;
+ h+=`<tr ${pt('h_ft')}><td class="nb"></td><td colspan="${a}" class="bx" ${kt}>Berlaku</td><td colspan="${b}" class="bx" ${kt}>: ${BERLAKU}</td><td colspan="${c}" class="bx" ${kt}>NF : ${NF}</td><td class="nb"></td></tr>`;
+ return h+`</table></div>`}
+function R(){const n=nHal();let h='';for(let p=0;p<n;p++)h+=sheet(p,n);$('paper').innerHTML=h;
+ $('paper').querySelectorAll('textarea').forEach(mAuto);const c=$('cnt');if(c)c.textContent=n+' halaman · '+DOC.rows.filter(r=>FM.F.some(f=>r[f])).length+' baris terisi';
+ RM();}
+function tambahHal(){for(let i=0;i<PER;i++)DOC.rows.push(EMPTY());R();dirty();setTimeout(()=>{const s=document.querySelectorAll('#paper .sheet');s[s.length-1]&&s[s.length-1].scrollIntoView({behavior:'smooth',block:'start'})},50)}
+function hapusHal(p){const sl=DOC.rows.slice(p*PER,p*PER+PER);if(sl.some(r=>FM.F.some(f=>r[f]))&&!confirm('Halaman ini berisi data. Hapus halaman beserta isinya?'))return;DOC.rows.splice(p*PER,PER);R();dirty()}
+
+let MI=0;
+const MEMO_DEF=()=>({nomor:'',kepada:'',dari:'Dept. HCS',prihal:'Undangan Training',pengantar:'Terkait adanya pelatihan, maka kami mengundang untuk ikut serta dalam training yang akan diselenggarakan pada :',hari:'',waktu:'09.00 – selesai',materi:'',tempat:'',peserta:'',penutup:'Demikian atas perhatian dan kerjasamanya kami ucapkan terima kasih',kota:'Surabaya, '+fmtTgl(hariIni()),pembuat:'Abdul Muin Faruk',jabatan:'HCS Supervisor',cc:'Arsip\nDept FAT',src:-1});
+function memoNorm(d){if(!d.memos){d.memos=d.memo?[Object.assign(MEMO_DEF(),d.memo)]:[MEMO_DEF()];delete d.memo}
+ d.memos=d.memos.map(m=>Object.assign(MEMO_DEF(),m));if(d.memoOn===undefined)d.memoOn=true}
+function mSet(k,v,e){DOC.memos[MI][k]=v;dirty();if(e&&e.tagName=='TEXTAREA')mAuto(e);if(k=='materi')mTabs()}
+function mTabLbl(m,i){return (m.materi||'').trim().slice(0,22)||('Undangan '+(i+1))}
+function mTabs(){const b=$('mtabs');if(!b)return;
+ b.innerHTML=`<span class="ttl">Lampiran Undangan</span>`+DOC.memos.map((m,i)=>`<button class="tb${i==MI?' mon':''}" onclick="mPilih(${i})">${i+1}. ${esc(mTabLbl(m,i))}</button>`).join('')+
+ `<button class="ac" onclick="mTambah()">+ Undangan</button><span class="gap"></span><button class="ac" onclick="memoDariJadwal()" title="Buat satu undangan untuk setiap baris jadwal yang terisi">Buat dari jadwal</button><button class="ac" onclick="cetakMemo(false)">Cetak ini</button><button class="ac" onclick="cetakMemo(true)">Cetak semua (${DOC.memos.length})</button><button class="ac r" onclick="mHapus()">Hapus ini</button>`}
+function mPilih(i){MI=i;document.querySelectorAll('.mpage').forEach((e,j)=>e.classList.toggle('mon',j==i));mTabs()}
+function mTambah(){DOC.memos.push(MEMO_DEF());MI=DOC.memos.length-1;dirty();window._memoDoc=null;RM()}
+function mHapus(){if(DOC.memos.length<2){if(!confirm('Kosongkan undangan ini?'))return;DOC.memos=[MEMO_DEF()]}else{if(!confirm('Hapus undangan ini?'))return;DOC.memos.splice(MI,1);MI=Math.max(0,MI-1)}dirty();window._memoDoc=null;RM()}
+function mPage(M,i){
+ const ta=(k,cls='mt')=>`<textarea class="${cls}" rows="1" oninput="mSet('${k}',this.value,this)">${esc(M[k])}</textarea>`,
   inp=k=>`<input class="mi" value="${esc(M[k])}" oninput="mSet('${k}',this.value)">`,
   row=(l,v,w)=>`<div class="mr"><div class="l" style="width:${w}px">${l}</div><div class="k">:</div><div class="v">${v}</div></div>`;
- m.innerHTML=`<img class="lg" src="images/logo-sda-global.png" alt=""><h2>INTERNAL MEMO</h2><div class="no">${inp('nomor')}</div>
+ return `<div class="mpage${i==MI?' mon':''}"><img class="lg" src="images/logo-sda-global.png" alt=""><h2>INTERNAL MEMO</h2><div class="no">${inp('nomor')}</div>
  ${row('Kepada',ta('kepada'),91)}${row('Dari',inp('dari'),91)}${row('Prihal','<b>'+inp('prihal')+'</b>',91)}<div class="sp"></div><div class="sp"></div>
  <div class="bd" style="margin-bottom:2px">Dengan Hormat,</div><div class="bd">${ta('pengantar')}</div><div class="sp"></div>
  ${row('Hari/ Tanggal',inp('hari'),176)}${row('Waktu',inp('waktu'),176)}${row('Materi',inp('materi'),176)}${row('Tempat',inp('tempat'),176)}${row('Peserta','<div class="bd">'+ta('peserta')+'</div>',176)}
  <div class="sp"></div><div class="bd">${ta('penutup')}</div><div class="sp"></div><div class="sp"></div>
  <div>${inp('kota')}</div><div>Dibuat Oleh,</div><div class="ttd"></div>
  <div>${inp('pembuat')}</div><div class="jb">${inp('jabatan')}</div><div class="sp"></div>
- <div style="font-style:italic;margin-left:6px;font-size:13pt">Cc:</div><div style="font-style:italic;margin-left:30px;font-size:13pt"><textarea class="mt" rows="1" style="font-size:13pt" oninput="mSet('cc',this.value,this)">${esc(M.cc)}</textarea></div>`;
- m.querySelectorAll('textarea').forEach(mAuto)}
-function memoIsi(){const r=DOC.rows.find(x=>x.topik||x.tgl)||DOC.rows[0],M=DOC.memo;M.hari=r.tgl||M.hari;M.materi=r.topik||M.materi;M.tempat=r.tempat||M.tempat;M.peserta=r.peserta||M.peserta;window._memoDoc=null;dirty();R()}
+ <div style="font-style:italic;margin-left:6px;font-size:13pt">Cc:</div><div style="font-style:italic;margin-left:30px;font-size:13pt"><textarea class="mt" rows="1" style="font-size:13pt" oninput="mSet('cc',this.value,this)">${esc(M.cc)}</textarea></div></div>`}
+function RM(){
+ let m=$('memo');if(!m){m=document.createElement('div');m.id='memo';$('paper').parentNode.appendChild(m)}
+ m.style.display=DOC.memoOn?'':'none';const cb=$('memoOn');if(cb)cb.checked=!!DOC.memoOn;
+ if(window._memoDoc===DOC)return;window._memoDoc=DOC;if(MI>=DOC.memos.length)MI=0;
+ m.innerHTML='<div class="mtabs noprint" id="mtabs"></div>'+DOC.memos.map(mPage).join('');mTabs();m.querySelectorAll('textarea').forEach(mAuto)}
+function memoDariJadwal(){let n=0;DOC.rows.forEach((r,i)=>{if(!(r.topik||r.tgl))return;
+ let m=DOC.memos.find(x=>x.src===i);if(!m){m=DOC.memos.length==1&&!DOC.memos[0].materi&&!DOC.memos[0].hari&&DOC.memos[0].src<0?DOC.memos[0]:null;if(!m){m=MEMO_DEF();DOC.memos.push(m)}m.src=i;n++}
+ const f=(k,v)=>{if(v&&!m[k])m[k]=v};f('hari',r.tgl);f('materi',r.topik);f('tempat',r.tempat);f('peserta',r.peserta)});
+ if(!n&&!DOC.rows.some(r=>r.topik||r.tgl))return alert('Isi dulu baris jadwal (tanggal / topik).');
+ MI=Math.max(0,DOC.memos.length-1);dirty();window._memoDoc=null;RM()}
 function memoToggle(on){DOC.memoOn=on;dirty();RM()}
-function cetakMemo(){if(!DOC.memoOn){DOC.memoOn=true;RM()}document.body.classList.add('memoonly');const st=document.createElement('style');st.textContent='@page{size:A4 portrait;margin:0}';document.head.appendChild(st);const d=()=>{document.body.classList.remove('memoonly');st.remove();removeEventListener('afterprint',d)};addEventListener('afterprint',d);window.print();setTimeout(d,2500)}
-function memoXl(g){const M=DOC.memo;if(!DOC.memoOn)return;g.push([],['LAMPIRAN – INTERNAL MEMO'],[M.nomor],['Kepada :',M.kepada],['Dari :',M.dari],['Prihal :',M.prihal],[M.pengantar],['Hari/ Tanggal :',M.hari],['Waktu :',M.waktu],['Materi :',M.materi],['Tempat :',M.tempat],['Peserta :',M.peserta],[M.penutup],[(M.kota||'')+', '+(M.tglSurat||'')],['Dibuat Oleh,'],[M.pembuat],[M.jabatan],['Cc :',M.cc])}
+function cetakMemo(all){if(!DOC.memoOn){DOC.memoOn=true;RM()}document.body.classList.add('memoonly');document.body.classList.toggle('memoall',!!all);const st=document.createElement('style');st.textContent='@page{size:A4 portrait;margin:0}';document.head.appendChild(st);const d=()=>{document.body.classList.remove('memoonly','memoall');st.remove();removeEventListener('afterprint',d)};addEventListener('afterprint',d);window.print();setTimeout(d,2500)}
+function memoXl(g){if(!DOC.memoOn)return;DOC.memos.forEach((M,i)=>g.push([],['LAMPIRAN – INTERNAL MEMO '+(i+1)],[M.nomor],['Kepada :',M.kepada],['Dari :',M.dari],['Prihal :',M.prihal],[M.pengantar],['Hari/ Tanggal :',M.hari],['Waktu :',M.waktu],['Materi :',M.materi],['Tempat :',M.tempat],['Peserta :',M.peserta],[M.penutup],[M.kota],['Dibuat Oleh,'],[M.pembuat],[M.jabatan],['Cc :',M.cc]))}
+
 
 
 // ---------- Atur Ukuran Lembar (seperti Sasaran Mutu) ----------
-const LY_DEF={"cL": 18, "cNo": 45, "cA": 128, "cB": 128, "cC": 143, "cD": 179, "cE": 141, "cF": 113, "cR": 18, "h_logo": 40, "h_ttl": 60, "h_hd": 32, "h_row": 76, "h_sign": 20, "h_sp": 14, "h_ft": 15, "fs_isi": 11, "fs_judul": 12, "fs_ket": 9, "skala": 0, "m_atas": 0.5, "m_kanan": 0.5, "m_bawah": 0.5, "m_kiri": 0.5};
-const LY_COL=[["cL", "Tepi kiri", "1"], ["cNo", "No", "1"], ["cA", "Kolom Tanggal", "1"], ["cB", "Kolom Topik", "1"], ["cC", "Kolom Penyelenggara", "1"], ["cD", "Kolom Pengajar / Pembina", "1"], ["cE", "Kolom Tempat", "1"], ["cF", "Kolom Peserta", "1"], ["cR", "Tepi kanan", "1"]],LY_ROW=[["h_logo", "Baris logo"], ["h_ttl", "Baris judul"], ["h_hd", "Header tabel"], ["h_row", "Baris data"], ["h_sign", "Baris tanda tangan"], ["h_sp", "Jarak"], ["h_ft", "Baris Revisi / Berlaku"]],LY_FS=[["fs_isi", "Huruf isi", "0.5"], ["fs_judul", "Huruf judul", "0.5"], ["fs_ket", "Huruf Distribusi / footer", "0.5"]],LY_EX=[["m_atas", "Margin atas (cm)"], ["m_kanan", "Margin kanan (cm)"], ["m_bawah", "Margin bawah (cm)"], ["m_kiri", "Margin kiri (cm)"]],LY_PG={"nama": "Letter landscape", "docx": true};
+const LY_DEF={"cL": 18, "c0": 45, "c1": 128, "c2": 128, "c3": 143, "c4": 179, "c5": 141, "c6": 113, "cR": 18, "h_logo": 40, "h_ttl": 60, "h_hd": 32, "h_row": 76, "h_sign": 20, "h_sp": 14, "h_ft": 15, "fs_isi": 11, "fs_judul": 12, "fs_ket": 9, "skala": 0, "m_atas": 0.5, "m_kanan": 0.5, "m_bawah": 0.5, "m_kiri": 0.5};
+const LY_COL=[["cL", "Tepi kiri", "1"], ["c0", "Kolom No", "1"], ["c1", "Kolom Tanggal", "1"], ["c2", "Kolom Topik", "1"], ["c3", "Kolom Penyelenggara", "1"], ["c4", "Kolom Pengajar / Pembina", "1"], ["c5", "Kolom Tempat", "1"], ["c6", "Kolom Peserta", "1"], ["cR", "Tepi kanan", "1"]],LY_ROW=[["h_logo", "Baris logo"], ["h_ttl", "Baris judul"], ["h_hd", "Header tabel"], ["h_row", "Baris data (tinggi minimal)"], ["h_sign", "Baris tanda tangan"], ["h_sp", "Jarak"], ["h_ft", "Baris Revisi / Berlaku"]],LY_FS=[["fs_isi", "Huruf isi", "0.5"], ["fs_judul", "Huruf judul", "0.5"], ["fs_ket", "Huruf Distribusi / footer", "0.5"]],LY_EX=[["m_atas", "Margin atas (cm)"], ["m_kanan", "Margin kanan (cm)"], ["m_bawah", "Margin bawah (cm)"], ["m_kiri", "Margin kiri (cm)"]],LY_PG={"nama": "11in 8.5in", "docx": true};
 let LY=JSON.parse(JSON.stringify(LY_DEF)),LYID=null;const LKODE=KODE+'-LAYOUT',LSK='fiso_layout_'+KODE.replace(/\W+/g,'');
 const lyMerge=o=>{const x=JSON.parse(JSON.stringify(LY_DEF));Object.keys(x).forEach(k=>{if(o&&o[k]!==undefined&&o[k]!==null&&!isNaN(+o[k]))x[k]=+o[k]});return x};
 const pxcm=c=>Math.round(c/2.54*96);
