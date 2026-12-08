@@ -145,8 +145,8 @@ const CFG={
  urut:(a,b)=>String(b.data.tanggal||'').localeCompare(String(a.data.tanggal||''))||String(b.updated_at).localeCompare(String(a.updated_at)),
  cols:[['Tanggal dibuat',d=>esc(fmtTgl(d.tanggal)||'–'),160],['Periode',d=>esc(d.periode||'–')],['Jumlah jadwal',d=>String((d.rows||[]).filter(r=>r.topik||r.tgl).length),130]],
  resetBaru(){$('n_th').value='';$('n_tgl').value=hariIni()},
- baru(){return {periode:$('n_th').value.trim(),tanggal:$('n_tgl').value||hariIni(),rows:Array.from({length:3},()=>({tgl:'',topik:'',penyelenggara:'',pengajar:'',tempat:'',peserta:''})),dibuat:WHO}},
- norm(d){d.rows=d.rows||[];while(d.rows.length<3)d.rows.push(EMPTY())},
+ baru(){return {periode:$('n_th').value.trim(),tanggal:$('n_tgl').value||hariIni(),rows:Array.from({length:4},()=>({tgl:'',topik:'',penyelenggara:'',pengajar:'',tempat:'',peserta:''})),dibuat:WHO}},
+ norm(d){d.rows=d.rows||[];while(d.rows.length<4)d.rows.push(EMPTY())},
  chip:d=>'Jadwal Training '+(d.periode||fmtTgl(d.tanggal)),lbl:{periode:'Periode',tanggal:'Tanggal',tgl:'Tanggal',topik:'Topik',penyelenggara:'Penyelenggara',pengajar:'Pengajar / Pembina',tempat:'Tempat',peserta:'Peserta'},
  css:()=>`#paper{--fs:${LY.fs_isi}pt;--fj:${LY.fs_judul}pt;--fk:${LY.fs_ket}pt}@media print{@page{size:11in 8.5in;margin:${LY.m_atas}cm ${LY.m_kanan}cm ${LY.m_bawah}cm ${LY.m_kiri}cm}}`,
  zoom:(pw,ph)=>Math.min(1,(27.94-LY.m_kiri-LY.m_kanan)/2.54*96/pw,(21.59-LY.m_atas-LY.m_bawah)/2.54*96/ph),
@@ -168,7 +168,7 @@ function R(){
  h+=`<tr ${pt('h_ttl')}><td class="nb"></td><td colspan="7" class="nb bo c" style="font-size:var(--fj);vertical-align:middle">JADWAL TRAINING HCS</td><td class="nb"></td></tr>`;
  h+=sp('h_sp');
  h+=`<tr ${pt('h_hd')}><td class="nb"></td>${HDR.map(t=>`<td class="bx c bo">${t}</td>`).join('')}<td class="nb"></td></tr>`;
- DOC.rows.forEach((r,i)=>{h+=`<tr ${pt('h_row')}><td class="nb"></td><td class="bx" style="vertical-align:top;padding:2px 4px;font-size:var(--fs)">${i+1}${i?'.':''}${i>=3?`<span class="ctl noprint" style="margin-left:2px" onclick="hapusBaris(${i})" title="Hapus baris">✕</span>`:''}</td>${FLD.map(f=>`<td class="bx in" style="vertical-align:top"><textarea class="f" rows="1" oninput="setR(${i},'${f}',this.value);ta(this)" style="width:100%;height:100%;border:0;resize:none;background:transparent;font:inherit;font-size:var(--fs);padding:2px 4px;box-sizing:border-box">${esc(r[f])}</textarea></td>`).join('')}<td class="nb"></td></tr>`});
+ DOC.rows.forEach((r,i)=>{h+=`<tr ${pt('h_row')}><td class="nb"></td><td class="bx" style="vertical-align:top;padding:2px 4px;font-size:var(--fs)">${i+1}${i?'.':''}${i>=4?`<span class="ctl noprint" style="margin-left:2px" onclick="hapusBaris(${i})" title="Hapus baris">✕</span>`:''}</td>${FLD.map(f=>`<td class="bx in" style="vertical-align:top"><textarea class="f" rows="1" oninput="setR(${i},'${f}',this.value);ta(this)" style="width:100%;height:100%;border:0;resize:none;background:transparent;font:inherit;font-size:var(--fs);padding:2px 4px;box-sizing:border-box">${esc(r[f])}</textarea></td>`).join('')}<td class="nb"></td></tr>`});
  h+=sp('h_sp');
  const cs=(a)=>a.map(([s,l,j])=>0);
  let sgr=(fn)=>{let c=[];for(let i=0;i<9;i++)c.push('<td class="nb"></td>');SG.forEach(([ix,a,b])=>c[ix]=`<td class="nb bo" colspan="2" style="vertical-align:top;white-space:nowrap">${fn(a,b)}</td>`);return c};
