@@ -47,7 +47,7 @@
   tr.sec td{ border-top:1px solid #000; border-bottom:1px solid #000; }
   tr.sec td.nm{ font-weight:700; }
   td.sk{ border:1px solid #000 !important; height:15px; text-align:center; padding:0 !important; }
-  tr.rata td.lb{ text-align:right; font-weight:700; font-style:italic; padding-right:34px; }
+  tr.rata td.lb{ text-align:center; font-weight:700; font-style:italic; }
   tr.rata td.sk, tr.total td.sk{ font-weight:700; }
   td.sl{ text-align:center; }
   td.sbody{ white-space:pre-wrap; font-size:10.5px; }
@@ -73,7 +73,12 @@
     @page{ size:A4 landscape; margin:8mm; }
     body{ background:#fff; padding:0; }
     .toolbar{ display:none; }
-    .sheet{ box-shadow:none; width:100%; padding:0; border-radius:0; }
+    .sheet{ box-shadow:none; width:100%; padding:0; border-radius:0; break-inside:avoid; page-break-inside:avoid; }
+    .title{ margin-bottom:8px; }
+    .catatan{ margin-top:8px; height:70px; }
+    .tgl{ margin:6px 0 4px 8%; }
+    .ttd .space{ height:34px; }
+    .note{ margin-top:6px; }
   }
 </style>
 </head>
@@ -302,6 +307,30 @@ function renderA(){
 }
 
 document.getElementById('chkNilai').addEventListener('change', () => { if (DATA) render(); });
+
+// Paksa muat satu halaman A4 landscape saat cetak (skala otomatis sesuai tinggi isi)
+const PRINT_W = 1058, PRINT_H = 725; // area cetak A4 landscape margin 8mm (px @96dpi), dengan sedikit cadangan
+function fitToOnePage(){
+  const s = document.querySelector('#root .sheet');
+  if (!s) return;
+  s.style.zoom = '1'; s.style.width = PRINT_W + 'px'; s.style.padding = '0';
+  let z = 1;
+  for (let i = 0; i < 5; i++) {
+    s.style.width = (PRINT_W / z) + 'px';
+    const h = s.offsetHeight;
+    const nz = Math.min(1, PRINT_H / h);
+    if (Math.abs(nz - z) < 0.002) { z = nz; break; }
+    z = nz;
+  }
+  s.style.width = (PRINT_W / z) + 'px';
+  s.style.zoom = z;
+}
+function resetFit(){
+  const s = document.querySelector('#root .sheet');
+  if (s) { s.style.zoom = ''; s.style.width = ''; s.style.padding = ''; }
+}
+window.addEventListener('beforeprint', fitToOnePage);
+window.addEventListener('afterprint', resetFit);
 const currentUser = JSON.parse(sessionStorage.getItem('user') || 'null');
 if (!currentUser) window.location.href = 'login.html'; else load();
 </script>
