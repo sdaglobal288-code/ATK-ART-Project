@@ -148,8 +148,8 @@ const CFG={dua:true,
  urut:(a,b)=>String(b.data.tanggal||'').localeCompare(String(a.data.tanggal||''))||String(b.updated_at).localeCompare(String(a.updated_at)),
  cols:[['Tanggal',d=>esc(fmtTgl(d.tanggal)||'–'),150],['Nama',d=>esc(d.nama||'–')],['Departemen',d=>esc(d.departemen||'–'),150],['Jabatan',d=>esc(d.jabatan||'–'),170],['Rata-rata',d=>{const n=(d.rows||[]).map(r=>parseFloat(String(r.nilai).replace(',','.'))).filter(x=>!isNaN(x));return n.length?(n.reduce((a,b)=>a+b,0)/n.length).toFixed(2).replace('.',','):'–'},90]],
  resetBaru(){$('n_tgl').value=hariIni();$('n_nama').value='';$('n_dep').value='';$('n_jab').value=''},
- baru(){return {tanggal:$('n_tgl').value||hariIni(),nama:$('n_nama').value.trim(),departemen:$('n_dep').value.trim(),jabatan:$('n_jab').value.trim(),namaAtasan:'',jabatanAtasan:'',rows:Array.from({length:11},()=>({aspek:'',nilai:'',ket:''})),dibuat:WHO}},
- norm(d){d.rows=d.rows||[];while(d.rows.length<11)d.rows.push({aspek:'',nilai:'',ket:''})},
+ baru(){return {tanggal:$('n_tgl').value||hariIni(),nama:$('n_nama').value.trim(),departemen:$('n_dep').value.trim(),jabatan:$('n_jab').value.trim(),namaAtasan:'',jabatanAtasan:'',rows:Array.from({length:11},()=>({no:'',aspek:'',nilai:'',ket:''})),dibuat:WHO}},
+ norm(d){d.rows=d.rows||[];while(d.rows.length<11)d.rows.push({no:'',aspek:'',nilai:'',ket:''})},
  chip:d=>(d.nama||'Evaluasi')+' · '+fmtTgl(d.tanggal),
  lbl:{tanggal:'Tanggal',nama:'Nama',departemen:'Departemen',jabatan:'Jabatan',namaAtasan:'Nama Atasan',jabatanAtasan:'Jabatan Atasan',aspek:'Aspek yang Dinilai',nilai:'Nilai',ket:'Keterangan'},
  css:()=>LY.dua>0?`#paper{--fs:${LY.fs_isi}pt;--fj:${LY.fs_judul}pt;--fk:${LY.fs_ket}pt}@media print{@page{size:A4 landscape;margin:.5cm}}`:`#paper{--fs:${LY.fs_isi}pt;--fj:${LY.fs_judul}pt;--fk:${LY.fs_ket}pt}@media print{@page{size:A4 portrait;margin:${LY.m_atas}cm ${LY.m_kanan}cm ${LY.m_bawah}cm ${LY.m_kiri}cm}}`,
@@ -184,15 +184,14 @@ function R(){
  const dpick=(id,kind,i,k)=>`<input type="date" class="dpk" id="${id}" onchange="pilihTgl(this,'${kind}',${i},'${k}')"><span class="ctl noprint" style="position:absolute;right:2px;top:2px;margin:0" onclick="bukaTgl('${id}')" title="Pilih tanggal">📅</span>`;
  const sp=(k)=>`<tr ${pt(k)}><td colspan="10" class="nb"></td></tr>`;
  let h=`<table class="xl" style="width:${TW}px"><colgroup>${W.map(w=>`<col style="width:${w}px">`).join('')}</colgroup>`;
- h+=`<tr ${pt('h_logo')}><td class="nb"></td><td colspan="3" class="bx" style="border-bottom:0;vertical-align:bottom;padding:0"><img src="images/logo-sda-global.png" alt="" style="display:block;width:150px;height:auto;margin:0 0 2px 3px"></td><td colspan="4" rowspan="2" class="bx c bo" style="font-size:var(--fj)">EVALUASI PELATIHAN</td><td class="bx c bo">NO. DOKUMEN</td><td class="nb"></td></tr>`;
- h+=`<tr ${pt('h_pt')}><td class="nb"></td><td colspan="3" class="bx bo" style="border-top:0">PT. SDA GLOBAL</td><td class="bx c bo">FHCS – 016A</td><td class="nb"></td></tr>`+sp('h_sp');
+ h+=`<tr ${pt('h_logo')}><td colspan="4" class="bx" style="border-bottom:0;vertical-align:bottom;padding:0"><img src="images/logo-sda-global.png" alt="" style="display:block;width:150px;height:auto;margin:0 0 2px 3px"></td><td colspan="4" rowspan="2" class="bx c bo" style="font-size:var(--fj)">EVALUASI PELATIHAN</td><td colspan="2" class="bx c bo">NO. DOKUMEN</td></tr>`;
+ h+=`<tr ${pt('h_pt')}><td colspan="4" class="bx bo" style="border-top:0">PT. SDA GLOBAL</td><td colspan="2" class="bx c bo">FHCS – 016A</td></tr>`+sp('h_sp');
  const F=[['Tanggal','tanggal'],['Nama','nama',1],['Departemen','departemen',2],['Jabatan','jabatan'],['Nama Atasan','namaAtasan',1],['Jabatan Atasan','jabatanAtasan']];
  F.forEach(([l,k,ls])=>{h+=`<tr ${pt('h_info')}><td class="nb"></td><td colspan="3" class="bo vi">${l}</td><td colspan="5" class="in" style="position:relative"><span style="position:absolute;left:3px;top:50%;transform:translateY(-50%);font-weight:700">:</span>${inp(k=='tanggal'?fmtTgl(DOC[k]):DOC[k],`oninput="${k=='nama'?`setK('nama',this.value);autoNama(this.value)`:`setK('${k}',this.value)`}"${k=='nama'?' list="dlNama"':k=='departemen'?' list="dlDep"':''}`,'','padding-left:16px')}${k=='tanggal'?dpick('dpT','doc',0,'tanggal'):''}</td><td class="nb"></td></tr>`});
  h+=sp('h_sp2');
  h+=`<tr ${pt('h_hd')}><td class="nb"></td><td class="bx c bo">No</td><td colspan="3" class="bx c bo">Aspek yang Dinilai</td><td colspan="2" class="bx c bo">Nilai</td><td colspan="2" class="bx c bo">Keterangan</td><td class="nb"></td></tr>`;
- DOC.rows.forEach((r,i)=>{h+=`<tr ${pt('h_row')}><td class="nb"></td><td class="bx c">${i>=11?`<span class="ctl noprint" style="margin:0" onclick="hapusBaris(${i})" title="Hapus baris">✕</span>`:''}</td><td colspan="3" class="bx in">${inp(r.aspek,`oninput="setR(${i},'aspek',this.value)"`)}</td><td colspan="2" class="bx in">${inp(r.nilai,`oninput="setR(${i},'nilai',this.value)"`,'c')}</td><td colspan="2" class="bx in">${inp(r.ket,`oninput="setR(${i},'ket',this.value)"`)}</td><td class="nb"></td></tr>`});
+ DOC.rows.forEach((r,i)=>{h+=`<tr ${pt('h_row')}><td class="nb"></td><td class="bx in c">${inp(r.no,`oninput="setR(${i},'no',this.value)"`,'c')}${i>=11?`<span class="ctl noprint" style="position:absolute;right:0;top:0;margin:0;z-index:2;font-size:9px" onclick="hapusBaris(${i})" title="Hapus baris">✕</span>`:''}</td><td colspan="3" class="bx in">${inp(r.aspek,`oninput="setR(${i},'aspek',this.value)"`)}</td><td colspan="2" class="bx in">${inp(r.nilai,`oninput="setR(${i},'nilai',this.value)"`,'c')}</td><td colspan="2" class="bx in">${inp(r.ket,`oninput="setR(${i},'ket',this.value)"`)}</td><td class="nb"></td></tr>`});
  h+=`<tr ${pt('h_tot')}><td class="nb"></td><td colspan="4" class="bx c bo" style="font-size:10pt">Total Rata-Rata Penilaian</td><td colspan="2" class="bx c bo" id="tot"></td><td colspan="2" class="bx"></td><td class="nb"></td></tr>`;
- h+=`<tr style="height:9pt"><td colspan="10" class="nb"></td></tr>`;
  const sg=(a,b,top,bot)=>`<tr ${pt('h_sign')}><td class="nb"></td><td colspan="5" class="c sl${top?' st':''}${bot?' sb':''}">${a}</td><td colspan="3" class="c sl${top?' st':''}${bot?' sb':''}" style="border-right:1px solid #000">${b}</td><td class="nb"></td></tr>`;
  h+=sg('Dibuat Oleh,','Mengetahui,',1,0)+sg('','',0,0)+sg('','',0,0)+sg('(Pimpinan Departemen)','(HCS)',0,1);
  h+=`<tr style="height:9pt"><td colspan="10" class="nb"></td></tr><tr style="height:9pt"><td colspan="10" class="nb"></td></tr>`;
@@ -208,7 +207,7 @@ function R(){
  h+=`<tr style="height:12pt"><td colspan="10" class="nb"></td></tr></table>`;
  $('paper').innerHTML=h;hitung()}
 function autoNama(n){const k=KAR.find(x=>nrm(x.nama)==nrm(n));if(k){DOC.departemen=DOC.departemen||k.departemen||'';DOC.jabatan=DOC.jabatan||k.jabatan||'';R()}}
-function tambahBaris(){DOC.rows.push({aspek:'',nilai:'',ket:''});R();dirty()}
+function tambahBaris(){DOC.rows.push({no:'',aspek:'',nilai:'',ket:''});R();dirty()}
 function hapusBaris(i){DOC.rows.splice(i,1);R();dirty()}
 
 
