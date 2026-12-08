@@ -19,7 +19,7 @@
   table.tA{ width:100%; border:1px solid #000; table-layout:fixed; }
   table.tA th, table.tA td{ border:1px solid #000; padding:2px 4px; vertical-align:middle; }
   table.tA th{ font-weight:400; text-align:center; background:#fff; }
-  table.tA th.sub{ font-size:10px; text-align:left; vertical-align:top; padding:3px 4px; }
+  table.tA th.sub{ font-size:10px; text-align:center; vertical-align:middle; padding:3px 2px; line-height:1.25; overflow-wrap:break-word; hyphens:none; }
   table.tA tr{ page-break-inside:avoid; }
   table.tA td.c{ text-align:center; } table.tA td.r{ text-align:right; }
   .aTgl{ margin:22px 0 8px; }
@@ -296,7 +296,7 @@ function renderA(){
     <div class="aHead">Penilaian Kinerja Karyawan ${esc(p.periode)}<br>Unit &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;: ${esc(p.unit_snapshot)}<br>Untuk level Worker, Helper, Driver, Security, OB, CS, Tukang</div>
     <table class="tA">
       <thead>
-        <tr><th rowspan="2" style="width:3%">No</th><th rowspan="2" style="width:12%">Nama</th><th rowspan="2" style="width:10%">Departemen</th><th rowspan="2" style="width:9%">Bagian</th><th rowspan="2" style="width:10%">Jabatan</th><th rowspan="2" style="width:7%">Tgl masuk kerja</th><th rowspan="2" style="width:5%">Masa kerja</th><th colspan="${items.length}">Penilaian Kinerja</th><th rowspan="2" style="width:5%;white-space:nowrap">Total</th><th rowspan="2" style="width:6%;white-space:nowrap">Rata-rata</th></tr>
+        <tr><th rowspan="2" style="width:3%">No</th><th rowspan="2" style="width:11%">Nama</th><th rowspan="2" style="width:8%">Departemen</th><th rowspan="2" style="width:8%">Bagian</th><th rowspan="2" style="width:9%">Jabatan</th><th rowspan="2" style="width:7%">Tgl masuk kerja</th><th rowspan="2" style="width:5%">Masa kerja</th><th colspan="${items.length}">Penilaian Kinerja</th><th rowspan="2" style="width:5%;white-space:nowrap">Total</th><th rowspan="2" style="width:6%;white-space:nowrap">Rata-rata</th></tr>
         <tr>${items.map(it => `<th class="sub">${esc(it.label)}</th>`).join('')}</tr>
       </thead>
       <tbody>${rows}</tbody>
