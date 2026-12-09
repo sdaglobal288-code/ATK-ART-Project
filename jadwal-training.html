@@ -69,42 +69,13 @@ select,.fi{background:var(--p2);border:1px solid var(--ln);color:var(--tx);paddi
  #paper .sheet:last-child{break-after:auto}
  #paper td.ed{background:transparent!important}}
 
-#memo{margin:26px auto 0;width:794px;max-width:100%}
-#memo .mtabs{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 10px;padding:10px 12px;background:#fff;border:1px solid #dfe3ea;border-radius:10px;font:13px system-ui,sans-serif}
-#memo .mtabs .ttl{font-weight:700;margin-right:6px;color:#1b2430}
-#memo .mtabs .tb{border:1px solid #d3d8e0;background:#f7f8fa;border-radius:999px;padding:5px 12px;cursor:pointer;font:inherit;color:#334}
-#memo .mtabs .tb.mon{background:#c98a2e;border-color:#c98a2e;color:#fff;font-weight:600}
-#memo .mtabs .gap{flex:1}
-#memo .mtabs .ac{border:1px solid #d3d8e0;background:#fff;border-radius:7px;padding:5px 10px;cursor:pointer;font:inherit}
-#memo .mtabs .ac:hover{background:#f2f4f8}#memo .mtabs .ac.r{color:#b3261e}
-.mpage{width:794px;box-sizing:border-box;margin:0 auto 22px;background:#fff;color:#000;font:12pt 'Times New Roman',Times,serif;padding:45px 112px 40px 57px;min-height:1123px;position:relative;box-shadow:0 1px 3px rgba(0,0,0,.12),0 6px 18px rgba(0,0,0,.06);border-radius:3px}
-.mpage:not(.mon){display:none}
-.mpage .lg{display:block;width:250px;height:auto;margin:0 0 14px}
-.mpage h2{font:700 14pt 'Times New Roman',serif;text-decoration:underline;margin:0}
-.mpage .no{font-weight:700;font-size:12pt;margin:0 0 14px}
-.mpage .mr{display:flex;align-items:flex-start;line-height:1.25}
-.mpage .mr .l{flex:none}.mpage .mr .k{flex:none;width:14px}.mpage .mr .v{flex:1;min-width:0}
-.mpage .mi,.mpage .mt{display:block;width:100%;border:0;background:transparent;font:inherit;color:inherit;padding:0;margin:0;outline:none;resize:none;overflow:hidden;line-height:1.25;box-sizing:border-box;text-align:inherit}
-.mpage .bd{text-align:justify}
-@media screen{.mpage .mi,.mpage .mt{background:#fffbe6}.mpage .mi:focus,.mpage .mt:focus{outline:2px solid #c98a2e}}
-.mpage .sp{height:16px}.mpage .ttd{height:70px}.mpage .jb{font-style:italic}
-@media print{#memo{display:none!important;margin:0;width:auto}
- body.memoonly #memo{display:block!important}
- body.memoonly #memo .mtabs{display:none!important}
- body.memoonly .mpage{display:none!important}
- body.memoonly:not(.memoall) .mpage.mon{display:block!important;margin:0 auto;box-shadow:none;border-radius:0;width:210mm;min-height:297mm}
- body.memoall .mpage{display:block!important;margin:0 auto;box-shadow:none;border-radius:0;width:210mm;min-height:297mm;break-after:page}
- body.memoall .mpage:last-child{break-after:auto}
- body.memoonly #paper{display:none!important}
- .mpage .mi,.mpage .mt{background:transparent!important}}
-
 </style></head><body>
 <script>if(self!==top)document.documentElement.classList.add('emb')</script>
 <div id="listView" class="noprint"><div class="w"><a class="bk" href="form-iso.html">← Formulir ISO</a>
 <h1>FHCS 014 – Jadwal Training HCS</h1>
-<div class="mu">Jadwal training beserta lampiran undangan (Internal Memo) untuk tiap training. Maksimal 3 baris per halaman; baris berikutnya otomatis menjadi halaman (form) baru.</div>
-<div class="bar"><button class="b" onclick="bukaBaru()">+ Dokumen baru</button><span id="msgL" class="mu"></span></div>
-<div class="card"><div class="tw"><table id="tl"></table></div></div></div></div>
+<div class="mu">Jadwal training; undangan (Internal Memo) tiap training ada di tombol Dokumen pendukung. Maksimal 3 baris per halaman; baris berikutnya otomatis menjadi halaman (form) baru.</div>
+<div class="bar"><button class="b" onclick="bukaBaru()">+ Dokumen baru</button><span id="msgL" class="mu"></span><span style="flex:1"></span><span class="mu" style="margin:0">Dokumen pendukung:</span><button class="b s" onclick="bukaDukung('undangan-training.html','Undangan Training')">Undangan Training</button></div>
+<div class="card" id="mainList"><div class="tw"><table id="tl"></table></div></div><div id="dukung" style="display:none"><div class="bar"><button class="b s" onclick="tutupDukung()">← Daftar Jadwal Training</button><b id="dukTtl" style="font-size:14px"></b></div><iframe id="dukFr" title="Dokumen pendukung" style="width:100%;height:84vh;border:0;background:transparent;display:block"></iframe></div></div></div>
 
 <div id="formView" style="display:none">
 <div class="w noprint"><div class="bar"><button class="b s" onclick="kembali()">← Daftar</button><span class="chip" id="chip"></span>
@@ -112,7 +83,7 @@ select,.fi{background:var(--p2);border:1px solid var(--ln);color:var(--tx);paddi
 <div class="tb2"><span class="ib" id="cnt"></span><span class="mu">Maksimal 3 baris per halaman. Bila lebih, halaman (form) baru ditambahkan otomatis dengan header, tanda tangan dan footer yang sama.</span><button class="b" onclick="tambahHal()">+ Halaman baru</button></div></div>
 <div class="card noprint" id="lyPanel" style="display:none;padding:14px 18px"></div>
 <div class="pwrap"><div id="paper"></div></div>
-<div class="w noprint"><div class="add"><button class="b" onclick="tambahHal()">+ Halaman baru (3 baris)</button> <label style="cursor:pointer;margin-left:14px;font-size:13px"><input type="checkbox" id="memoOn" checked onchange="memoToggle(this.checked)"> Tampilkan lampiran undangan</label></div></div>
+<div class="w noprint"><div class="add"><button class="b" onclick="tambahHal()">+ Halaman baru (3 baris)</button></div></div>
 <div class="hist noprint" id="hist"></div></div>
 <datalist id="dlDep"></datalist><datalist id="dlNama"></datalist>
 <div class="ov noprint" id="mb"><div class="mbx"><h3>Dokumen baru</h3>
@@ -195,7 +166,7 @@ const CFG={
  cols:[['Tanggal dibuat',d=>esc(fmtTgl(d.tanggal)||'–'),150],['Periode',d=>esc(d.periode||'–')],['Jumlah jadwal',d=>String((d.rows||[]).filter(r=>r.topik||r.tgl).length),120],['Undangan',d=>String((d.memos||(d.memo?[1]:[])).length),100]],
  resetBaru(){$('n_th').value='';$('n_tgl').value=hariIni()},
  baru(){return {periode:$('n_th').value.trim(),tanggal:$('n_tgl').value||hariIni(),rows:Array.from({length:PER},EMPTY),dibuat:WHO}},
- norm(d){memoNorm(d);d.rows=d.rows||[];while(d.rows.length<PER||d.rows.length%PER)d.rows.push(EMPTY())},
+ norm(d){d.rows=d.rows||[];while(d.rows.length<PER||d.rows.length%PER)d.rows.push(EMPTY())},
  chip:d=>'Jadwal Training '+(d.periode||fmtTgl(d.tanggal)),
  css:()=>`#paper{--fs:${LY.fs_isi}pt;--fj:${LY.fs_judul}pt;--fk:${LY.fs_ket}pt}@media print{@page{size:${FM.page[0]};margin:${LY.m_atas}cm ${LY.m_kanan}cm ${LY.m_bawah}cm ${LY.m_kiri}cm}}`,
  zoom:(pw,ph)=>{let mw=0,mh=0;document.querySelectorAll('#paper .sheet').forEach(s=>{mw=Math.max(mw,s.offsetWidth);mh=Math.max(mh,s.offsetHeight)});mw=mw||pw;mh=mh||ph;
@@ -204,7 +175,7 @@ const CFG={
  xl(X){const g=[[FM.T+' ('+FM.K.replace(' ',' – ')+')'],[]];[["Periode :",DOC.periode||"",null,"Tanggal :",fmtTgl(DOC.tanggal)]].forEach(r=>g.push(r));g.push([],['No',...FM.H.slice(1)]);
   DOC.rows.forEach((r,i)=>{if(FM.F.some(f=>r[f]))g.push([(i+1)+'.',...FM.F.map(f=>r[f]||'')])});
   g.push([],FM.sg.map(s=>s[1]));g.push([],[],FM.sg.map(s=>s[2]));g.push([],['Distribusi :']);FM.dsp.forEach((t,i)=>g.push([(i+1)+'. '+t]));g.push([],['Revisi',': '+REVISI],['Berlaku',': '+BERLAKU,'NF : '+NF]);
-  memoXl(g);
+  
   const ws=X.aoa_to_sheet(g);ws['!cols']=FM.W.map(w=>({wch:Math.round(w/7)}));ws['!pageSetup']={orientation:'landscape',paperSize:FM.page[0].startsWith('A4')?9:1,fitToWidth:1,fitToHeight:0};ws['!sheetPr']={pageSetUpPr:{fitToPage:true}};return ws}
 };
 const nHal=()=>Math.max(1,Math.ceil(DOC.rows.length/PER));
@@ -232,47 +203,9 @@ function sheet(p,n){
  return h+`</table></div>`}
 function R(){const n=nHal();let h='';for(let p=0;p<n;p++)h+=sheet(p,n);$('paper').innerHTML=h;
  $('paper').querySelectorAll('textarea').forEach(mAuto);const c=$('cnt');if(c)c.textContent=n+' halaman · '+DOC.rows.filter(r=>FM.F.some(f=>r[f])).length+' baris terisi';
- RM();}
+ }
 function tambahHal(){for(let i=0;i<PER;i++)DOC.rows.push(EMPTY());R();dirty();setTimeout(()=>{const s=document.querySelectorAll('#paper .sheet');s[s.length-1]&&s[s.length-1].scrollIntoView({behavior:'smooth',block:'start'})},50)}
 function hapusHal(p){const sl=DOC.rows.slice(p*PER,p*PER+PER);if(sl.some(r=>FM.F.some(f=>r[f]))&&!confirm('Halaman ini berisi data. Hapus halaman beserta isinya?'))return;DOC.rows.splice(p*PER,PER);R();dirty()}
-
-let MI=0;
-const MEMO_DEF=()=>({nomor:'',kepada:'',dari:'Dept. HCS',prihal:'Undangan Training',pengantar:'Terkait adanya pelatihan, maka kami mengundang untuk ikut serta dalam training yang akan diselenggarakan pada :',hari:'',waktu:'09.00 – selesai',materi:'',tempat:'',peserta:'',penutup:'Demikian atas perhatian dan kerjasamanya kami ucapkan terima kasih',kota:'Surabaya, '+fmtTgl(hariIni()),pembuat:'Abdul Muin Faruk',jabatan:'HCS Supervisor',cc:'Arsip\nDept FAT',src:-1});
-function memoNorm(d){if(!d.memos){d.memos=d.memo?[Object.assign(MEMO_DEF(),d.memo)]:[MEMO_DEF()];delete d.memo}
- d.memos=d.memos.map(m=>Object.assign(MEMO_DEF(),m));if(d.memoOn===undefined)d.memoOn=true}
-function mSet(k,v,e){DOC.memos[MI][k]=v;dirty();if(e&&e.tagName=='TEXTAREA')mAuto(e);if(k=='materi')mTabs()}
-function mTabLbl(m,i){return (m.materi||'').trim().slice(0,22)||('Undangan '+(i+1))}
-function mTabs(){const b=$('mtabs');if(!b)return;
- b.innerHTML=`<span class="ttl">Lampiran Undangan</span>`+DOC.memos.map((m,i)=>`<button class="tb${i==MI?' mon':''}" onclick="mPilih(${i})">${i+1}. ${esc(mTabLbl(m,i))}</button>`).join('')+
- `<button class="ac" onclick="mTambah()">+ Undangan</button><span class="gap"></span><button class="ac" onclick="memoDariJadwal()" title="Buat satu undangan untuk setiap baris jadwal yang terisi">Buat dari jadwal</button><button class="ac" onclick="cetakMemo(false)">Cetak ini</button><button class="ac" onclick="cetakMemo(true)">Cetak semua (${DOC.memos.length})</button><button class="ac r" onclick="mHapus()">Hapus ini</button>`}
-function mPilih(i){MI=i;document.querySelectorAll('.mpage').forEach((e,j)=>e.classList.toggle('mon',j==i));mTabs()}
-function mTambah(){DOC.memos.push(MEMO_DEF());MI=DOC.memos.length-1;dirty();window._memoDoc=null;RM()}
-function mHapus(){if(DOC.memos.length<2){if(!confirm('Kosongkan undangan ini?'))return;DOC.memos=[MEMO_DEF()]}else{if(!confirm('Hapus undangan ini?'))return;DOC.memos.splice(MI,1);MI=Math.max(0,MI-1)}dirty();window._memoDoc=null;RM()}
-function mPage(M,i){
- const ta=(k,cls='mt')=>`<textarea class="${cls}" rows="1" oninput="mSet('${k}',this.value,this)">${esc(M[k])}</textarea>`,
-  inp=k=>`<input class="mi" value="${esc(M[k])}" oninput="mSet('${k}',this.value)">`,
-  row=(l,v,w)=>`<div class="mr"><div class="l" style="width:${w}px">${l}</div><div class="k">:</div><div class="v">${v}</div></div>`;
- return `<div class="mpage${i==MI?' mon':''}"><img class="lg" src="images/logo-sda-global.png" alt=""><h2>INTERNAL MEMO</h2><div class="no">${inp('nomor')}</div>
- ${row('Kepada',ta('kepada'),91)}${row('Dari',inp('dari'),91)}${row('Prihal','<b>'+inp('prihal')+'</b>',91)}<div class="sp"></div><div class="sp"></div>
- <div class="bd" style="margin-bottom:2px">Dengan Hormat,</div><div class="bd">${ta('pengantar')}</div><div class="sp"></div>
- ${row('Hari/ Tanggal',inp('hari'),176)}${row('Waktu',inp('waktu'),176)}${row('Materi',inp('materi'),176)}${row('Tempat',inp('tempat'),176)}${row('Peserta','<div class="bd">'+ta('peserta')+'</div>',176)}
- <div class="sp"></div><div class="bd">${ta('penutup')}</div><div class="sp"></div><div class="sp"></div>
- <div>${inp('kota')}</div><div>Dibuat Oleh,</div><div class="ttd"></div>
- <div>${inp('pembuat')}</div><div class="jb">${inp('jabatan')}</div><div class="sp"></div>
- <div style="font-style:italic;margin-left:6px;font-size:13pt">Cc:</div><div style="font-style:italic;margin-left:30px;font-size:13pt"><textarea class="mt" rows="1" style="font-size:13pt" oninput="mSet('cc',this.value,this)">${esc(M.cc)}</textarea></div></div>`}
-function RM(){
- let m=$('memo');if(!m){m=document.createElement('div');m.id='memo';$('paper').parentNode.appendChild(m)}
- m.style.display=DOC.memoOn?'':'none';const cb=$('memoOn');if(cb)cb.checked=!!DOC.memoOn;
- if(window._memoDoc===DOC)return;window._memoDoc=DOC;if(MI>=DOC.memos.length)MI=0;
- m.innerHTML='<div class="mtabs noprint" id="mtabs"></div>'+DOC.memos.map(mPage).join('');mTabs();m.querySelectorAll('textarea').forEach(mAuto)}
-function memoDariJadwal(){let n=0;DOC.rows.forEach((r,i)=>{if(!(r.topik||r.tgl))return;
- let m=DOC.memos.find(x=>x.src===i);if(!m){m=DOC.memos.length==1&&!DOC.memos[0].materi&&!DOC.memos[0].hari&&DOC.memos[0].src<0?DOC.memos[0]:null;if(!m){m=MEMO_DEF();DOC.memos.push(m)}m.src=i;n++}
- const f=(k,v)=>{if(v&&!m[k])m[k]=v};f('hari',r.tgl);f('materi',r.topik);f('tempat',r.tempat);f('peserta',r.peserta)});
- if(!n&&!DOC.rows.some(r=>r.topik||r.tgl))return alert('Isi dulu baris jadwal (tanggal / topik).');
- MI=Math.max(0,DOC.memos.length-1);dirty();window._memoDoc=null;RM()}
-function memoToggle(on){DOC.memoOn=on;dirty();RM()}
-function cetakMemo(all){if(!DOC.memoOn){DOC.memoOn=true;RM()}document.body.classList.add('memoonly');document.body.classList.toggle('memoall',!!all);const st=document.createElement('style');st.textContent='@page{size:A4 portrait;margin:0}';document.head.appendChild(st);const d=()=>{document.body.classList.remove('memoonly','memoall');st.remove();removeEventListener('afterprint',d)};addEventListener('afterprint',d);window.print();setTimeout(d,2500)}
-function memoXl(g){if(!DOC.memoOn)return;DOC.memos.forEach((M,i)=>g.push([],['LAMPIRAN – INTERNAL MEMO '+(i+1)],[M.nomor],['Kepada :',M.kepada],['Dari :',M.dari],['Prihal :',M.prihal],[M.pengantar],['Hari/ Tanggal :',M.hari],['Waktu :',M.waktu],['Materi :',M.materi],['Tempat :',M.tempat],['Peserta :',M.peserta],[M.penutup],[M.kota],['Dibuat Oleh,'],[M.pembuat],[M.jabatan],['Cc :',M.cc]))}
 
 
 
@@ -319,4 +252,8 @@ function cetak(){const p=$('paper');
 lyCss();
 
 muat();
+
+function hd(x){document.querySelectorAll('#listView > .w > h1, #listView > .w > .mu, #listView > .w > .bar').forEach(e=>e.style.display=x)}
+function bukaDukung(u,j){hd('none');$('mainList').style.display='none';$('dukung').style.display='block';$('dukTtl').textContent='Dokumen pendukung · '+j;const f=$('dukFr');if(f.getAttribute('src')!==u)f.src=u}
+function tutupDukung(){hd('');$('dukung').style.display='none';$('mainList').style.display=''}
 </script></body></html>
