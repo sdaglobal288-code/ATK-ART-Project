@@ -54,10 +54,10 @@ select,.fi{background:var(--p2);border:1px solid var(--ln);color:var(--tx);paddi
 <div id="listView" class="noprint"><div class="w"><a class="bk" href="form-iso.html">← Formulir ISO</a>
 <h1>FHCS 018 – Matriks Kompetensi</h1>
 <div class="mu">Satu dokumen per departemen per periode: <b>standar</b> level kompetensi tiap jabatan dibandingkan dengan level tiap karyawan (skala 1–5), lalu dihitung prosentase kemampuan karyawan dan departemen.</div>
-<div class="bar"><button class="b" onclick="bukaBaru()">+ Dokumen baru</button><select id="lt" onchange="gambarList()"></select><select id="ld" onchange="gambarList()"></select></div>
-<div class="card"><div class="tw"><table id="tl"></table></div></div>
-<div class="card" style="padding:14px 18px;margin-top:14px"><b style="font-size:14px">Dokumen pendukung</b><div class="mu" style="margin:3px 0 10px">Lampiran Matriks Kompetensi per periode.</div>
-<a class="b s" href="form-iso.html#fhcs-018-a" target="_top" style="text-decoration:none;display:inline-block">Tanda Terima Distribusi &amp; Pengembalian MK</a> <a class="b s" href="form-iso.html#fhcs-018-b" target="_top" style="text-decoration:none;display:inline-block">Jadwal Penilaian Kompetensi</a></div></div></div>
+<div class="bar" id="mainBar"><button class="b" onclick="bukaBaru()">+ Dokumen baru</button><select id="lt" onchange="gambarList()"></select><select id="ld" onchange="gambarList()"></select><span style="flex:1"></span><span class="mu" style="margin:0">Dokumen pendukung:</span><button class="b s" onclick="bukaDukung('tanda-terima-distribusi-mk.html','Tanda Terima Distribusi &amp; Pengembalian MK')">Tanda Terima Distribusi MK</button><button class="b s" onclick="bukaDukung('jadwal-penilaian-kompetensi.html','Jadwal Penilaian Kompetensi')">Jadwal Penilaian Kompetensi</button></div>
+<div class="card" id="mainList"><div class="tw"><table id="tl"></table></div></div>
+<div id="dukung" style="display:none"><div class="bar"><button class="b s" onclick="tutupDukung()">← Daftar Matriks Kompetensi</button><b id="dukTtl" style="font-size:14px"></b></div><iframe id="dukFr" title="Dokumen pendukung" style="width:100%;height:84vh;border:0;background:transparent;display:block"></iframe></div>
+</div></div>
 
 <div id="formView" style="display:none">
 <div class="w noprint"><div class="bar"><button class="b s" onclick="kembali()">← Daftar</button><span class="chip" id="chip"></span>
@@ -360,4 +360,8 @@ function ekspor(){if(!DOC)return;
  const wb=X.book_new();X.book_append_sheet(wb,ws,String(DOC.departemen).replace(/[\\\/?*\[\]:]/g,' ').slice(0,31)||'Matriks');
  XLSX.writeFile(wb,`FHCS018_${String(DOC.departemen).replace(/[^\w-]+/g,'_')}_${String(DOC.periode).replace(/[^\w-]+/g,'_')}.xlsx`)}
 muat();
+
+function hd(x){document.querySelectorAll('#listView > .w > h1, #listView > .w > .mu').forEach(e=>e.style.display=x)}
+function bukaDukung(u,j){hd('none');$('mainBar').style.display='none';$('mainList').style.display='none';$('dukung').style.display='block';$('dukTtl').textContent='Dokumen pendukung · '+j;const f=$('dukFr');if(f.getAttribute('src')!==u)f.src=u}
+function tutupDukung(){hd('');$('dukung').style.display='none';$('mainBar').style.display='';$('mainList').style.display=''}
 </script></body></html>
