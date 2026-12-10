@@ -98,12 +98,13 @@
   .sign-grid{ display:grid; grid-template-columns:repeat(4,1fr); gap:0 14px; margin-top:6px; text-align:center; }
   .sign-grid .h{ height:15px; }
   .sign-grid .h.span2{ grid-column:span 2; }
-  .sign-grid .sp{ height:54px; position:relative; }
+  .sign-grid .sp{ height:48px; position:relative; }
   .sign-grid .sp img{ position:absolute; left:50%; transform:translateX(-50%); height:50px; bottom:0; }
-  .sign-grid .nm{ white-space:nowrap; }
+  .sign-grid .nm{ white-space:nowrap; margin-bottom:2px; }
   .sign-grid .rl{ font-size:10.5px; }
 
   .note-box{ font-size:10px; margin-top:8px; }
+  .note-grid .ni{ padding-left:10px; }
   .note-grid{ display:grid; grid-template-columns:1fr 1.4fr; gap:0 20px; margin-top:2px; line-height:1.3; }
 
   @page { size: A4; margin: 3mm; }
@@ -236,6 +237,12 @@ async function load() {
   data.hcs_signature_data = hcsRow ? hcsRow.signature_data : '';
   data.penilai_signature_data = penilaiRow ? penilaiRow.signature_data : '';
 
+  // Level diambil dari Master Karyawan (memo tidak menyimpan snapshot level)
+  if (!data.level_snapshot && data.karyawan_id) {
+    const { data: mk } = await supabaseClient.from('master_karyawan').select('level').eq('id', data.karyawan_id).maybeSingle();
+    if (mk && mk.level) data.level_snapshot = mk.level;
+  }
+
   render(data);
 }
 
@@ -321,7 +328,7 @@ function render(k) {
       <div class="sign-grid">
         <div class="h">Diajukan oleh,</div><div class="h">Disetujui oleh,</div><div class="h span2">Diketahui oleh,</div>
         <div class="sp"></div><div class="sp"></div><div class="sp"></div><div class="sp">${sigImg(k.hcs_signature_data)}</div>
-        <div class="nm">${kurung(nmAtasan)}</div><div class="nm">${kurung('')}</div><div class="nm">${kurung('')}</div><div class="nm">${kurung(nmHcs)}</div>
+        <div class="nm">${kurung('')}</div><div class="nm">${kurung('')}</div><div class="nm">${kurung('')}</div><div class="nm">${kurung('')}</div>
         <div class="rl">Atasan Langsung</div><div class="rl">Atasan Tidak Langsung</div><div class="rl">PDV and Recruitment</div><div class="rl">Manajer / Direktur HCS</div>
       </div>
 
@@ -330,11 +337,16 @@ function render(k) {
         <div class="note-grid">
           <div>
             <div>* Score Criteria : 1 to 5</div>
-            <div>1 = Sangat Kurang &nbsp; 2 = Kurang &nbsp; 3 = Cukup &nbsp; 4 = Bagus &nbsp; 5 = Sangat bagus</div>
+            <div class="ni">1 = Sangat Kurang</div>
+            <div class="ni">2 = Kurang</div>
+            <div class="ni">3 = Cukup</div>
+            <div class="ni">4 = Bagus</div>
+            <div class="ni">5 = Sangat bagus</div>
           </div>
           <div>
             <div>** Kriteria penilaian selama percobaan tidak boleh dibawah 3</div>
-            <div>1. Sikap Kerja &nbsp; 2. Penguasaan Pekerjaan</div>
+            <div class="ni">1. Sikap Kerja</div>
+            <div class="ni">2. Penguasaan Pekerjaan</div>
           </div>
         </div>
       </div>
