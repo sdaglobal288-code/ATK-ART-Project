@@ -120,8 +120,15 @@
     </div>
     <div class="field">
       <label>Nomor Memo</label>
-      <input id="fNomorMemo" readonly>
-      <div class="muted" style="margin-top:6px;">Nomor memo dibuat otomatis oleh sistem: <b>urut/A.01/HRD/bulan romawi/tahun</b>. Tidak perlu diisi manual.</div>
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        <input id="fNomorUrut" placeholder="Auto" style="width:110px;text-align:center;" autocomplete="off">
+        <span>/A.01/HRD/</span>
+        <select id="fNomorBulan" style="width:90px;"></select>
+        <span>/</span>
+        <input id="fNomorTahun" type="number" min="2000" max="2100" style="width:100px;text-align:center;">
+      </div>
+      <div class="muted" style="margin-top:6px;">Format: <b>urut/A.01/HRD/bulan romawi/tahun</b>. Nomor urut, bulan romawi, dan tahun bisa diubah manual. Kosongkan nomor urut agar dibuat otomatis (nomor berikutnya).</div>
+      <div class="muted" id="nomorPreview" style="margin-top:4px;"></div>
     </div>
   </div>
 
@@ -150,7 +157,7 @@
       <div><input list="karyawanList" class="approver-input" id="fHcsInput" placeholder="Cari nama / NIK HCS..."></div>
     </div>
     <div class="approver-row" data-tahap="penilai">
-      <div class="role">Penilai (Atasan Langsung)<small>Melihat internal memo &amp; mengisi Form penilaian + rekomendasi (tahap kedua)</small></div>
+      <div class="role">Penilai (Atasan Langsung)<small>Melihat internal memo &amp; mengisi Form penilaian + rekomendasi (tahap kedua). Boleh dikosongkan.</small></div>
       <div><input list="karyawanList" class="approver-input" id="fPenilaiInput" placeholder="Cari nama / NIK atasan..."></div>
     </div>
   </div>
@@ -194,16 +201,42 @@ if (!currentUser) window.location.href = 'login.html';
 
 // Tampilkan pratinjau format nomor memo (nomor urut baru dihitung saat disimpan).
 // Dalam mode edit, nomor memo yang sudah ada akan ditampilkan oleh loadExistingKontrak().
-(function showNomorMemoPreview() {
-  if (isEditMode) return;
+let existingStatus = null;
+(function initNomorMemo() {
   const now = new Date();
-  document.getElementById('fNomorMemo').value = `.../A.01/HRD/${toRomanMonth(now.getMonth() + 1)}/${now.getFullYear()}`;
+  const sel = document.getElementById('fNomorBulan');
+  sel.innerHTML = ROMAN_MONTHS.map(r => `<option>${r}</option>`).join('');
+  sel.value = toRomanMonth(now.getMonth() + 1);
+  document.getElementById('fNomorTahun').value = now.getFullYear();
+  ['fNomorUrut', 'fNomorBulan', 'fNomorTahun'].forEach(id => document.getElementById(id).addEventListener('input', updateNomorPreview));
+  updateNomorPreview();
 })();
+function updateNomorPreview() {
+  const u = document.getElementById('fNomorUrut').value.trim();
+  document.getElementById('nomorPreview').textContent = 'Nomor memo: ' + (u ? rapikanUrut(u) : '(urut otomatis)') + `/A.01/HRD/${document.getElementById('fNomorBulan').value}/${document.getElementById('fNomorTahun').value}`;
+}
+// Angka saja -> diberi nol di depan (3 digit); selain itu dipakai apa adanya
+function rapikanUrut(u) { return /^\d+$/.test(u) ? u.padStart(3, '0') : u; }
+// Rakit nomor memo dari isian manual; urut kosong = otomatis
+async function bacaNomorMemo() {
+  const urut = document.getElementById('fNomorUrut').value.trim();
+  const bulan = document.getElementById('fNomorBulan').value;
+  const tahun = String(document.getElementById('fNomorTahun').value).trim();
+  if (!/^\d{4}$/.test(tahun)) throw new Error('Tahun nomor memo tidak valid.');
+  if (urut.includes('/')) throw new Error('Nomor urut tidak boleh mengandung tanda "/".');
+  return { urut: urut ? rapikanUrut(urut) : '', bulan, tahun };
+}
+async function nomorSudahDipakai(nomor, exceptId) {
+  let q = supabaseClient.from('im_kontrak').select('id', { count: 'exact', head: true }).eq('nomor_memo', nomor);
+  if (exceptId) q = q.neq('id', exceptId);
+  const { count } = await q;
+  return (count || 0) > 0;
+}
 
 // Hitung nomor urut berikutnya berdasarkan jumlah memo yang sudah dibuat pada tahun berjalan
-async function generateNomorMemo() {
+async function generateNomorMemo(bulan, tahun) {
   const now = new Date();
-  const year = now.getFullYear();
+  const year = tahun ? Number(tahun) : now.getFullYear();
   const yearStart = `${year}-01-01T00:00:00.000Z`;
   const yearEnd = `${year + 1}-01-01T00:00:00.000Z`;
 
@@ -216,7 +249,7 @@ async function generateNomorMemo() {
   if (error) console.error(error);
 
   const nomorUrut = String((count || 0) + 1).padStart(3, '0');
-  return `${nomorUrut}/A.01/HRD/${toRomanMonth(now.getMonth() + 1)}/${year}`;
+  return `${nomorUrut}/A.01/HRD/${bulan || toRomanMonth(now.getMonth() + 1)}/${year}`;
 }
 
 function karyawanLabel(k) {
@@ -321,7 +354,14 @@ async function loadExistingKontrak() {
 
   document.getElementById('fKepadaJabatan').value = k.kepada_jabatan || '';
   document.getElementById('fKepadaNama').value = k.kepada_nama || '';
-  document.getElementById('fNomorMemo').value = k.nomor_memo || '(belum diterbitkan)';
+  existingStatus = k.status;
+  const mm = String(k.nomor_memo || '').match(/^(.+?)\/A\.01\/HRD\/([IVX]+)\/(\d{4})$/);
+  if (mm) {
+    document.getElementById('fNomorUrut').value = mm[1];
+    document.getElementById('fNomorBulan').value = mm[2];
+    document.getElementById('fNomorTahun').value = mm[3];
+  }
+  updateNomorPreview();
 
   if (k.tipe_form) {
     selectedTipe = k.tipe_form;
@@ -368,7 +408,10 @@ document.getElementById('btnSubmit').addEventListener('click', async () => {
   const hcsVal = document.getElementById('fHcsInput').value;
   const penilai = karyawanCache.find(k => karyawanLabel(k) === penilaiVal);
   const hcs = karyawanCache.find(k => karyawanLabel(k) === hcsVal);
-  if (!penilai || !hcs) { statusEl.textContent = 'Lengkapi Penilai dan HCS Supervisor.'; statusEl.className='status-msg error'; return; }
+  if (!hcs) { statusEl.textContent = 'Pilih HCS Supervisor terlebih dahulu.'; statusEl.className='status-msg error'; return; }
+  if (penilaiVal.trim() && !penilai) { statusEl.textContent = 'Penilai tidak ditemukan. Pilih dari daftar, atau kosongkan jika tidak ada.'; statusEl.className='status-msg error'; return; }
+  let nomorParts;
+  try { nomorParts = await bacaNomorMemo(); } catch (e) { statusEl.textContent = e.message; statusEl.className='status-msg error'; return; }
   if (!document.getElementById('fKepadaJabatan').value) { statusEl.textContent = 'Pilih Kepada (Departemen) terlebih dahulu.'; statusEl.className='status-msg error'; return; }
 
   const riwayat = [...document.querySelectorAll('#riwayatBody tr')].map(tr => ({
@@ -387,6 +430,14 @@ document.getElementById('btnSubmit').addEventListener('click', async () => {
 
   try {
     if (isEditMode) {
+      let nomorEdit = null;
+      if (nomorParts.urut) {
+        nomorEdit = `${nomorParts.urut}/A.01/HRD/${nomorParts.bulan}/${nomorParts.tahun}`;
+        if (await nomorSudahDipakai(nomorEdit, editId)) throw new Error('Nomor memo ' + nomorEdit + ' sudah dipakai memo lain.');
+      }
+      const adaPenilaiLama = !!existingApprovals.find(a => a.tahap === 'penilai');
+      let statusBaru = null;
+      if (existingStatus === 'Menunggu Penilaian' && !penilai) statusBaru = 'Selesai';
       const { error: errUpdate } = await supabaseClient
         .from('im_kontrak')
         .update({
@@ -403,7 +454,9 @@ document.getElementById('btnSubmit').addEventListener('click', async () => {
           kontrak_ke_terakhir: kontrakKeTerakhir,
           masa_akhir_kontrak: masaAkhirKontrak,
           tipe_form: selectedTipe,
-          nama_atasan_penilai: penilai.nama,
+          nama_atasan_penilai: penilai ? penilai.nama : null,
+          ...(nomorEdit ? { nomor_memo: nomorEdit } : {}),
+          ...(statusBaru ? { status: statusBaru } : {}),
           updated_at: new Date().toISOString()
         })
         .eq('id', editId);
@@ -416,10 +469,16 @@ document.getElementById('btnSubmit').addEventListener('click', async () => {
           .update({ approver_karyawan_id: hcs.id, approver_nama: hcs.nama })
           .eq('id', hcsApproval.id);
       }
-      if (penilaiApproval) {
+      if (penilaiApproval && penilai) {
         await supabaseClient.from('im_kontrak_approval')
           .update({ approver_karyawan_id: penilai.id, approver_nama: penilai.nama })
           .eq('id', penilaiApproval.id);
+      } else if (penilaiApproval && !penilai && penilaiApproval.status !== 'approved') {
+        await supabaseClient.from('im_kontrak_approval').delete().eq('id', penilaiApproval.id);
+      } else if (!penilaiApproval && penilai) {
+        const { error: errIns } = await supabaseClient.from('im_kontrak_approval')
+          .insert({ kontrak_id: editId, tahap: 'penilai', urutan: 2, approver_karyawan_id: penilai.id, approver_nama: penilai.nama });
+        if (errIns) throw errIns;
       }
 
       statusEl.textContent = 'Perubahan berhasil disimpan.';
@@ -428,7 +487,10 @@ document.getElementById('btnSubmit').addEventListener('click', async () => {
       return;
     }
 
-    const nomorMemo = await generateNomorMemo();
+    const nomorMemo = nomorParts.urut
+      ? `${nomorParts.urut}/A.01/HRD/${nomorParts.bulan}/${nomorParts.tahun}`
+      : await generateNomorMemo(nomorParts.bulan, nomorParts.tahun);
+    if (await nomorSudahDipakai(nomorMemo)) throw new Error('Nomor memo ' + nomorMemo + ' sudah dipakai memo lain.');
 
     const { data: kontrak, error: errKontrak } = await supabaseClient
       .from('im_kontrak')
@@ -447,7 +509,7 @@ document.getElementById('btnSubmit').addEventListener('click', async () => {
         kontrak_ke_terakhir: kontrakKeTerakhir,
         masa_akhir_kontrak: masaAkhirKontrak,
         tipe_form: selectedTipe,
-        nama_atasan_penilai: penilai.nama,
+        nama_atasan_penilai: penilai ? penilai.nama : null,
         status: 'Menunggu Persetujuan HCS',
         dibuat_oleh: currentUser?.nama || currentUser?.username || 'HCS'
       })
@@ -457,7 +519,7 @@ document.getElementById('btnSubmit').addEventListener('click', async () => {
 
     const approvalRows = [
       { kontrak_id: kontrak.id, tahap: 'hcs', urutan: 1, approver_karyawan_id: hcs.id, approver_nama: hcs.nama },
-      { kontrak_id: kontrak.id, tahap: 'penilai', urutan: 2, approver_karyawan_id: penilai.id, approver_nama: penilai.nama }
+      ...(penilai ? [{ kontrak_id: kontrak.id, tahap: 'penilai', urutan: 2, approver_karyawan_id: penilai.id, approver_nama: penilai.nama }] : [])
     ];
     const { data: insertedApprovals, error: errApproval } = await supabaseClient
       .from('im_kontrak_approval')
