@@ -51,6 +51,9 @@ select,.fi{background:var(--p2);border:1px solid var(--ln);color:var(--tx);paddi
  body.dua .pwrap,body.dua #listView,body.dua #formView{display:none!important}
  body.dua #p2{display:flex!important;align-items:flex-start;justify-content:center}}
 
+#mb select{width:100%!important;box-sizing:border-box}#mb label:has(#n_lok){display:block}
+.arw{display:flex!important;flex-direction:row!important;align-items:center;gap:10px;padding:9px 12px;cursor:pointer;font-weight:500;margin:0}.arw input[type=checkbox]{width:16px!important;height:16px;min-width:16px;margin:0!important;padding:0!important;accent-color:#c98a2e;flex:none}.arw .arn{flex:1;font-size:13.5px}
+
 #paper{width:max-content;--fs:10pt}
 #paper table.mt{border-collapse:collapse;table-layout:fixed;border:0;margin:0}
 #paper table.mt td{border:0;padding:0 2px;overflow:hidden;white-space:nowrap;vertical-align:middle;line-height:1.1;font-size:var(--fs);position:relative}
@@ -105,7 +108,7 @@ body.pdok #listView,body.pdok .pwrap,body.pdok #formView>.w,body.pdok #lyPanel,b
 <div class="hist noprint" id="hist"></div></div>
 <datalist id="dlDep"></datalist><datalist id="dlNama"></datalist>
 <div class="ov noprint" id="mb"><div class="mbx"><h3>Dokumen baru</h3>
-<label>Tahun<input type="number" id="n_thn" min="2020" max="2100"></label><label>Lokasi gedung<select id="n_lok"><option>Margo</option><option>Toko</option></select></label><label style="flex-direction:row;display:flex;gap:8px;align-items:center;font-weight:500"><input type="checkbox" id="n_all" checked style="width:auto"> Buat dokumen untuk semua lokasi sekaligus</label>
+<label>Tahun<input type="number" id="n_thn" min="2020" max="2100"></label><label>Lokasi gedung<select id="n_lok"><option>Margo</option><option>Toko</option></select></label><div class="arw" style="border:1px solid #e2e6ec;border-radius:10px;margin-top:10px" onclick="if(event.target.tagName!='INPUT'){const c=this.querySelector('input');c.checked=!c.checked}"><input type="checkbox" id="n_all" checked><span class="arn">Buat dokumen untuk semua lokasi sekaligus</span></div>
 <div class="act"><button class="b s" onclick="tutupBaru()">Batal</button><button class="b" onclick="buatDok()">Buat dokumen</button></div></div></div>
 
 <script>

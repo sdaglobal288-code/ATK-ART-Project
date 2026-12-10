@@ -71,6 +71,13 @@ select,.fi{background:var(--p2);border:1px solid var(--ln);color:var(--tx);paddi
 .lg3 i{display:inline-block;width:18px;height:14px;border:1px solid #888;text-align:center;font:normal 11px/13px 'Times New Roman',serif;vertical-align:-3px;margin-right:4px}
 @media print{#paper .sheet{box-shadow:none!important;border-radius:0!important}#paper td.ed{background:transparent!important}#paper td.dc.x{background:#e5e7eb!important}}
 
+.arh{display:flex;align-items:center;gap:14px;margin:10px 0 6px;font-size:12.5px;color:#475569}.arh span{flex:1}.arh a{color:#b7791f;font-weight:600;text-decoration:none;font-size:12px}.arh a:hover{text-decoration:underline}
+.arl{max-height:260px;overflow:auto;border:1px solid #e2e6ec;border-radius:10px;background:#fff}
+.arw{display:flex!important;flex-direction:row!important;align-items:center;gap:10px;padding:8px 12px;border-bottom:1px solid #eef0f3;cursor:pointer;font-weight:500;margin:0}.arw:last-child{border-bottom:0}.arw:hover{background:#fffaf0}
+.arw input[type=checkbox]{width:16px!important;height:16px;min-width:16px;margin:0!important;padding:0!important;accent-color:#c98a2e;flex:none}
+.arw .arn{flex:1;font-size:13.5px;color:#1e293b}.arw .arc{font-size:11.5px;color:#94a3b8;white-space:nowrap}
+.arx{margin-top:10px;padding:14px;border:1px dashed #e0b25a;background:#fffaf0;border-radius:10px;color:#92600a;font-size:13px;line-height:1.5}
+
 #paper .sheet:not(.cur){display:none}#paper.allv .sheet{display:block!important}
 #paper td.sun,#paper td.dc.sun{background:#d9d9d9!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 #paper td.c.x{background:#e5e7eb}
@@ -175,6 +182,9 @@ function ekspor(){if(!DOC)return;const X=XLSX.utils,wb=X.book_new(),ws=CFG.xl(X)
 
 const MONTHS=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'],DEFS=[["Pembersihan Lantai", "Setiap Hari"], ["Pembersihan Dinding", "Setiap Hari"], ["Pembersihan Debu Peralatan", "Setiap Hari"], ["Pembersihan Kaca/Jendela", "1 Minggu Sekali"], ["Pembersihan Pintu/Curtain", "1 Minggu Sekali"], ["Pembersihan Lampu", "2 Minggu Sekali"], ["Pembersihan Sawang", "2 Minggu Sekali"], ["Pembersihan Langit-langit", "1 Bulan Sekali"]],PERIODS=['Setiap Hari','1 Minggu Sekali','2 Minggu Sekali','1 Bulan Sekali'];
 let AI=0,MST=null,MSTID=null;
+function arCnt(){const e=$('arN');if(e)e.textContent=document.querySelectorAll('.nar:checked').length}
+function arAll(v){document.querySelectorAll('.nar').forEach(c=>c.checked=v);arCnt()}
+function arTog(row,ev){if(ev.target.tagName=='INPUT')return;const c=row.querySelector('input');c.checked=!c.checked;arCnt()}
 function parseBulan(s){s=String(s||'');const m=s.match(/^(\d{4})-(\d{2})$/);if(m)return{y:+m[1],m:+m[2]-1};const l=s.toLowerCase(),i=MONTHS.findIndex(x=>l.includes(x.toLowerCase())),y=(s.match(/(\d{4})/)||[])[1];return i>=0&&y?{m:i,y:+y}:null}
 function dim(){const p=parseBulan(DOC.bulan);return p?new Date(p.y,p.m+1,0).getDate():31}
 const bulanTeks=v=>{const p=parseBulan(v);return p?MONTHS[p.m]+' '+p.y:''};
@@ -188,7 +198,7 @@ const CFG={
  urut:(a,b)=>(ymKey(b.data)-ymKey(a.data))||String(b.updated_at).localeCompare(String(a.updated_at)),
  cols:[['Bulan / Tahun',d=>esc(d.bulan||'–'),170],['Area',d=>esc((d.areas||[]).map(a=>a.nama).join(', ')||'–')],['Jumlah area',d=>String((d.areas||[]).length),100],['Hari tercentang',d=>String((d.areas||[]).reduce((s,a)=>s+a.rows.reduce((t,r)=>t+(r.d||[]).filter(x=>x=='v').length,0),0)),130]],
  resetBaru(){const n=new Date();$('n_bln').value=n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0');
-  const A=(MST&&MST.areas)||[];$('n_ar').innerHTML=A.length?`<div class="mu" style="margin:6px 0 2px">Area yang dibuat otomatis (dari Master Uraian):</div><div style="max-height:200px;overflow:auto;border:1px solid #dfe3ea;border-radius:8px;padding:6px 10px">${A.map((a,i)=>`<label style="display:flex;gap:6px;font-weight:400;margin:2px 0"><input type="checkbox" class="nar" value="${i}" checked> ${esc(a.nama)} <span class="mu">(${a.items.length} uraian)</span></label>`).join('')}</div>`:`<div class="mu" style="color:#b45309">Master Uraian belum diisi. Klik “Master Uraian” di daftar untuk menyusun area dan uraiannya (sekali saja).</div>`},
+  const A=(MST&&MST.areas)||[];$('n_ar').innerHTML=A.length?`<div class="arh"><span>Area yang dibuat otomatis <b id="arN">${A.length}</b> / ${A.length}</span><a href="#" onclick="arAll(true);return false">Pilih semua</a><a href="#" onclick="arAll(false);return false">Kosongkan</a></div><div class="arl">${A.map((a,i)=>`<div class="arw" onclick="arTog(this,event)"><input type="checkbox" class="nar" value="${i}" checked onchange="arCnt()"><span class="arn">${esc(a.nama)}</span><span class="arc">${a.items.length} uraian</span></div>`).join('')}</div>`:`<div class="arx">Master Uraian belum diisi.<br>Klik tombol <b>⚙ Master Uraian</b> untuk menyusun area, uraian, dan periodenya (cukup sekali).</div>`},
  baru(){const A=(MST&&MST.areas)||[];if(!A.length){alert('Isi dulu Master Uraian (area + uraian + periode) lewat tombol “Master Uraian”.');return null}
   const pick=[...document.querySelectorAll('.nar:checked')].map(e=>A[+e.value].nama);if(!pick.length){alert('Pilih minimal satu area.');return null}
   return {bulan:bulanTeks($('n_bln').value),areas:pick.map(mkArea),dibuat:WHO}},
