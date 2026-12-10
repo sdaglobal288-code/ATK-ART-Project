@@ -83,6 +83,9 @@
   table.kf td.saran .sl{ font-weight:700; text-align:center; }
   table.kf td.saran .st{ white-space:pre-wrap; margin-top:3px; }
   table.kf td.nob{ border:none; }
+  /* garis pemisah Kekuatan / Area Pengembangan: dipertegas agar tidak hilang saat cetak/zoom */
+  table.kf td.saran.kekuatan{ box-shadow:inset 0 -1px 0 #000; }
+  table.kf td.saran.area{ border-top:1px solid #000; box-shadow:inset 0 1px 0 #000; }
 
   .bottom-grid{ display:grid; grid-template-columns:1fr 1fr; gap:0 18px; margin:12px 0 6px; align-items:stretch; }
   .rekom-check-list .hd{ font-weight:700; padding-left:60px; }
@@ -192,9 +195,9 @@ function buildKriteriaSaranTable(k, tpl, skorMap) {
     const roman = ROMAN[si] || String(si + 1);
     const catName = sec.kategori.replace(/^[IVX]+\.\s*/, '');
     const saranCell = si === 0
-      ? `<td class="saran" rowspan="${rowsKekuatan}"><div class="sl">Kekuatan :</div><div class="st">${k.kekuatan ? esc(k.kekuatan) : ''}</div></td>`
+      ? `<td class="saran kekuatan" rowspan="${rowsKekuatan}"><div class="sl">Kekuatan :</div><div class="st">${k.kekuatan ? esc(k.kekuatan) : ''}</div></td>`
       : si === 1
-        ? `<td class="saran" rowspan="${rowsArea}"><div class="sl">Area Pengembangan :</div><div class="st">${k.area_pengembangan ? esc(k.area_pengembangan) : ''}</div></td>`
+        ? `<td class="saran area" rowspan="${rowsArea}"><div class="sl">Area Pengembangan :</div><div class="st">${k.area_pengembangan ? esc(k.area_pengembangan) : ''}</div></td>`
         : '';
     html += `<tr><td class="roman" rowspan="${rowsOf(sec)}">${roman}</td><td class="kat">${esc(catName)}</td><td class="skor"></td>${saranCell}</tr>`;
     const scores = [];
