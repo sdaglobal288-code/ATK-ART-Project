@@ -100,6 +100,10 @@
       <div class="field"><label>Departemen</label><input id="fBagian" readonly></div>
       <div class="field"><label>Tanggal Masuk Kerja</label><input type="date" id="fTglMasuk"></div>
     </div>
+    <div id="prevBanner" class="hidden" style="margin-top:14px;background:var(--panel-2);border:1px dashed var(--gold);border-radius:10px;padding:12px 14px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+      <div style="font-size:12px;line-height:1.5;"><b style="color:var(--gold);">Karyawan ini pernah dibuatkan memo.</b><br><span id="prevInfo" class="muted"></span></div>
+      <button type="button" class="btn secondary" id="btnAmbilPrev" style="padding:8px 14px;font-size:12px;">⟲ Ambil data sebelumnya</button>
+    </div>
   </div>
 
   <!-- STEP 2: Riwayat Kontrak -->
@@ -297,6 +301,61 @@ document.getElementById('karyawanSearch').addEventListener('input', (e) => {
   const targetVal = `Pimpinan Dept. ${toTitleCase(found.departemen)}`;
   const match = departemenCache.find(d => `Pimpinan Dept. ${toTitleCase(d.nama_departemen)}` === targetVal);
   if (match) document.getElementById('fKepadaJabatan').value = targetVal;
+  cekMemoSebelumnya(found.id);
+});
+
+// ---- Ambil data memo sebelumnya (untuk perpanjangan berikutnya) ----
+let prevMemo = null, prevApprovals = [];
+const fmtTgl = d => d ? new Date(d).toLocaleDateString('id-ID', { day:'numeric', month:'short', year:'numeric' }) : '-';
+async function cekMemoSebelumnya(karyawanId) {
+  const banner = document.getElementById('prevBanner');
+  banner.classList.add('hidden'); prevMemo = null; prevApprovals = [];
+  if (isEditMode || !karyawanId) return;
+  const { data } = await supabaseClient.from('im_kontrak').select('*').eq('karyawan_id', karyawanId).order('created_at', { ascending: false }).limit(1);
+  if (!data || !data.length) return;
+  prevMemo = data[0];
+  const { data: ap } = await supabaseClient.from('im_kontrak_approval').select('*').eq('kontrak_id', prevMemo.id);
+  prevApprovals = ap || [];
+  document.getElementById('prevInfo').textContent = `Memo terakhir: ${prevMemo.nomor_memo || '(tanpa nomor)'} · kontrak ke ${prevMemo.kontrak_ke_terakhir ?? '-'} · berakhir ${fmtTgl(prevMemo.masa_akhir_kontrak)}. Klik untuk mengisi riwayat kontrak (lanjut ke kontrak berikutnya), tipe form, Kepada, HCS, dan atasan dari memo tersebut.`;
+  banner.classList.remove('hidden');
+}
+function tambahHari(tgl, n) {
+  if (!tgl) return '';
+  const d = new Date(String(tgl).slice(0, 10) + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + n);
+  return d.toISOString().slice(0, 10);
+}
+document.getElementById('btnAmbilPrev').addEventListener('click', () => {
+  if (!prevMemo) return;
+  const k = prevMemo;
+  // Riwayat: lanjutkan dari memo sebelumnya -> baris baru = kontrak berikutnya (mulai sehari setelah kontrak terakhir berakhir)
+  const rows = (Array.isArray(k.riwayat_kontrak) ? k.riwayat_kontrak : []).map(r => ({ ke: r.ke ?? '', mulai: r.mulai ?? '', selesai: r.selesai ?? '' }));
+  const last = rows[rows.length - 1];
+  rows.push({ ke: last && last.ke !== '' ? Number(last.ke) + 1 : (k.kontrak_ke_terakhir != null ? k.kontrak_ke_terakhir + 1 : ''), mulai: tambahHari(last ? last.selesai : k.masa_akhir_kontrak, 1), selesai: '' });
+  const tail = rows.slice(-3);
+  while (tail.length < 3) tail.unshift({ ke: '', mulai: '', selesai: '' });
+  document.getElementById('riwayatBody').innerHTML = '';
+  tail.forEach(r => addRiwayatRow(r.ke, r.mulai, r.selesai));
+
+  if (k.unit_snapshot) document.getElementById('fUnit').value = k.unit_snapshot;
+  if (k.kepada_jabatan) document.getElementById('fKepadaJabatan').value = k.kepada_jabatan;
+  if (k.kepada_nama) document.getElementById('fKepadaNama').value = k.kepada_nama;
+  if (k.tipe_form) {
+    selectedTipe = k.tipe_form;
+    document.querySelectorAll('.form-type').forEach(x => x.classList.remove('active'));
+    const el = document.querySelector(`.form-type[data-type="${k.tipe_form}"]`);
+    if (el) { el.classList.add('active'); el.querySelector('input').checked = true; }
+  }
+  const hcsA = prevApprovals.find(a => a.tahap === 'hcs');
+  if (hcsA) {
+    const hk = karyawanCache.find(x => x.id === hcsA.approver_karyawan_id);
+    document.getElementById('fHcsInput').value = `${toTitleCase(hcsA.approver_nama)}${hk ? ' - ' + hk.nik : ''}`;
+  }
+  const namaPen = k.nama_atasan_penilai || '';
+  if (namaPen) {
+    const pk = karyawanCache.find(x => String(x.nama).trim().toLowerCase() === namaPen.trim().toLowerCase());
+    document.getElementById('fPenilaiInput').value = `${toTitleCase(namaPen)}${pk ? ' - ' + pk.nik : ''}`;
+  }
+  document.getElementById('prevInfo').textContent = 'Data memo sebelumnya sudah diisikan. Periksa kembali tanggal kontrak baru sebelum menyimpan.';
 });
 
 function resolveNamaFromInput(val) {

@@ -103,6 +103,8 @@
   .edit-link{ font-size:12px; color:var(--gold); text-decoration:none; }
   .edit-link:hover{ text-decoration:underline; }
   .actions-line{ margin-top:12px; display:flex; gap:16px; flex-wrap:wrap; }
+  .del-link{ background:none; border:none; color:var(--pink); cursor:pointer; font-size:12px; padding:0; margin-left:6px; }
+  .del-link:hover{ text-decoration:underline; }
 </style>
 </head>
 <body>
@@ -275,6 +277,7 @@ function renderTable() {
         <td>
           ${p.status !== 'Selesai' ? `<a class="edit-link" href="kontrak-form.html?id=${p.id}">✎ Edit</a>` : ''}
           <a class="print-link" href="kontrak-cetak.html?id=${p.id}" target="_blank">🖨 Cetak</a>
+          <button type="button" class="del-link" onclick="hapusMemo('${p.id}')">🗑 Hapus</button>
         </td>
       </tr>
       <tr class="detail-row hidden" data-detail-for="${p.id}">
@@ -327,6 +330,7 @@ function renderDetailPanel(p, steps) {
       <div class="actions-line">
         ${canEdit ? `<a class="edit-link" href="kontrak-form.html?id=${p.id}">✎ Edit Memo →</a>` : ''}
         <a class="print-link" href="kontrak-cetak.html?id=${p.id}" target="_blank">🖨 Cetak Internal Memo &amp; Form Penilaian →</a>
+        <button type="button" class="del-link" onclick="hapusMemo('${p.id}')">🗑 Hapus Memo</button>
       </div>
     </div>
   `;
@@ -381,6 +385,16 @@ loadData();
 </div>
 <script>
 let selId = null;
+async function hapusMemo(id) {
+  const p = kontrakList.find(x => x.id === id); if (!p) return;
+  const ket = p.status === 'Selesai' ? '\n\nMemo ini sudah berstatus Selesai.' : '';
+  if (!confirm(`Hapus memo ${p.nama_snapshot || ''}${p.nomor_memo ? ' (' + p.nomor_memo + ')' : ''}?${ket}\n\nData yang dihapus tidak bisa dikembalikan.`)) return;
+  const e1 = (await supabaseClient.from('im_kontrak_approval').delete().eq('kontrak_id', id)).error;
+  if (e1) { console.error(e1); return alert('Gagal menghapus data approval: ' + e1.message); }
+  const { error } = await supabaseClient.from('im_kontrak').delete().eq('id', id);
+  if (error) { console.error(error); return alert('Gagal menghapus memo: ' + error.message); }
+  loadData();
+}
 function bukaSelesai(id) {
   const p = kontrakList.find(x => x.id === id); selId = id;
   document.getElementById('selSub').textContent = `${p.nama_snapshot || '-'} · ${p.nomor_memo || ''}`;
