@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>List AC Bermasalah – Kebersihan & Maintenance</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script src="supabase/config.js"></script>
+<style>
+
+:root{--bg:#eef1f5;--p:#fff;--p2:#f6f8fa;--ln:#dfe3e8;--tx:#1f2937;--mu:#6b7280;--ac:#b4690e;--no:#be123c}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.45 'Segoe UI',Inter,system-ui,sans-serif;padding:28px 24px 80px}
+.w{max-width:1100px;margin:0 auto}a{color:var(--ac);text-decoration:none}h1{margin:8px 0 2px;font-size:22px}.mu{color:var(--mu);font-size:13px}
+html.emb .bk{display:none}html.emb body{padding-top:18px}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:16px 0}
+select,.fi{background:var(--p2);border:1px solid var(--ln);color:var(--tx);padding:9px 11px;border-radius:8px;font:inherit}
+.b{background:linear-gradient(135deg,#e2b865,#c98a2e);color:#241a12;border:0;padding:9px 16px;border-radius:8px;font:inherit;font-weight:700;cursor:pointer}
+.b.s{background:#fff;border:1px solid var(--ln);color:var(--tx);font-weight:500;padding:7px 12px;font-size:12.5px}.b.r{color:var(--no)}
+#msg{margin-left:auto;font-size:12.5px;color:#0f766e}
+.card{background:var(--p);border:1px solid var(--ln);border-radius:12px;margin:18px auto;box-shadow:0 4px 18px rgba(15,27,45,.05);max-width:1100px}
+.card>h3{margin:0;padding:12px 18px;font-size:14px;border-bottom:1px solid var(--ln)}
+.hist{display:none;max-width:1100px;margin:0 auto;background:var(--p);border:1px solid var(--ln);border-radius:12px;padding:14px 18px;font-size:13px}.hist div{padding:7px 0;border-bottom:1px solid var(--ln)}
+.chip{background:#fdf3d8;color:#8a5a00;font-weight:700;padding:6px 12px;border-radius:999px;font-size:13px}
+.tw{overflow-x:auto}table#tl{width:100%;border-collapse:collapse;min-width:760px}#tl th,#tl td{padding:9px 12px;border-bottom:1px solid var(--ln);text-align:left;vertical-align:top}
+#tl th{background:var(--p2);font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--mu)}#tl tr.g td{background:#f1ead8;font-weight:700;color:#7a4a08}
+.ov{display:none;position:fixed;inset:0;background:rgba(15,27,45,.45);align-items:center;justify-content:center;z-index:50;padding:20px}.ov.on{display:flex}
+.mbx{background:#fff;border-radius:14px;padding:22px;width:440px;max-width:100%;box-shadow:0 20px 50px rgba(0,0,0,.3)}.mbx h3{margin:0 0 14px}
+.mbx label{display:block;font-size:12px;color:var(--mu);font-weight:600;margin-bottom:12px}.mbx input{width:100%;margin-top:4px;background:var(--p2);border:1px solid var(--ln);padding:9px 11px;border-radius:8px;font:inherit}
+.act{display:flex;justify-content:flex-end;gap:10px;margin-top:14px}
+.pwrap{overflow-x:auto;padding:0 0 6px}.dp{padding:14px 18px}.dp .g{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;margin-top:8px}.dp .g label{font-size:11.5px;color:var(--mu);font-weight:600}.dp .g input{width:100%;margin-top:2px;padding:7px 9px}
+
+
+
+/* ===== LEMBAR (ukuran mengikuti Excel) ===== */
+#paper{width:max-content;margin:0 auto;background:#fff;color:#000;font:var(--fs,12pt) 'Times New Roman',Times,serif}
+#paper table{border-collapse:collapse;table-layout:fixed;margin:0;border:2px solid #000}
+#paper td{border:0;padding:0 2px;overflow:hidden;white-space:nowrap;vertical-align:middle;line-height:1.1;font-size:var(--fs,12pt);position:relative}
+#paper td.bx{border:1px solid #000}#paper td.c{text-align:center}#paper td.bo{font-weight:700}#paper td.vi{overflow:visible}
+#paper td.sl{border-left:1px solid #000;border-right:1px solid #000}#paper td.st{border-top:1px solid #000}#paper td.sb{border-bottom:1px solid #000}
+#paper td.in input.f,#paper td.in textarea.f{position:absolute;inset:0;width:100%;height:100%;border:0;background:transparent;font:inherit;padding:0 3px;margin:0;outline:none;min-width:0;resize:none}
+#paper td.in input.f.c{text-align:center}
+#paper td.nb{border:0}
+.ctl{font-size:11px;color:var(--no);cursor:pointer;text-decoration:underline;margin-left:4px;font-family:'Segoe UI',system-ui,sans-serif}
+.pwrap{overflow-x:auto;padding:0 0 6px}.add{margin:10px 0;font:12.5px 'Segoe UI',system-ui,sans-serif;display:flex;gap:18px;flex-wrap:wrap}
+.dpk{position:absolute;opacity:0;pointer-events:none;width:1px;height:1px}
+#p2{display:none}
+@media screen{#paper td.in{background:#fffbe6}#paper td.in:focus-within{outline:2px solid #c98a2e;outline-offset:-2px}}
+@media print{
+ html,html.emb,body,html.emb body{padding:0!important;margin:0!important;height:auto!important;background:#fff!important}
+ .noprint,.ctl,.add{display:none!important}.pwrap{overflow:visible!important;padding:0!important}
+ #paper{margin:0 auto;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ #paper td.in{background:transparent!important}
+ body.dua .pwrap,body.dua #listView,body.dua #formView{display:none!important}
+ body.dua #p2{display:flex!important;align-items:flex-start;justify-content:center}}
+
+#paper{width:max-content;--fs:10pt}
+#paper table.mt{border-collapse:collapse;table-layout:fixed;border:0;margin:0}
+#paper table.mt td{border:0;padding:0 2px;overflow:hidden;white-space:nowrap;vertical-align:middle;line-height:1.1;font-size:var(--fs);position:relative}
+#paper table.mt td.bx{border:1px solid #000}#paper table.mt td.c{text-align:center}#paper table.mt td.bo{font-weight:700}
+#paper table.mt td.wr{white-space:normal;line-height:1.15}
+#paper td.nb{border:0}
+#paper input.ei{display:block;width:100%;border:0;background:transparent;font:inherit;font-size:inherit;padding:0 2px;margin:0;outline:none;box-sizing:border-box;color:#000;height:100%;min-width:0}
+#paper input.ei.c{text-align:center;padding:0}
+#paper td.ed{padding:0}
+#paper td.chk{text-align:center;cursor:pointer;user-select:none;padding:0}
+#paper td.jc{padding:0}
+#paper .sheet{background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.12),0 6px 18px rgba(0,0,0,.06);border-radius:3px;padding:8px;width:max-content}
+#paper .sg{display:flex;justify-content:space-between;gap:30px;margin-top:14px;font-size:var(--fs)}
+#paper .sg .sb{min-width:200px}#paper .sg .sb .sp{height:54px}#paper .sg input.ei{border-bottom:1px solid transparent}
+#paper .lgd{display:flex;align-items:center;gap:8px;font-size:var(--fk);height:18px}#paper .lgd i{display:inline-block;width:40px;height:16px;border:1px solid #000;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+#paper .lgd{white-space:nowrap}
+@media screen{#paper td.ed,#paper td.jc{background-color:#fffbe6}#paper td.ed:focus-within,#paper td.jc:focus-within{outline:2px solid #c98a2e;outline-offset:-2px}#paper td.chk:hover{outline:2px solid #c98a2e;outline-offset:-2px}#paper td.jc[style*="background:#"]{background-clip:padding-box}}
+.tb2{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:10px 0 4px;padding:9px 12px;background:#fff;border:1px solid #dfe3ea;border-radius:10px}
+.tb2 .mu{margin:0;flex:1;min-width:220px}
+.pbtn{display:inline-flex;align-items:center;gap:6px;border:1.5px solid #cbd2dc;background:#fff;border-radius:8px;padding:4px 9px;font:12.5px system-ui,sans-serif;cursor:pointer}
+.pbtn i{display:inline-block;width:18px;height:14px;border:1px solid #777}.pbtn.on{border-color:#c98a2e;background:#fff3d6;font-weight:600}
+.dokwrap{background:#fff;color:#000;max-width:880px;margin:18px auto;padding:16px 20px;border:1px solid #dfe3ea;border-radius:10px;font-family:Calibri,'Segoe UI',system-ui,sans-serif}
+.dokwrap h3{margin:0 0 4px;font-size:15px}.dokwrap .dh input{border:0;border-bottom:1px dashed #bbb;font:inherit;font-weight:700;font-size:15px;background:#fffbe6;width:100%;padding:2px 4px;margin-bottom:2px}
+.dokwrap .ds{margin-top:14px;border-top:1px solid #e5e7eb;padding-top:10px}
+.dokwrap .ds .dt{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:6px}
+.dokwrap .ds .dt input[type=text]{flex:1;min-width:200px;border:0;border-bottom:1px dashed #bbb;background:#fffbe6;font:inherit;font-weight:700;padding:3px 4px}
+.dokwrap .ds .dt input[type=date]{border:1px solid #ccd;border-radius:6px;padding:2px 4px}
+.dokwrap .gr{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.dokwrap .ph{position:relative;border:1px solid #ccd;background:#f8f9fb;min-height:180px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.dokwrap .ph img{width:100%;height:auto;max-height:9.5cm;object-fit:contain;display:block}
+.dokwrap .ph .x{position:absolute;top:4px;right:4px;background:#be123c;color:#fff;border:0;border-radius:50%;width:22px;height:22px;cursor:pointer;font-size:13px}
+.dokwrap .ph .nm{position:absolute;left:0;right:0;bottom:0;font-size:10px;background:rgba(0,0,0,.45);color:#fff;padding:1px 4px}
+.dokwrap .dm{font-size:12.5px;color:#667}
+body.pdok #listView,body.pdok .pwrap,body.pdok #formView>.w,body.pdok #lyPanel,body.pdok .hist{display:none!important}
+@media print{#paper .sheet{box-shadow:none!important;border-radius:0!important;padding:0!important}#paper input::placeholder{color:transparent!important}.dokwrap .noprint{display:none!important}body:not(.pdok) .dokwrap{display:none!important}body.pdok .dokwrap{border:0;margin:0;max-width:none;padding:0;box-shadow:none}.dokwrap .dh input,.dokwrap .ds .dt input{background:transparent!important;border:0!important}.dokwrap .ph{border:0;break-inside:avoid}.dokwrap .ds{break-inside:auto}.dokwrap .ph .nm{display:none}.dokwrap .ph .x{display:none}}
+
+</style></head><body>
+<script>if(self!==top)document.documentElement.classList.add('emb')</script>
+<div id="listView" class="noprint"><div class="w"><a class="bk" href="form-iso.html">← Formulir ISO</a>
+<h1>List AC Bermasalah</h1>
+<div class="mu">Daftar AC bermasalah per bulan beserta status penyelesaian dan tanggal realisasi, dilengkapi dokumentasi foto.</div>
+<div class="bar"><button class="b" onclick="bukaBaru()">+ Dokumen baru</button><span id="msgL" class="mu"></span></div>
+<div class="card"><div class="tw"><table id="tl"></table></div></div></div></div>
+
+<div id="formView" style="display:none">
+<div class="w noprint"><div class="bar"><button class="b s" onclick="kembali()">← Daftar</button><span class="chip" id="chip"></span>
+<button class="b" onclick="simpan()">Simpan</button><button class="b s" onclick="cetak()">Cetak</button><button class="b s" onclick="lyToggle()">Atur Ukuran</button><button class="b s" onclick="ekspor()">Unduh Excel</button><button class="b s" onclick="riwayat()">Riwayat</button><button class="b s r" onclick="hapus()">Hapus dokumen</button><span id="msg"></span></div>
+<div class="mu" style="margin:6px 0">Satu blok untuk tiap bulan. Klik tanggal untuk memilih; status dipilih dari daftar (SELESAI / BELUM).</div></div>
+<div class="card noprint" id="lyPanel" style="display:none;padding:14px 18px"></div>
+<div class="pwrap"><div id="paper"></div></div>
+<div class="w noprint"><div class="add"><a href="#" onclick="addBlok();return false">+ Tambah bulan</a></div></div>
+<div class="hist noprint" id="hist"></div></div>
+<datalist id="dlDep"></datalist><datalist id="dlNama"></datalist>
+<div class="ov noprint" id="mb"><div class="mbx"><h3>Dokumen baru</h3>
+<label>Tahun<input type="number" id="n_thn" min="2020" max="2100"></label>
+<div class="act"><button class="b s" onclick="tutupBaru()">Batal</button><button class="b" onclick="buatDok()">Buat dokumen</button></div></div></div>
+
+<script>
+const KODE='MNT List AC Bermasalah',REVISI='',BERLAKU='',NF='ISO/SDA-006/Form';
+
+const U=JSON.parse(sessionStorage.getItem('user')||'null'); if(!U) location.href='login.html';
+const WHO=U?(U.nama||U.username):'', $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const nrm=v=>String(v||'').replace(/\s+/g,' ').trim().toLowerCase();
+const Y=new Date().getFullYear();
+const BULAN=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+const fmtTgl=iso=>{const m=String(iso||'').match(/^(\d{4})-(\d\d)-(\d\d)$/);return m?(+m[3])+' '+BULAN[+m[2]-1]+' '+m[1]:(iso||'')};
+const hariIni=()=>new Date().toISOString().slice(0,10);
+let DEPS=[],KAR=[],ALLD=[],DOC=null,ID=null,ORIG='null';
+const tglId=v=>v?new Date(v).toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'}):'–';
+function infoL(m,bad){$('msgL').textContent=m;$('msgL').style.color=bad?'#be123c':'#0f766e'}
+function info(m,bad){$('msg').textContent=m;$('msg').style.color=bad?'#be123c':'#0f766e'}
+const dirty=()=>info('Perubahan belum disimpan – klik Simpan');
+function setK(k,v){DOC[k]=v;dirty()}
+function setR(i,k,v){DOC.rows[i][k]=v;dirty();if(typeof hitung=='function')hitung()}
+function pilihTgl(el,kind,i,k){const v=el.value;if(kind=='doc')DOC[k]=v;else DOC.rows[i][k]=v;dirty();R()}
+function bukaTgl(id){const e=$(id);if(e.showPicker)e.showPicker();else e.click()}
+async function muat(){
+ await lyMuat();
+ try{const d=await supabaseClient.from('master_departemen').select('nama_departemen').order('kode_departemen',{ascending:true});DEPS=d.error?[]:(d.data||[]).map(x=>x.nama_departemen).filter(Boolean)}catch(e){DEPS=[]}
+ try{KAR=[];for(let p=0;;p+=1000){const k=await supabaseClient.from('master_karyawan').select('*').order('nama',{ascending:true}).range(p,p+999);if(k.error){window.KARERR=k.error.message;break}KAR.push(...(k.data||[]));if(!k.data||k.data.length<1000)break}}catch(e){}
+ KAR=KAR.filter(k=>nrm(k.status)!=='non aktif');
+ const dl=$('dlDep');if(dl)dl.innerHTML=DEPS.map(x=>`<option value="${esc(x)}">`).join('');
+ const dn=$('dlNama');if(dn)dn.innerHTML=KAR.map(k=>`<option value="${esc(k.nama)}">${esc(k.departemen||'')} · ${esc(k.jabatan||'')}</option>`).join('');
+ const q=await supabaseClient.from('iso_isian').select('id,tanggal,data,updated_by,updated_at').eq('form_kode',KODE).order('tanggal',{ascending:false});
+ if(q.error){$('tl').innerHTML=`<tr><td style="padding:30px;text-align:center" class="mu">Gagal memuat: ${esc(q.error.message)}<br>Sudah menjalankan sql/iso_isian_schema.sql?</td></tr>`;return}
+ ALLD=q.data||[];gambarList();
+}
+function gambarList(){const L=ALLD.slice().sort(CFG.urut);
+ const head='<thead><tr>'+CFG.cols.map(c=>`<th${c[2]?` style="width:${c[2]}px"`:''}>${c[0]}</th>`).join('')+'<th style="width:230px">Terakhir diubah</th><th style="width:200px">Aksi</th></tr></thead>';
+ $('tl').innerHTML=head+'<tbody>'+(L.map(r=>`<tr>${CFG.cols.map(c=>`<td>${c[1](r.data,r)}</td>`).join('')}<td class="mu">${esc(r.updated_by||'')}<br>${tglId(r.updated_at)}</td><td><button class="b s" onclick="bukaDoc('${r.id}')">Buka</button> <button class="b s" onclick="bukaDoc('${r.id}',1)">Cetak</button> <button class="b s r" onclick="hapusDoc('${r.id}')">Hapus</button></td></tr>`).join('')||`<tr><td colspan="${CFG.cols.length+2}" style="padding:30px;text-align:center" class="mu">Belum ada dokumen. Klik “+ Dokumen baru”.</td></tr>`)+'</tbody>'}
+function bukaBaru(){CFG.resetBaru();$('mb').classList.add('on')}
+function tutupBaru(){$('mb').classList.remove('on')}
+async function buatDok(){const data=CFG.baru();if(!data)return;
+ const row={form_kode:KODE,tanggal:hariIni(),data,files:[],created_by:WHO,updated_by:WHO,updated_at:new Date().toISOString()};
+ const q=await supabaseClient.from('iso_isian').insert(row).select().single();
+ if(q.error){alert('Gagal membuat dokumen: '+q.error.message);return}
+ await supabaseClient.from('iso_isian_log').insert({isian_id:q.data.id,form_kode:KODE,aksi:'Tambah',oleh:WHO,sebelum:null,sesudah:data});
+ ALLD.unshift(q.data);tutupBaru();bukaDoc(q.data.id)}
+function bukaDoc(id,print){const r=ALLD.find(x=>x.id==id);if(!r)return;
+ ID=id;DOC=JSON.parse(JSON.stringify(r.data));ORIG=JSON.stringify(DOC);CFG.norm(DOC);
+ $('listView').style.display='none';$('formView').style.display='block';$('hist').style.display='none';info('');
+ $('chip').textContent=CFG.chip(DOC);R();if(print)setTimeout(cetak,150)}
+function kembali(){if(DOC&&JSON.stringify(DOC)!==ORIG&&!confirm('Ada perubahan yang belum disimpan. Tetap kembali ke daftar?'))return;
+ DOC=null;ID=null;$('formView').style.display='none';$('listView').style.display='block';gambarList()}
+async function hapusDoc(id){ID=id;const r=ALLD.find(x=>x.id==id);DOC=r?JSON.parse(JSON.stringify(r.data)):null;await hapus()}
+async function simpan(){if(!DOC||!ID)return;
+ const now={tanggal:hariIni(),data:DOC,files:[],updated_by:WHO,updated_at:new Date().toISOString()};
+ const q=await supabaseClient.from('iso_isian').update(now).eq('id',ID).select().single();
+ if(q.error)return info('Gagal simpan: '+q.error.message,1);
+ await supabaseClient.from('iso_isian_log').insert({isian_id:ID,form_kode:KODE,aksi:'Ubah',oleh:WHO,sebelum:JSON.parse(ORIG),sesudah:DOC});
+ ORIG=JSON.stringify(DOC);const r=ALLD.find(x=>x.id==ID);if(r){r.data=JSON.parse(ORIG);r.updated_by=WHO;r.updated_at=now.updated_at}
+ info('Tersimpan ✓ '+new Date().toLocaleTimeString('id-ID'))}
+async function hapus(){if(!ID||!DOC)return;const id=ID;if(!confirm('Hapus dokumen ini? Penghapusan tetap tercatat di riwayat.'))return;
+ await supabaseClient.from('iso_isian_log').insert({isian_id:id,form_kode:KODE,aksi:'Hapus',oleh:WHO,sebelum:DOC,sesudah:null});
+ await supabaseClient.from('iso_isian').delete().eq('id',id);ALLD=ALLD.filter(r=>r.id!=id);DOC=null;ID=null;ORIG='null';$('formView').style.display='none';$('listView').style.display='block';gambarList()}
+const fl=(o,p='',r={})=>{if(o&&typeof o=='object'){for(const k in o)fl(o[k],p+(p?'.':'')+k,r)}else r[p]=o;return r};
+function lab(p){const m=p.match(/^rows\.(\d+)\.(\w+)$/);if(m)return 'Baris '+(+m[1]+1)+' · '+(CFG.lbl[m[2]]||m[2]);return CFG.lbl[p]||p}
+const fv=v=>v===undefined||v===null||v===''?'–':v;
+async function riwayat(){if(!ID){info('Simpan dulu untuk melihat riwayat',1);return}const {data}=await supabaseClient.from('iso_isian_log').select('*').eq('isian_id',ID).order('waktu',{ascending:false});
+ const hist=$('hist');hist.style.display='block';hist.innerHTML='<b>Riwayat perubahan</b>'+(data||[]).map(l=>{const a=fl(l.sebelum||{}),b=fl(l.sesudah||{});const ch=l.aksi=='Ubah'?[...new Set([...Object.keys(a),...Object.keys(b)])].filter(k=>(a[k]??'')!==(b[k]??'')).map(k=>`${esc(lab(k))}: ${esc(fv(a[k]))} → ${esc(fv(b[k]))}`):[];
+  return `<div><b>${l.aksi}</b> oleh ${esc(l.oleh)} · ${l.waktu?new Date(l.waktu).toLocaleString('id-ID'):''}${ch.length?'<br>'+ch.join('<br>'):''}</div>`}).join('');hist.scrollIntoView()}
+function ekspor(){if(!DOC)return;const X=XLSX.utils,wb=X.book_new(),ws=CFG.xl(X);X.book_append_sheet(wb,ws,KODE);XLSX.writeFile(wb,KODE.replace(/\W+/g,'')+'_'+CFG.fname(DOC).replace(/[^\w-]+/g,'_')+'.xlsx')}
+
+
+const SPEC={"dok": 1, "dokTgl": 1, "dokJudul": "CLEANING AC", "nama": "List AC Bermasalah", "fn": "list-ac-bermasalah"};
+const gp=(o,p)=>p.split('.').reduce((a,k)=>a==null?a:a[k],o);
+function setP(p,v){const ks=p.split('.');let o=DOC;for(let i=0;i<ks.length-1;i++)o=o[ks[i]];o[ks[ks.length-1]]=v;dirty()}
+const I=(p,st='',cls='',ex='')=>`<input class="ei ${cls}" style="${st}" value="${esc(gp(DOC,p)??'')}" oninput="setP('${p}',this.value)" ${ex}>`;
+const pt=k=>`style="height:${LY[k]}pt"`;
+const dmy=s=>{const m=String(s||'').match(/^(\d{4})-(\d\d)-(\d\d)$/);return m?m[3]+'-'+m[2]+'-'+m[1]:(s||'')};
+const MN=['Jan','Feb','Maret','April','Mei','Juni','Juli','Agust','Sept','Okt','Nop','Des'];
+function lab(p){let m;
+ if(m=p.match(/^rows\.(\d+)\.m\.(\d+)\.(t|k)$/))return 'Baris '+(+m[1]+1)+' · '+MN[m[2]>>1]+(m[2]%2?' realisasi':' estimasi')+(m[3]=='k'?' (warna)':'');
+ if(m=p.match(/^rows\.(\d+)\.c\.(\w+)$/))return 'Baris '+(+m[1]+1)+' · '+(CFG.lbl[m[2]]||m[2]);
+ if(m=p.match(/^rows\.(\d+)\.(\w+)$/))return 'Baris '+(+m[1]+1)+' · '+(CFG.lbl[m[2]]||m[2]);
+ if(m=p.match(/^dok\.(\d+)\.fotos\.(\d+)\.(\w+)$/))return 'Dokumentasi '+(+m[1]+1)+' · foto '+(+m[2]+1);
+ if(m=p.match(/^dok\.(\d+)\.(\w+)$/))return 'Dokumentasi '+(+m[1]+1)+' · '+m[2];
+ return CFG.lbl[p]||p}
+(function(){const dl=document.createElement('datalist');dl.id='dlArea';document.body.appendChild(dl);
+ (async()=>{try{const r=await supabaseClient.from('master_area_ruangan').select('departemen,nama,urutan').order('departemen',{ascending:true}).order('urutan',{ascending:true});
+ if(r.error)return;const seen=new Set();dl.innerHTML=(r.data||[]).filter(x=>x.nama&&!seen.has(x.nama.toLowerCase())&&seen.add(x.nama.toLowerCase())).map(x=>`<option value="${esc(x.nama)}">`).join('')}catch(e){}})()})();
+// ---------- DOKUMENTASI (foto) ----------
+const SU={};
+function dokNorm(d){if(!SPEC.dok)return;d.dok=d.dok||[];if(!d.dok.length)d.dok.push({judul:'',tgl:'',fotos:[]});d.dok.forEach(s=>{s.fotos=s.fotos||[]});d.dokJudul=d.dokJudul??SPEC.dokJudul;d.dokSub=d.dokSub??''}
+function dokR(){const w=$('dokp');if(!w||!DOC||!SPEC.dok){if(w)w.style.display='none';return}w.style.display='block';
+ let h=`<div class="dh"><input value="${esc(DOC.dokJudul)}" oninput="setP('dokJudul',this.value)" placeholder="Judul dokumentasi"><input style="font-size:13px;font-weight:600" value="${esc(DOC.dokSub)}" oninput="setP('dokSub',this.value)" placeholder="Sub judul / periode (mis. Januari - Juni 2026)"></div>
+ <div class="dm noprint">Dokumentasi foto kegiatan. Foto diunggah ke penyimpanan (bucket <b>iso-forms</b>) dan ikut tersimpan bersama dokumen. Cetak dokumentasi dengan tombol “Cetak Dokumentasi” (kertas A4 tegak).</div>`;
+ DOC.dok.forEach((s,i)=>{h+=`<div class="ds"><div class="dt"><input type="text" value="${esc(s.judul)}" placeholder="Judul kegiatan" oninput="setP('dok.${i}.judul',this.value)">${SPEC.dokTgl?`<input type="date" value="${esc(s.tgl||'')}" onchange="setP('dok.${i}.tgl',this.value)">`:''}
+  <label class="b s noprint" style="cursor:pointer">+ Foto<input type="file" accept="image/*" multiple hidden onchange="dokFoto(${i},this.files);this.value=''"></label><button class="b s r noprint" onclick="dokHapusS(${i})">Hapus bagian</button></div>
+  <div class="gr">${s.fotos.map((f,j)=>`<div class="ph"><img data-i="${i}" data-j="${j}" alt="${esc(f.nama||'')}" ${f.data?`src="${f.data}"`:''}><button class="x noprint" onclick="dokHapusF(${i},${j})" title="Hapus foto">✕</button><span class="nm noprint">${esc(f.nama||'')}</span></div>`).join('')}</div></div>`});
+ h+=`<div class="noprint" style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap"><button class="b s" onclick="dokTambahS()">+ Tambah bagian kegiatan</button><button class="b s" onclick="cetakDok()">Cetak Dokumentasi</button></div>`;
+ w.innerHTML=h;w.querySelectorAll('img[data-j]').forEach(async im=>{const f=DOC.dok[+im.dataset.i].fotos[+im.dataset.j];if(f.data||!f.path)return;
+  try{if(!SU[f.path]){const r=await supabaseClient.storage.from('iso-forms').createSignedUrl(f.path,21600);if(r.error)throw r.error;SU[f.path]=r.data.signedUrl}im.src=SU[f.path]}catch(e){im.alt='(foto tidak dapat dimuat: '+(e.message||e)+')'}})}
+function dokTambahS(){DOC.dok.push({judul:'',tgl:'',fotos:[]});dirty();dokR()}
+function dokHapusS(i){if(DOC.dok[i].fotos.length&&!confirm('Hapus bagian ini beserta fotonya?'))return;DOC.dok[i].fotos.forEach(f=>{if(f.path)supabaseClient.storage.from('iso-forms').remove([f.path]).catch(()=>{})});DOC.dok.splice(i,1);if(!DOC.dok.length)DOC.dok.push({judul:'',tgl:'',fotos:[]});dirty();dokR()}
+function dokHapusF(i,j){const f=DOC.dok[i].fotos[j];if(f.path)supabaseClient.storage.from('iso-forms').remove([f.path]).catch(()=>{});DOC.dok[i].fotos.splice(j,1);dirty();dokR()}
+async function resizeImg(file){const bm=await createImageBitmap(file),mx=1280,k=Math.min(1,mx/Math.max(bm.width,bm.height)),c=document.createElement('canvas');c.width=Math.round(bm.width*k);c.height=Math.round(bm.height*k);c.getContext('2d').drawImage(bm,0,0,c.width,c.height);
+ return await new Promise(r=>c.toBlob(r,'image/jpeg',0.78))}
+const b2d=b=>new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(b)});
+async function dokFoto(i,files){info('Mengunggah foto…');let n=0,gagal=0;
+ for(const f of files){try{const b=await resizeImg(f),nm=f.name,path=`maint/${KODE.replace(/\W+/g,'_')}/${ID}/${Date.now()}_${n++}.jpg`;
+  let r;try{r=await supabaseClient.storage.from('iso-forms').upload(path,b,{contentType:'image/jpeg'})}catch(e){r={error:e}}
+  if(r.error){gagal++;DOC.dok[i].fotos.push({data:await b2d(b),nama:nm})}else DOC.dok[i].fotos.push({path,nama:nm})}catch(e){info('Gagal memproses foto: '+(e.message||e),1)}}
+ dirty();dokR();if(gagal)info('Foto disimpan di dalam dokumen (bucket penyimpanan “iso-forms” belum bisa dipakai). Klik Simpan.',1)}
+function cetakDok(){const st=document.createElement('style');st.textContent='@page{size:A4 portrait;margin:1cm}';document.head.appendChild(st);document.body.classList.add('pdok');
+ const done=()=>{document.body.classList.remove('pdok');st.remove();removeEventListener('afterprint',done)};addEventListener('afterprint',done);setTimeout(()=>window.print(),150);setTimeout(done,3000)}
+(function(){const d=document.createElement('div');d.id='dokp';d.className='dokwrap';d.style.display='none';document.querySelector('.pwrap').insertAdjacentElement('afterend',d)})();
+
+const mkB=(b)=>({bulan:b||'',rows:[{ruang:'',merk:'',ket:'',cek:'',status:'',real:''},{ruang:'',merk:'',ket:'',cek:'',status:'',real:''}]});
+const mkr=()=>({ruang:'',merk:'',ket:'',cek:'',status:'',real:''});
+const CFG={
+ urut:(a,b)=>String(b.data.tahun||'').localeCompare(String(a.data.tahun||''))||String(b.updated_at).localeCompare(String(a.updated_at)),
+ cols:[['Tahun',d=>esc(d.tahun||'–'),90],['Bulan',d=>esc((d.blocks||[]).map(b=>b.bulan).join(', ')||'–')],['Jumlah AC bermasalah',d=>String((d.blocks||[]).reduce((a,b)=>a+b.rows.filter(r=>r.ruang).length,0)),170],['Selesai',d=>String((d.blocks||[]).reduce((a,b)=>a+b.rows.filter(r=>/selesai/i.test(r.status)).length,0)),90]],
+ resetBaru(){$('n_thn').value=Y},
+ baru(){const t=String($('n_thn').value||Y);const d={tahun:t,blocks:[mkB(BULAN[new Date().getMonth()]+' '+t)]};d.dok=[];d.dokJudul=SPEC.dokJudul;d.dokSub='';return d},
+ norm(d){d.blocks=d.blocks||[];if(!d.blocks.length)d.blocks.push(mkB());dokNorm(d)},
+ chip:d=>SPEC.nama+' · '+(d.tahun||''),
+ lbl:{tahun:'Tahun',bulan:'Bulan',ruang:'Ruang',merk:'Merk',ket:'Keterangan',cek:'Checklist',status:'Status',real:'Realisasi'},
+ css:()=>`#paper{--fs:${LY.fs_isi}pt;font-family:Arial,Helvetica,sans-serif}#paper table.mt td{font-family:Arial,Helvetica,sans-serif}@media print{@page{size:A4 landscape;margin:${LY.m_atas}cm ${LY.m_kanan}cm ${LY.m_bawah}cm ${LY.m_kiri}cm}}`,
+ zoom:(pw,ph)=>Math.min(1,(29.7-LY.m_kiri-LY.m_kanan)/2.54*96/pw,(21-LY.m_atas-LY.m_bawah)/2.54*96/ph),
+ fname:d=>'list-ac-bermasalah_'+(d.tahun||''),
+ xl(X){const g=[],put=(r,c,v)=>{(g[r]=g[r]||[])[c]=v};let y=0;DOC.blocks.forEach(b=>{put(y++,0,b.bulan);['RUANG','MERK','KETERANGAN','CHECKLIST','STATUS','REALISASI'].forEach((t,i)=>put(y,i,t));y++;b.rows.forEach(r=>{[r.ruang,r.merk,r.ket,dmy(r.cek),r.status,dmy(r.real)].forEach((v,i)=>put(y,i,v));y++});y++});
+  const rows=Array.from({length:g.length},(_,i)=>Array.from({length:6},(_,c)=>(g[i]||[])[c]===undefined?null:g[i][c])),ws=X.aoa_to_sheet(rows);ws['!cols']=[38,14,21,12,10,14].map(w=>({wch:w}));ws['!pageSetup']={orientation:'landscape',paperSize:9,fitToWidth:1,fitToHeight:0};ws['!sheetPr']={pageSetUpPr:{fitToPage:true}};return ws}
+};
+function tglC(bi,ri,k,v){DOC.blocks[bi].rows[ri][k]=v;dirty();R()}
+function addRow(bi){DOC.blocks[bi].rows.push(mkr());dirty();R()}
+function delRow(bi,ri){DOC.blocks[bi].rows.splice(ri,1);if(!DOC.blocks[bi].rows.length)DOC.blocks[bi].rows.push(mkr());dirty();R()}
+function addBlok(){DOC.blocks.push(mkB(''));dirty();R()}
+function delBlok(bi){if(!confirm('Hapus blok bulan ini?'))return;DOC.blocks.splice(bi,1);if(!DOC.blocks.length)DOC.blocks.push(mkB(''));dirty();R()}
+function dt(bi,ri,k){const v=DOC.blocks[bi].rows[ri][k],id='dp_'+bi+'_'+ri+'_'+k;return `<span style="display:block;min-height:1em;cursor:pointer;text-align:center" onclick="const e=document.getElementById('${id}');e.showPicker?e.showPicker():e.click()">${dmy(v)||'&nbsp;'}</span><input type="date" class="dpk" id="${id}" value="${esc(v)}" onchange="tglC(${bi},${ri},'${k}',this.value)">`}
+function R(){const W=['cA','cB','cC','cD','cE','cF'].map(k=>LY[k]),TW=W.reduce((a,b)=>a+b,0),r=`style="height:${LY.h_row}pt"`;
+ let h=`<div class="sheet" style="width:${TW+16}px">`;
+ DOC.blocks.forEach((b,bi)=>{h+=`<table class="mt" style="width:${TW}px;--fs:${LY.fs_isi}pt;margin-bottom:${LY.h_gap}px"><colgroup>${W.map(w=>`<col style="width:${w}px">`).join('')}</colgroup>
+  <tr ${r}><td colspan="6" class="nb ed" style="font-weight:700;position:relative">${I('blocks.'+bi+'.bulan','font-weight:700')}<span class="ctl noprint" style="position:absolute;right:4px;top:3px" onclick="delBlok(${bi})">hapus bulan ini</span></td></tr>
+  <tr ${r}>${['RUANG','MERK','KETERANGAN','CHECKLIST','STATUS','REALISASI'].map(t=>`<td class="bx c bo">${t}</td>`).join('')}</tr>`;
+  b.rows.forEach((x,ri)=>{const p='blocks.'+bi+'.rows.'+ri+'.';h+=`<tr ${r}><td class="bx ed" style="position:relative">${I(p+'ruang','','','list="dlArea"')}<span class="ctl noprint" style="position:absolute;right:1px;top:0;font-size:9px" onclick="delRow(${bi},${ri})">✕</span></td><td class="bx ed">${I(p+'merk')}</td><td class="bx ed">${I(p+'ket')}</td><td class="bx">${dt(bi,ri,'cek')}</td><td class="bx ed"><select class="ei c" style="font:inherit;-webkit-appearance:none;appearance:none" onchange="tglC(${bi},${ri},'status',this.value)">${['','SELESAI','BELUM'].map(o=>`<option${(x.status||'').trim()==o?' selected':''}>${o}</option>`).join('')}</select></td><td class="bx">${dt(bi,ri,'real')}</td></tr>`});
+  h+=`<tr class="noprint"><td colspan="6" class="nb" style="font-size:11px"><span class="ctl" onclick="addRow(${bi})">+ tambah baris</span></td></tr></table>`});
+ h+='</div>';$('paper').innerHTML=h;dokR()}
+
+
+
+// ---------- Atur Ukuran Lembar (seperti Sasaran Mutu) ----------
+const LY_DEF={"cA": 272, "cB": 105, "cC": 153, "cD": 89, "cE": 73, "cF": 100, "h_row": 14.1, "h_gap": 14, "fs_isi": 10, "m_atas": 1, "m_kanan": 1, "m_bawah": 1, "m_kiri": 1, "skala": 0};
+const LY_COL=[["cA", "Ruang", "1"], ["cB", "Merk", "1"], ["cC", "Keterangan", "1"], ["cD", "Checklist", "1"], ["cE", "Status", "1"], ["cF", "Realisasi", "1"]],LY_ROW=[["h_row", "Baris tabel"], ["h_gap", "Jarak antar bulan (px)"]],LY_FS=[["fs_isi", "Huruf tabel", "0.5"]],LY_EX=[["m_atas", "Margin atas (cm)"], ["m_kanan", "Margin kanan (cm)"], ["m_bawah", "Margin bawah (cm)"], ["m_kiri", "Margin kiri (cm)"]],LY_PG={"nama": "A4 landscape", "docx": false};
+let LY=JSON.parse(JSON.stringify(LY_DEF)),LYID=null;const LKODE=KODE+'-LAYOUT',LSK='fiso_layout_'+KODE.replace(/\W+/g,'');
+const lyMerge=o=>{const x=JSON.parse(JSON.stringify(LY_DEF));Object.keys(x).forEach(k=>{if(o&&o[k]!==undefined&&o[k]!==null&&!isNaN(+o[k]))x[k]=+o[k]});return x};
+const pxcm=c=>Math.round(c/2.54*96);
+function lyCss(){let e=document.getElementById('lyCss');if(!e){e=document.createElement('style');e.id='lyCss';document.head.appendChild(e)}
+ e.textContent=CFG.css();}
+async function lyMuat(){let o=null;try{o=JSON.parse(localStorage.getItem(LSK)||'null')}catch(e){}
+ try{const r=await supabaseClient.from('iso_isian').select('id,data').eq('form_kode',LKODE);const x=r.data&&r.data[0];if(x){LYID=x.id;o=x.data||o}}catch(e){}
+ LY=lyMerge(o);lyCss()}
+function lyToggle(){const el=$('lyPanel');if(el.style.display=='none'){lyUI();el.style.display='block'}else el.style.display='none'}
+function lyUI(){const n=(k,v,st='0.01',w=70)=>`<input type="number" step="${st}" min="0" value="${v}" style="width:${w}px;padding:5px 6px" oninput="lySet('${k}',this.value)">`;
+ const tb=(L,st)=>`<table style="margin-top:6px;border-collapse:collapse">${L.map(([k,l,s])=>`<tr><td style="padding:2px 10px 2px 0">${l}</td><td>${n(k,LY[k],s||st)}</td></tr>`).join('')}</table>`;
+ $('lyPanel').innerHTML=`<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px"><b>Atur Ukuran Lembar</b><span class="mu">Perubahan langsung terlihat di lembar. Klik “Simpan ukuran” agar berlaku untuk semua dokumen & semua pengguna.</span><span style="margin-left:auto;display:flex;gap:8px"><button class="b" onclick="lySimpan()">Simpan ukuran</button><button class="b s" onclick="lyReset()">Kembalikan ke ukuran asli</button><button class="b s" onclick="lyToggle()">Tutup</button></span></div>
+ <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px;font-size:13px">
+ <div><b>Lebar kolom (px)</b>${tb(LY_COL,'1')}</div>
+ <div><b>Tinggi baris (pt)</b>${tb(LY_ROW,'0.01')}</div>
+ <div><b>Huruf (pt)</b>${tb(LY_FS,'0.5')}<b style="display:block;margin-top:12px">Cetak</b>${tb([['skala','Skala (%) – 0 = '+(LY_PG.docx?'ukuran asli 100%':'otomatis muat 1 halaman'),'1'],...LY_EX],'0.01')}</div></div>
+ <div id="lyInfo" class="mu" style="margin-top:10px"></div>`;lyInfo()}
+function lyInfo(){const e=$('lyInfo'),p=$('paper');if(!e||!p)return;p.style.zoom=1;const w=p.scrollWidth,h=p.scrollHeight;p.style.zoom='';const z=lyZoom(w,h);
+ e.textContent=`Lembar ${w} × ${h} px ≈ ${(w/96*2.54).toFixed(1)} × ${(h/96*2.54).toFixed(1)} cm × skala ${(z*100).toFixed(0)}%${LY.skala>0?'':' (otomatis)'} = ${(w/96*2.54*z).toFixed(1)} × ${(h/96*2.54*z).toFixed(1)} cm di kertas ${LY_PG.nama}.`}
+function lyZoom(pw,ph){if(LY.skala>0)return LY.skala/100;return CFG.zoom(pw,ph)}
+function lySet(k,v){v=parseFloat(v);if(!(v>=0))return;LY[k]=v;lyCss();if(DOC)R();lyInfo()}
+async function lySimpan(){try{localStorage.setItem(LSK,JSON.stringify(LY))}catch(e){}
+ try{let q;if(LYID)q=await supabaseClient.from('iso_isian').update({data:LY,updated_by:WHO,updated_at:new Date().toISOString()}).eq('id',LYID).select().single();
+  else q=await supabaseClient.from('iso_isian').insert({form_kode:LKODE,tanggal:new Date().toISOString().slice(0,10),data:LY,files:[],created_by:WHO,updated_by:WHO,updated_at:new Date().toISOString()}).select().single();
+  if(q.error)throw q.error;LYID=q.data.id;info('Ukuran tersimpan untuk semua pengguna ✓')}catch(e){info('Tersimpan di browser ini saja (gagal simpan ke server: '+(e.message||e)+')',1)}}
+function lyReset(){if(!confirm('Kembalikan semua ukuran ke ukuran asli? (klik “Simpan ukuran” setelahnya agar berlaku permanen)'))return;LY=JSON.parse(JSON.stringify(LY_DEF));lyCss();lyUI();if(DOC)R()}
+// salinan statis (input -> teks) untuk cetak 2 salinan
+function salinStatis(p){const c=p.cloneNode(true);c.removeAttribute('id');c.style.zoom='';
+ c.querySelectorAll('input,textarea,select').forEach(el=>{if(el.type=='date'&&el.classList.contains('dpk')){el.remove();return}const s=document.createElement('span');s.className=el.className;s.style.cssText='display:block;white-space:pre-wrap;'+(el.getAttribute('style')||'');s.textContent=el.tagName=='SELECT'?el.options[el.selectedIndex]?.text||'':el.value;el.replaceWith(s)});return c}
+function cetak(){const p=$('paper');
+ if(CFG.dua&&LY.dua>0){const w=document.createElement('div');w.id='p2';w.appendChild(salinStatis(p));const g=document.createElement('div');g.style.width=pxcm(1.0)+'px';w.appendChild(g);w.appendChild(salinStatis(p));
+  document.body.appendChild(w);document.body.classList.add('dua');const pw=w.scrollWidth,ph=w.scrollHeight;
+  const aw=(29.7-1.0)/2.54*96,ah=(21-1.0)/2.54*96;const z=LY.skala>0?LY.skala/100:Math.min(aw/pw,ah/ph,1);w.style.zoom=z;
+  const done=()=>{w.remove();document.body.classList.remove('dua');removeEventListener('afterprint',done)};addEventListener('afterprint',done);window.print();setTimeout(done,2500);return}
+ p.style.zoom=1;const z=lyZoom(p.scrollWidth,p.scrollHeight);p.style.zoom=z;
+ const done=()=>{p.style.zoom='';removeEventListener('afterprint',done)};addEventListener('afterprint',done);
+ window.print();setTimeout(done,1500)}
+lyCss();
+
+muat();
+</script></body></html>
