@@ -151,26 +151,27 @@
 
   <!-- STEP 4: Penandatangan -->
   <div class="card">
-    <h2>4. Penandatangan</h2>
+    <h2>4. Nama Penandatangan (untuk dicetak)</h2>
+    <div class="muted" style="margin-bottom:10px;">Internal memo dan form penilaian dicetak, lalu ditandatangani langsung di atas kertas. Nama di bawah akan tertulis di cetakan.</div>
     <div class="approver-row" data-tahap="hcs">
-      <div class="role">HCS Supervisor<small>Menyetujui internal memo &amp; menerbitkan nomor memo (tahap pertama)</small></div>
+      <div class="role">HCS Supervisor<small>Nama tercetak di bawah Internal Memo</small></div>
       <div><input list="karyawanList" class="approver-input" id="fHcsInput" placeholder="Cari nama / NIK HCS..."></div>
     </div>
     <div class="approver-row" data-tahap="penilai">
-      <div class="role">Penilai (Atasan Langsung)<small>Melihat internal memo &amp; mengisi Form penilaian + rekomendasi (tahap kedua). Boleh dikosongkan.</small></div>
+      <div class="role">Penilai (Atasan Langsung)<small>Nama tercetak di Form Penilaian. Boleh dikosongkan.</small></div>
       <div><input list="karyawanList" class="approver-input" id="fPenilaiInput" placeholder="Cari nama / NIK atasan..."></div>
     </div>
   </div>
 
   <div class="card">
-    <button class="btn" id="btnSubmit">Simpan &amp; Kirim ke HCS</button>
+    <button class="btn" id="btnSubmit">Simpan &amp; Lanjut Cetak</button>
     <div class="status-msg" id="submitStatus"></div>
   </div>
 
   <!-- Hasil -->
   <div class="card hidden" id="resultCard">
     <h2>Memo Berhasil Dibuat</h2>
-    <p class="muted">Bagikan link di bawah ini secara berurutan (WhatsApp/email). HCS akan diminta menyetujui &amp; menerbitkan nomor memo terlebih dahulu, baru link untuk Penilai (Atasan Langsung) aktif — Penilai akan bisa melihat internal memo sekaligus mengisi form penilaian. Link berlaku 30 hari.</p>
+    <p class="muted">Cetak Internal Memo &amp; Form Penilaian, lalu tandatangani langsung di kertas. Setelah form penilaian kembali, tandai memo sebagai selesai di daftar memo.</p>
     <div id="resultLinks"></div>
     <a class="btn secondary" href="kontrak.html" style="margin-top:10px;">Selesai</a>
   </div>
@@ -178,6 +179,7 @@
 </div>
 
 <script>
+function esc2(t){ const d=document.createElement('div'); d.textContent=t||''; return d.innerHTML; }
 const APPROVAL_LABELS = { hcs: 'HCS Supervisor', penilai: 'Penilai (Atasan Langsung)' };
 const ROMAN_MONTHS = ['I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII'];
 function toRomanMonth(monthIndex1to12) { return ROMAN_MONTHS[monthIndex1to12 - 1]; }
@@ -375,9 +377,10 @@ async function loadExistingKontrak() {
     const hcsKaryawan = karyawanCache.find(x => x.id === hcsApproval.approver_karyawan_id);
     document.getElementById('fHcsInput').value = `${toTitleCase(hcsApproval.approver_nama)}${hcsKaryawan ? ' - ' + hcsKaryawan.nik : ''}`;
   }
-  if (penilaiApproval) {
-    const penilaiKaryawan = karyawanCache.find(x => x.id === penilaiApproval.approver_karyawan_id);
-    document.getElementById('fPenilaiInput').value = `${toTitleCase(penilaiApproval.approver_nama)}${penilaiKaryawan ? ' - ' + penilaiKaryawan.nik : ''}`;
+  const namaPenilai = k.nama_atasan_penilai || (penilaiApproval && penilaiApproval.approver_nama) || '';
+  if (namaPenilai) {
+    const penilaiKaryawan = (penilaiApproval && karyawanCache.find(x => x.id === penilaiApproval.approver_karyawan_id)) || karyawanCache.find(x => String(x.nama).trim().toLowerCase() === namaPenilai.trim().toLowerCase());
+    document.getElementById('fPenilaiInput').value = `${toTitleCase(namaPenilai)}${penilaiKaryawan ? ' - ' + penilaiKaryawan.nik : ''}`;
   }
 
   document.getElementById('pageTitle').textContent = 'Edit Memo Perpanjangan Kontrak';
@@ -435,9 +438,6 @@ document.getElementById('btnSubmit').addEventListener('click', async () => {
         nomorEdit = `${nomorParts.urut}/A.01/HRD/${nomorParts.bulan}/${nomorParts.tahun}`;
         if (await nomorSudahDipakai(nomorEdit, editId)) throw new Error('Nomor memo ' + nomorEdit + ' sudah dipakai memo lain.');
       }
-      const adaPenilaiLama = !!existingApprovals.find(a => a.tahap === 'penilai');
-      let statusBaru = null;
-      if (existingStatus === 'Menunggu Penilaian' && !penilai) statusBaru = 'Selesai';
       const { error: errUpdate } = await supabaseClient
         .from('im_kontrak')
         .update({
@@ -456,7 +456,6 @@ document.getElementById('btnSubmit').addEventListener('click', async () => {
           tipe_form: selectedTipe,
           nama_atasan_penilai: penilai ? penilai.nama : null,
           ...(nomorEdit ? { nomor_memo: nomorEdit } : {}),
-          ...(statusBaru ? { status: statusBaru } : {}),
           updated_at: new Date().toISOString()
         })
         .eq('id', editId);
@@ -469,17 +468,7 @@ document.getElementById('btnSubmit').addEventListener('click', async () => {
           .update({ approver_karyawan_id: hcs.id, approver_nama: hcs.nama })
           .eq('id', hcsApproval.id);
       }
-      if (penilaiApproval && penilai) {
-        await supabaseClient.from('im_kontrak_approval')
-          .update({ approver_karyawan_id: penilai.id, approver_nama: penilai.nama })
-          .eq('id', penilaiApproval.id);
-      } else if (penilaiApproval && !penilai && penilaiApproval.status !== 'approved') {
-        await supabaseClient.from('im_kontrak_approval').delete().eq('id', penilaiApproval.id);
-      } else if (!penilaiApproval && penilai) {
-        const { error: errIns } = await supabaseClient.from('im_kontrak_approval')
-          .insert({ kontrak_id: editId, tahap: 'penilai', urutan: 2, approver_karyawan_id: penilai.id, approver_nama: penilai.nama });
-        if (errIns) throw errIns;
-      }
+
 
       statusEl.textContent = 'Perubahan berhasil disimpan.';
       statusEl.className = 'status-msg ok';
@@ -510,7 +499,8 @@ document.getElementById('btnSubmit').addEventListener('click', async () => {
         masa_akhir_kontrak: masaAkhirKontrak,
         tipe_form: selectedTipe,
         nama_atasan_penilai: penilai ? penilai.nama : null,
-        status: 'Menunggu Persetujuan HCS',
+        status: 'Menunggu Penilaian',
+        tanggal_memo: new Date().toISOString(),
         dibuat_oleh: currentUser?.nama || currentUser?.username || 'HCS'
       })
       .select()
@@ -518,8 +508,8 @@ document.getElementById('btnSubmit').addEventListener('click', async () => {
     if (errKontrak) throw errKontrak;
 
     const approvalRows = [
-      { kontrak_id: kontrak.id, tahap: 'hcs', urutan: 1, approver_karyawan_id: hcs.id, approver_nama: hcs.nama },
-      ...(penilai ? [{ kontrak_id: kontrak.id, tahap: 'penilai', urutan: 2, approver_karyawan_id: penilai.id, approver_nama: penilai.nama }] : [])
+      // Konsep cetak manual: baris ini hanya menyimpan nama HCS yang tercetak di Internal Memo.
+      { kontrak_id: kontrak.id, tahap: 'hcs', urutan: 1, approver_karyawan_id: hcs.id, approver_nama: hcs.nama, status: 'approved' }
     ];
     const { data: insertedApprovals, error: errApproval } = await supabaseClient
       .from('im_kontrak_approval')
@@ -528,26 +518,7 @@ document.getElementById('btnSubmit').addEventListener('click', async () => {
     if (errApproval) throw errApproval;
 
     const resultLinks = document.getElementById('resultLinks');
-    resultLinks.innerHTML = '';
-    insertedApprovals.sort((a,b) => a.urutan - b.urutan).forEach(row => {
-      const link = `${window.location.origin}${window.location.pathname.replace('kontrak-form.html','')}kontrak-approval.html?token=${row.token}`;
-      const div = document.createElement('div');
-      div.className = 'result-link';
-      div.innerHTML = `
-        <div class="info"><b>${APPROVAL_LABELS[row.tahap]} — ${row.approver_nama}</b>${link}</div>
-        <button type="button" class="copy-link-btn" data-link="${link}">Salin Link</button>
-      `;
-      resultLinks.appendChild(div);
-    });
-    resultLinks.querySelectorAll('.copy-link-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        navigator.clipboard.writeText(btn.dataset.link).then(() => {
-          const orig = btn.textContent;
-          btn.textContent = 'Tersalin!';
-          setTimeout(() => btn.textContent = orig, 1500);
-        });
-      });
-    });
+    resultLinks.innerHTML = `<div class="result-link"><div class="info"><b>Nomor memo: ${nomorMemo}</b>Internal Memo &amp; Form Penilaian ${esc2(kontrak.nama_snapshot)}</div><a class="btn" href="kontrak-cetak.html?id=${kontrak.id}" target="_blank" rel="noopener">🖨 Cetak</a></div>`;
 
     document.getElementById('resultCard').classList.remove('hidden');
     window.scrollTo({ top: document.getElementById('resultCard').offsetTop - 20, behavior:'smooth' });
@@ -556,7 +527,7 @@ document.getElementById('btnSubmit').addEventListener('click', async () => {
     console.error(err);
     statusEl.textContent = 'Gagal menyimpan: ' + (err.message || 'terjadi kesalahan.');
     statusEl.className = 'status-msg error';
-    btn.disabled = false; btn.textContent = isEditMode ? 'Simpan Perubahan' : 'Simpan & Kirim ke HCS';
+    btn.disabled = false; btn.textContent = isEditMode ? 'Simpan Perubahan' : 'Simpan & Lanjut Cetak';
   }
 });
 </script>

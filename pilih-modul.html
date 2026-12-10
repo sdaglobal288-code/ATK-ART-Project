@@ -538,12 +538,8 @@
       const { data, error } = await supabaseClient.from('im_kontrak')
         .select('status').in('status', ['Menunggu Persetujuan HCS', 'Menunggu Penilaian']);
       if (error) throw error;
-      const hcs = (data || []).filter(x => x.status === 'Menunggu Persetujuan HCS').length;
-      const nilai = (data || []).length - hcs;
-      const parts = [];
-      if (hcs) parts.push(hcs + ' menunggu HCS');
-      if (nilai) parts.push(nilai + ' menunggu penilaian');
-      return { count: hcs + nilai, text: '⏳ ' + parts.join(' · ') };
+      const total = (data || []).length;   // tahap HCS sudah tidak dipakai (cetak manual): semuanya menunggu form penilaian
+      return { count: total, text: '⏳ ' + total + ' menunggu form penilaian' };
     },
     // Formulir ISO: form aktif yang belum punya file template (kesiapan audit)
     iso: async () => {
