@@ -47,7 +47,7 @@
   .btn.secondary{ background:transparent; border:1px solid var(--border); color:var(--text); }
   .btn.small{ padding:6px 12px; font-size:12px; }
 
-  .stats{ display:grid; grid-template-columns:repeat(5,1fr); gap:14px; margin-bottom:22px; }
+  .stats{ display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin-bottom:22px; }
   @media (max-width:900px){ .stats{ grid-template-columns:repeat(2,1fr); } }
   .stat-card{ background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:16px 18px; }
   .stat-card .label{ font-size:11px; color:var(--text-muted); text-transform:uppercase; letter-spacing:.5px; }
@@ -103,6 +103,8 @@
   .edit-link{ font-size:12px; color:var(--gold); text-decoration:none; }
   .edit-link:hover{ text-decoration:underline; }
   .actions-line{ margin-top:12px; display:flex; gap:16px; flex-wrap:wrap; }
+  .del-link{ background:none; border:none; color:var(--pink); cursor:pointer; font-size:12px; padding:0; margin-left:6px; }
+  .del-link:hover{ text-decoration:underline; }
 </style>
 <script src="js/modul-polish.js"></script>
 <link rel="stylesheet" href="css/modul-polish.css">
@@ -114,7 +116,7 @@
   <div class="topbar">
     <div>
       <a class="back" href="pilih-modul.html">← Kembali ke pilih modul</a>
-      <div class="title"><div class="ico">📄</div><div><h1>IM Perpanjangan Kontrak</h1><div class="muted">Daftar internal memo perpanjangan kontrak kerja &amp; status approval. Alur: HCS menyetujui &amp; menerbitkan nomor memo terlebih dahulu, baru internal memo &amp; form penilaian dikirim ke Penilai (Atasan Langsung).</div></div></div>
+      <div class="title"><div class="ico">📄</div><div><h1>IM Perpanjangan Kontrak</h1><div class="muted">Daftar internal memo perpanjangan kontrak kerja. Alur: buat memo, cetak Internal Memo &amp; Form Penilaian, tandatangani di kertas, lalu tandai selesai setelah form penilaian kembali.</div></div></div>
     </div>
     <a class="btn" href="kontrak-form.html">+ Buat Memo Baru</a>
   </div>
@@ -122,7 +124,6 @@
   <div class="stats">
     <div class="stat-card"><div class="label">Total Memo</div><div class="num" id="statTotal">-</div></div>
     <div class="stat-card"><div class="label">Draft</div><div class="num" id="statDraft">-</div></div>
-    <div class="stat-card"><div class="label">Menunggu Persetujuan HCS</div><div class="num" id="statHcs">-</div></div>
     <div class="stat-card"><div class="label">Menunggu Penilaian</div><div class="num" id="statPenilaian">-</div></div>
     <div class="stat-card"><div class="label">Selesai</div><div class="num" id="statSelesai">-</div></div>
   </div>
@@ -132,7 +133,6 @@
     <select id="statusFilter">
       <option value="">Semua Status</option>
       <option value="Draft">Draft</option>
-      <option value="Menunggu Persetujuan HCS">Menunggu Persetujuan HCS</option>
       <option value="Menunggu Penilaian">Menunggu Penilaian</option>
       <option value="Selesai">Selesai</option>
     </select>
@@ -204,6 +204,8 @@ async function loadData() {
   if (err2) console.error(err2);
 
   kontrakList = kontrak || [];
+  // Konsep cetak manual: tahap "Menunggu Persetujuan HCS" sudah tidak dipakai; memo lama dianggap menunggu form penilaian
+  kontrakList.forEach(p => { if (p.status === 'Menunggu Persetujuan HCS') p.status = 'Menunggu Penilaian'; });
   approvalByKontrak = {};
   (approvals || []).forEach(a => {
     if (!approvalByKontrak[a.kontrak_id]) approvalByKontrak[a.kontrak_id] = [];
@@ -217,22 +219,21 @@ async function loadData() {
 
 // Popup pengingat: memo yang masih menunggu HCS / penilaian
 function cekPengingat() {
-  const items = kontrakList.filter(p => p.status === 'Menunggu Persetujuan HCS' || p.status === 'Menunggu Penilaian')
+  const items = kontrakList.filter(p => p.status === 'Menunggu Penilaian')
     .sort((a, b) => String(a.masa_akhir_kontrak || '9999').localeCompare(String(b.masa_akhir_kontrak || '9999')))
     .map(p => ({
       judul: p.nama_snapshot || '-',
       sub: [p.bagian_snapshot, p.masa_akhir_kontrak ? 'kontrak berakhir ' + fmtDate(p.masa_akhir_kontrak) : ''].filter(Boolean).join(' · '),
-      kanan: p.status === 'Menunggu Persetujuan HCS' ? 'Menunggu HCS' : 'Menunggu Penilaian',
+      kanan: 'Menunggu Form Penilaian',
       lewat: p.masa_akhir_kontrak && new Date(p.masa_akhir_kontrak) < new Date(),
       href: 'kontrak-form.html?id=' + p.id, aksi: 'Buka'
     }));
-  tampilPopupModul({ judul: items.length + ' Memo Belum Selesai', sub: 'Memo perpanjangan kontrak ini masih menunggu persetujuan. Segera tindak lanjuti.', items });
+  tampilPopupModul({ judul: items.length + ' Memo Belum Selesai', sub: 'Memo perpanjangan kontrak ini belum selesai (form penilaian belum kembali). Segera tindak lanjuti.', items });
 }
 
 function renderStats() {
   document.getElementById('statTotal').textContent = kontrakList.length;
   document.getElementById('statDraft').textContent = kontrakList.filter(p => p.status === 'Draft').length;
-  document.getElementById('statHcs').textContent = kontrakList.filter(p => p.status === 'Menunggu Persetujuan HCS').length;
   document.getElementById('statPenilaian').textContent = kontrakList.filter(p => p.status === 'Menunggu Penilaian').length;
   document.getElementById('statSelesai').textContent = kontrakList.filter(p => p.status === 'Selesai').length;
 }
@@ -277,7 +278,8 @@ function renderTable() {
         <td>${tanggal}</td>
         <td>
           ${p.status !== 'Selesai' ? `<a class="edit-link" href="kontrak-form.html?id=${p.id}">✎ Edit</a>` : ''}
-          ${p.status === 'Selesai' ? `<a class="print-link" href="kontrak-cetak.html?id=${p.id}" target="_blank">🖨 Cetak</a>` : ''}
+          <a class="print-link" href="kontrak-cetak.html?id=${p.id}" target="_blank">🖨 Cetak</a>
+          <button type="button" class="del-link" onclick="hapusMemo('${p.id}')">🗑 Hapus</button>
         </td>
       </tr>
       <tr class="detail-row hidden" data-detail-for="${p.id}">
@@ -288,7 +290,7 @@ function renderTable() {
 
   body.querySelectorAll('.main-row').forEach(row => {
     row.addEventListener('click', (e) => {
-      if (e.target.closest('.copy-btn') || e.target.closest('.open-link') || e.target.closest('.print-link') || e.target.closest('.edit-link')) return;
+      if (e.target.closest('.copy-btn') || e.target.closest('.open-link') || e.target.closest('.print-link') || e.target.closest('.edit-link') || e.target.closest('button')) return;
       const id = row.dataset.id;
       const detailRow = body.querySelector(`.detail-row[data-detail-for="${id}"]`);
       detailRow.classList.toggle('hidden');
@@ -329,38 +331,23 @@ function renderDetailPanel(p, steps) {
       ${p.catatan_penilai ? `<div class="info-line"><b>Catatan penilai</b><br>${escapeHtml(p.catatan_penilai)}</div>` : ''}
       <div class="actions-line">
         ${canEdit ? `<a class="edit-link" href="kontrak-form.html?id=${p.id}">✎ Edit Memo →</a>` : ''}
-        ${p.status === 'Selesai' ? `<a class="print-link" href="kontrak-cetak.html?id=${p.id}" target="_blank">🖨 Cetak Internal Memo &amp; Form Penilaian →</a>` : ''}
+        <a class="print-link" href="kontrak-cetak.html?id=${p.id}" target="_blank">🖨 Cetak Internal Memo &amp; Form Penilaian →</a>
+        <button type="button" class="del-link" onclick="hapusMemo('${p.id}')">🗑 Hapus Memo</button>
       </div>
     </div>
   `;
 
-  const stepLabels = { hcs: 'HCS Supervisor', penilai: 'Penilai (Atasan Langsung)' };
-  const stepsHtml = steps.map(s => {
-    const isExpired = s.status === 'pending' && s.expires_at && new Date(s.expires_at) < new Date();
-    const statusKey = isExpired ? 'expired' : s.status;
-    const statusText = isExpired ? 'Kedaluwarsa' : (s.status === 'approved' ? 'Selesai' : 'Menunggu');
-    const link = `${baseUrl}?token=${s.token}`;
-    return `
-      <div class="approval-step">
-        <div class="role">
-          ${stepLabels[s.tahap] || s.tahap}
-          <small>${s.approver_nama || '-'}${s.signed_at ? ' · ' + new Date(s.signed_at).toLocaleDateString('id-ID') : ''}</small>
-        </div>
-        <div class="action">
-          <span class="status-dot ${statusKey}"></span>
-          <span class="muted">${statusText}</span>
-          ${s.status !== 'approved' ? `<a class="open-link" href="${link}" target="_blank" rel="noopener">Buka Link</a><button class="copy-btn" data-link="${link}">Salin Link</button>` : ''}
-        </div>
-      </div>
-    `;
-  }).join('') || '<div class="muted">Belum ada data approval.</div>';
-
+  const selesaiHtml = p.status === 'Selesai'
+    ? `<div class="info-line">Status: <b>Selesai</b>${p.rekomendasi ? ' · ' + escapeHtml(REKOMENDASI_LABELS[p.rekomendasi] || p.rekomendasi) : ''}</div>
+       <div class="actions-line"><button class="open-link" type="button" onclick="bukaKembali('${p.id}')">↩ Buka kembali</button></div>`
+    : `<div class="info-line">Cetak Internal Memo &amp; Form Penilaian, tandatangani di kertas. Setelah form penilaian kembali dari atasan, tandai selesai dan catat rekomendasinya.</div>
+       <div class="actions-line"><button class="btn small" type="button" onclick="bukaSelesai('${p.id}')">✓ Tandai Selesai</button></div>`;
   return `
     <div class="detail-grid">
       ${infoHtml}
       <div>
-        <h3>Progres Approval</h3>
-        ${stepsHtml}
+        <h3>Dokumen &amp; Penyelesaian</h3>
+        ${selesaiHtml}
       </div>
     </div>
   `;
@@ -378,6 +365,76 @@ function escapeHtml(str) {
 });
 
 loadData();
+</script>
+
+<div id="overlaySelesai" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:50;align-items:center;justify-content:center;padding:16px;">
+  <div style="background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:22px;max-width:440px;width:100%;">
+    <h3 style="margin:0 0 4px;color:var(--text);">Tandai Selesai</h3>
+    <div class="muted" id="selSub" style="margin-bottom:14px;"></div>
+    <label class="muted" style="display:block;margin-bottom:4px;">Rekomendasi (dari form penilaian)</label>
+    <select id="selRekom" style="width:100%;margin-bottom:12px;padding:9px;background:var(--panel-2);color:var(--text);border:1px solid var(--border);border-radius:8px;">
+      <option value="">— belum dicatat —</option>
+    </select>
+    <div id="selDurWrap" style="display:none;margin-bottom:12px;">
+      <label class="muted" style="display:block;margin-bottom:4px;">Diperpanjang selama (bulan) *</label>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <input id="selDur" type="number" min="1" max="36" style="flex:1;padding:9px;background:var(--panel-2);color:var(--text);border:1px solid var(--border);border-radius:8px;">
+        <button class="btn secondary small" type="button" onclick="document.getElementById('selDur').value=3">3</button>
+        <button class="btn secondary small" type="button" onclick="document.getElementById('selDur').value=6">6</button>
+        <button class="btn secondary small" type="button" onclick="document.getElementById('selDur').value=12">12</button>
+      </div>
+      <div class="muted" style="margin-top:6px;font-size:11px;">Dipakai otomatis untuk menghitung tanggal selesai kontrak saat membuat memo perpanjangan berikutnya.</div>
+    </div>
+    <div style="display:flex;gap:8px;justify-content:flex-end;">
+      <button class="btn secondary small" type="button" onclick="tutupSelesai()">Batal</button>
+      <button class="btn small" type="button" id="selSimpan" onclick="simpanSelesai()">Simpan</button>
+    </div>
+  </div>
+</div>
+<script>
+let selId = null;
+async function hapusMemo(id) {
+  const p = kontrakList.find(x => x.id === id); if (!p) return;
+  const ket = p.status === 'Selesai' ? '\n\nMemo ini sudah berstatus Selesai.' : '';
+  if (!confirm(`Hapus memo ${p.nama_snapshot || ''}${p.nomor_memo ? ' (' + p.nomor_memo + ')' : ''}?${ket}\n\nData yang dihapus tidak bisa dikembalikan.`)) return;
+  const e1 = (await supabaseClient.from('im_kontrak_approval').delete().eq('kontrak_id', id)).error;
+  if (e1) { console.error(e1); return alert('Gagal menghapus data approval: ' + e1.message); }
+  const { error } = await supabaseClient.from('im_kontrak').delete().eq('id', id);
+  if (error) { console.error(error); return alert('Gagal menghapus memo: ' + error.message); }
+  loadData();
+}
+function bukaSelesai(id) {
+  const p = kontrakList.find(x => x.id === id); selId = id;
+  document.getElementById('selSub').textContent = `${p.nama_snapshot || '-'} · ${p.nomor_memo || ''}`;
+  const sel = document.getElementById('selRekom');
+  sel.innerHTML = '<option value="">— belum dicatat —</option>' + Object.entries(REKOMENDASI_LABELS).map(([k, v]) => `<option value="${k}">${v}</option>`).join('');
+  sel.value = p.rekomendasi || '';
+  document.getElementById('selDur').value = p.durasi_perpanjangan || '';
+  document.getElementById('selDurWrap').style.display = sel.value === 'diperpanjang' ? 'block' : 'none';
+  sel.onchange = () => { document.getElementById('selDurWrap').style.display = sel.value === 'diperpanjang' ? 'block' : 'none'; };
+  document.getElementById('overlaySelesai').style.display = 'flex';
+}
+function tutupSelesai() { document.getElementById('overlaySelesai').style.display = 'none'; }
+async function simpanSelesai() {
+  const rek = document.getElementById('selRekom').value;
+  const dur = parseInt(document.getElementById('selDur').value, 10);
+  if (rek === 'diperpanjang' && !(dur > 0)) return alert('Isi durasi perpanjangan (bulan) terlebih dahulu.');
+  const btn = document.getElementById('selSimpan'); btn.disabled = true;
+  const { error } = await supabaseClient.from('im_kontrak').update({
+    status: 'Selesai', rekomendasi: rek || null,
+    durasi_perpanjangan: rek === 'diperpanjang' && dur ? dur : null,
+    updated_at: new Date().toISOString()
+  }).eq('id', selId);
+  btn.disabled = false;
+  if (error) { console.error(error); return alert('Gagal menyimpan: ' + error.message); }
+  tutupSelesai(); loadData();
+}
+async function bukaKembali(id) {
+  if (!confirm('Buka kembali memo ini (status kembali ke Menunggu Penilaian)?')) return;
+  const { error } = await supabaseClient.from('im_kontrak').update({ status: 'Menunggu Penilaian', updated_at: new Date().toISOString() }).eq('id', id);
+  if (error) return alert('Gagal: ' + error.message);
+  loadData();
+}
 </script>
 </body>
 </html>

@@ -71,6 +71,7 @@
   .result-link b{ color:var(--gold); display:block; margin-bottom:4px; font-size:12px; }
   .copy-link-btn{ flex-shrink:0; background:var(--panel); border:1px solid var(--border); color:var(--text); font-size:12px; padding:8px 14px; border-radius:8px; cursor:pointer; white-space:nowrap; }
   .copy-link-btn:hover{ color:var(--gold); border-color:var(--gold); }
+  input.tgl-salah{ border-color:#e2607f !important; }
 </style>
 <script src="js/modul-polish.js"></script>
 <link rel="stylesheet" href="css/modul-polish.css">
@@ -103,6 +104,10 @@
       <div class="field"><label>Departemen</label><input id="fBagian" readonly></div>
       <div class="field"><label>Tanggal Masuk Kerja</label><input type="date" id="fTglMasuk"></div>
     </div>
+    <div id="prevBanner" class="hidden" style="margin-top:14px;background:var(--panel-2);border:1px dashed var(--gold);border-radius:10px;padding:12px 14px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+      <div style="font-size:12px;line-height:1.5;"><b style="color:var(--gold);">Karyawan ini pernah dibuatkan memo.</b><br><span id="prevInfo" class="muted"></span></div>
+      <button type="button" class="btn secondary" id="btnAmbilPrev" style="padding:8px 14px;font-size:12px;">⟲ Ambil data sebelumnya</button>
+    </div>
   </div>
 
   <!-- STEP 2: Riwayat Kontrak -->
@@ -123,8 +128,15 @@
     </div>
     <div class="field">
       <label>Nomor Memo</label>
-      <input id="fNomorMemo" readonly>
-      <div class="muted" style="margin-top:6px;">Nomor memo dibuat otomatis oleh sistem: <b>urut/A.01/HRD/bulan romawi/tahun</b>. Tidak perlu diisi manual.</div>
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        <input id="fNomorUrut" placeholder="Auto" style="width:110px;text-align:center;" autocomplete="off">
+        <span>/A.01/HRD/</span>
+        <select id="fNomorBulan" style="width:90px;"></select>
+        <span>/</span>
+        <input id="fNomorTahun" type="number" min="2000" max="2100" style="width:100px;text-align:center;">
+      </div>
+      <div class="muted" style="margin-top:6px;">Format: <b>urut/A.01/HRD/bulan romawi/tahun</b>. Nomor urut, bulan romawi, dan tahun bisa diubah manual. Kosongkan nomor urut agar dibuat otomatis (nomor berikutnya).</div>
+      <div class="muted" id="nomorPreview" style="margin-top:4px;"></div>
     </div>
   </div>
 
@@ -147,26 +159,27 @@
 
   <!-- STEP 4: Penandatangan -->
   <div class="card">
-    <h2>4. Penandatangan</h2>
+    <h2>4. Nama Penandatangan (untuk dicetak)</h2>
+    <div class="muted" style="margin-bottom:10px;">Internal memo dan form penilaian dicetak, lalu ditandatangani langsung di atas kertas. Nama di bawah akan tertulis di cetakan.</div>
     <div class="approver-row" data-tahap="hcs">
-      <div class="role">HCS Supervisor<small>Menyetujui internal memo &amp; menerbitkan nomor memo (tahap pertama)</small></div>
+      <div class="role">HCS Supervisor<small>Nama tercetak di bawah Internal Memo</small></div>
       <div><input list="karyawanList" class="approver-input" id="fHcsInput" placeholder="Cari nama / NIK HCS..."></div>
     </div>
     <div class="approver-row" data-tahap="penilai">
-      <div class="role">Penilai (Atasan Langsung)<small>Melihat internal memo &amp; mengisi Form penilaian + rekomendasi (tahap kedua)</small></div>
+      <div class="role">Penilai (Atasan Langsung)<small>Nama tercetak di Form Penilaian. Boleh dikosongkan.</small></div>
       <div><input list="karyawanList" class="approver-input" id="fPenilaiInput" placeholder="Cari nama / NIK atasan..."></div>
     </div>
   </div>
 
   <div class="card">
-    <button class="btn" id="btnSubmit">Simpan &amp; Kirim ke HCS</button>
+    <button class="btn" id="btnSubmit">Simpan &amp; Lanjut Cetak</button>
     <div class="status-msg" id="submitStatus"></div>
   </div>
 
   <!-- Hasil -->
   <div class="card hidden" id="resultCard">
     <h2>Memo Berhasil Dibuat</h2>
-    <p class="muted">Bagikan link di bawah ini secara berurutan (WhatsApp/email). HCS akan diminta menyetujui &amp; menerbitkan nomor memo terlebih dahulu, baru link untuk Penilai (Atasan Langsung) aktif — Penilai akan bisa melihat internal memo sekaligus mengisi form penilaian. Link berlaku 30 hari.</p>
+    <p class="muted">Cetak Internal Memo &amp; Form Penilaian, lalu tandatangani langsung di kertas. Setelah form penilaian kembali, tandai memo sebagai selesai di daftar memo.</p>
     <div id="resultLinks"></div>
     <a class="btn secondary" href="kontrak.html" style="margin-top:10px;">Selesai</a>
   </div>
@@ -174,6 +187,7 @@
 </div>
 
 <script>
+function esc2(t){ const d=document.createElement('div'); d.textContent=t||''; return d.innerHTML; }
 const APPROVAL_LABELS = { hcs: 'HCS Supervisor', penilai: 'Penilai (Atasan Langsung)' };
 const ROMAN_MONTHS = ['I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII'];
 function toRomanMonth(monthIndex1to12) { return ROMAN_MONTHS[monthIndex1to12 - 1]; }
@@ -197,16 +211,42 @@ if (!currentUser) window.location.href = 'login.html';
 
 // Tampilkan pratinjau format nomor memo (nomor urut baru dihitung saat disimpan).
 // Dalam mode edit, nomor memo yang sudah ada akan ditampilkan oleh loadExistingKontrak().
-(function showNomorMemoPreview() {
-  if (isEditMode) return;
+let existingStatus = null;
+(function initNomorMemo() {
   const now = new Date();
-  document.getElementById('fNomorMemo').value = `.../A.01/HRD/${toRomanMonth(now.getMonth() + 1)}/${now.getFullYear()}`;
+  const sel = document.getElementById('fNomorBulan');
+  sel.innerHTML = ROMAN_MONTHS.map(r => `<option>${r}</option>`).join('');
+  sel.value = toRomanMonth(now.getMonth() + 1);
+  document.getElementById('fNomorTahun').value = now.getFullYear();
+  ['fNomorUrut', 'fNomorBulan', 'fNomorTahun'].forEach(id => document.getElementById(id).addEventListener('input', updateNomorPreview));
+  updateNomorPreview();
 })();
+function updateNomorPreview() {
+  const u = document.getElementById('fNomorUrut').value.trim();
+  document.getElementById('nomorPreview').textContent = 'Nomor memo: ' + (u ? rapikanUrut(u) : '(urut otomatis)') + `/A.01/HRD/${document.getElementById('fNomorBulan').value}/${document.getElementById('fNomorTahun').value}`;
+}
+// Angka saja -> diberi nol di depan (3 digit); selain itu dipakai apa adanya
+function rapikanUrut(u) { return /^\d+$/.test(u) ? u.padStart(3, '0') : u; }
+// Rakit nomor memo dari isian manual; urut kosong = otomatis
+async function bacaNomorMemo() {
+  const urut = document.getElementById('fNomorUrut').value.trim();
+  const bulan = document.getElementById('fNomorBulan').value;
+  const tahun = String(document.getElementById('fNomorTahun').value).trim();
+  if (!/^\d{4}$/.test(tahun)) throw new Error('Tahun nomor memo tidak valid.');
+  if (urut.includes('/')) throw new Error('Nomor urut tidak boleh mengandung tanda "/".');
+  return { urut: urut ? rapikanUrut(urut) : '', bulan, tahun };
+}
+async function nomorSudahDipakai(nomor, exceptId) {
+  let q = supabaseClient.from('im_kontrak').select('id', { count: 'exact', head: true }).eq('nomor_memo', nomor);
+  if (exceptId) q = q.neq('id', exceptId);
+  const { count } = await q;
+  return (count || 0) > 0;
+}
 
 // Hitung nomor urut berikutnya berdasarkan jumlah memo yang sudah dibuat pada tahun berjalan
-async function generateNomorMemo() {
+async function generateNomorMemo(bulan, tahun) {
   const now = new Date();
-  const year = now.getFullYear();
+  const year = tahun ? Number(tahun) : now.getFullYear();
   const yearStart = `${year}-01-01T00:00:00.000Z`;
   const yearEnd = `${year + 1}-01-01T00:00:00.000Z`;
 
@@ -219,7 +259,7 @@ async function generateNomorMemo() {
   if (error) console.error(error);
 
   const nomorUrut = String((count || 0) + 1).padStart(3, '0');
-  return `${nomorUrut}/A.01/HRD/${toRomanMonth(now.getMonth() + 1)}/${year}`;
+  return `${nomorUrut}/A.01/HRD/${bulan || toRomanMonth(now.getMonth() + 1)}/${year}`;
 }
 
 function karyawanLabel(k) {
@@ -265,6 +305,70 @@ document.getElementById('karyawanSearch').addEventListener('input', (e) => {
   const targetVal = `Pimpinan Dept. ${toTitleCase(found.departemen)}`;
   const match = departemenCache.find(d => `Pimpinan Dept. ${toTitleCase(d.nama_departemen)}` === targetVal);
   if (match) document.getElementById('fKepadaJabatan').value = targetVal;
+  cekMemoSebelumnya(found.id);
+});
+
+// ---- Ambil data memo sebelumnya (untuk perpanjangan berikutnya) ----
+let prevMemo = null, prevApprovals = [];
+const fmtTgl = d => d ? new Date(d).toLocaleDateString('id-ID', { day:'numeric', month:'short', year:'numeric' }) : '-';
+async function cekMemoSebelumnya(karyawanId) {
+  const banner = document.getElementById('prevBanner');
+  banner.classList.add('hidden'); prevMemo = null; prevApprovals = [];
+  if (isEditMode || !karyawanId) return;
+  const { data } = await supabaseClient.from('im_kontrak').select('*').eq('karyawan_id', karyawanId).order('created_at', { ascending: false }).limit(1);
+  if (!data || !data.length) return;
+  prevMemo = data[0];
+  const { data: ap } = await supabaseClient.from('im_kontrak_approval').select('*').eq('kontrak_id', prevMemo.id);
+  prevApprovals = ap || [];
+  document.getElementById('prevInfo').textContent = `Memo terakhir: ${prevMemo.nomor_memo || '(tanpa nomor)'} · kontrak ke ${prevMemo.kontrak_ke_terakhir ?? '-'} · berakhir ${fmtTgl(prevMemo.masa_akhir_kontrak)}. Klik untuk mengisi riwayat kontrak (lanjut ke kontrak berikutnya), tipe form, Kepada, HCS, dan atasan dari memo tersebut.`;
+  banner.classList.remove('hidden');
+}
+function tambahBulan(tgl, n) {
+  if (!tgl || !n) return '';
+  const [y, m, d] = String(tgl).slice(0, 10).split('-').map(Number);
+  const t = new Date(Date.UTC(y, m - 1 + Number(n), 1));
+  const akhirBulan = new Date(Date.UTC(t.getUTCFullYear(), t.getUTCMonth() + 1, 0)).getUTCDate();
+  t.setUTCDate(Math.min(d, akhirBulan));
+  return t.toISOString().slice(0, 10);
+}
+function tambahHari(tgl, n) {
+  if (!tgl) return '';
+  const d = new Date(String(tgl).slice(0, 10) + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + n);
+  return d.toISOString().slice(0, 10);
+}
+document.getElementById('btnAmbilPrev').addEventListener('click', () => {
+  if (!prevMemo) return;
+  const k = prevMemo;
+  // Riwayat: lanjutkan dari memo sebelumnya -> baris baru = kontrak berikutnya (mulai sehari setelah kontrak terakhir berakhir)
+  const rows = (Array.isArray(k.riwayat_kontrak) ? k.riwayat_kontrak : []).map(r => ({ ke: r.ke ?? '', mulai: r.mulai ?? '', selesai: r.selesai ?? '' }));
+  const last = rows[rows.length - 1];
+  const mulaiBaru = tambahHari(last ? last.selesai : k.masa_akhir_kontrak, 0);   // kontrak baru mulai di tanggal kontrak lama berakhir
+  rows.push({ ke: last && last.ke !== '' ? Number(last.ke) + 1 : (k.kontrak_ke_terakhir != null ? k.kontrak_ke_terakhir + 1 : ''), mulai: mulaiBaru, selesai: tambahBulan(mulaiBaru, k.durasi_perpanjangan) });
+  const tail = rows.slice(-3);
+  while (tail.length < 3) tail.unshift({ ke: '', mulai: '', selesai: '' });
+  document.getElementById('riwayatBody').innerHTML = '';
+  tail.forEach(r => addRiwayatRow(r.ke, r.mulai, r.selesai));
+
+  if (k.unit_snapshot) document.getElementById('fUnit').value = k.unit_snapshot;
+  if (k.kepada_jabatan) document.getElementById('fKepadaJabatan').value = k.kepada_jabatan;
+  if (k.kepada_nama) document.getElementById('fKepadaNama').value = k.kepada_nama;
+  if (k.tipe_form) {
+    selectedTipe = k.tipe_form;
+    document.querySelectorAll('.form-type').forEach(x => x.classList.remove('active'));
+    const el = document.querySelector(`.form-type[data-type="${k.tipe_form}"]`);
+    if (el) { el.classList.add('active'); el.querySelector('input').checked = true; }
+  }
+  const hcsA = prevApprovals.find(a => a.tahap === 'hcs');
+  if (hcsA) {
+    const hk = karyawanCache.find(x => x.id === hcsA.approver_karyawan_id);
+    document.getElementById('fHcsInput').value = `${toTitleCase(hcsA.approver_nama)}${hk ? ' - ' + hk.nik : ''}`;
+  }
+  const namaPen = k.nama_atasan_penilai || '';
+  if (namaPen) {
+    const pk = karyawanCache.find(x => String(x.nama).trim().toLowerCase() === namaPen.trim().toLowerCase());
+    document.getElementById('fPenilaiInput').value = `${toTitleCase(namaPen)}${pk ? ' - ' + pk.nik : ''}`;
+  }
+  document.getElementById('prevInfo').textContent = (k.durasi_perpanjangan ? `Data memo sebelumnya sudah diisikan. Tanggal selesai kontrak baru dihitung otomatis dari durasi perpanjangan ${k.durasi_perpanjangan} bulan.` : 'Data memo sebelumnya sudah diisikan. Durasi perpanjangan belum dicatat, jadi tanggal selesai kontrak baru perlu diisi manual.') + ' Periksa kembali sebelum menyimpan.';
 });
 
 function resolveNamaFromInput(val) {
@@ -273,17 +377,44 @@ function resolveNamaFromInput(val) {
   return found ? found.nama : val;
 }
 
+// ---- Input tanggal berformat dd/mm/yyyy (nilai .value tetap ISO yyyy-mm-dd, jadi kode lain tidak berubah) ----
+function pasangTgl(el) {
+  if (!el || el.dataset.tglId) return;
+  el.dataset.tglId = '1'; el.type = 'text'; el.placeholder = 'dd/mm/yyyy'; el.maxLength = 10; el.inputMode = 'numeric'; el.autocomplete = 'off';
+  el.classList.add('tgl-id');
+  const proto = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value');
+  const baca = t => {
+    const m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(String(t).trim());
+    if (!m) return null;
+    const d = new Date(Date.UTC(+m[3], +m[2] - 1, +m[1]));
+    return (d.getUTCFullYear() === +m[3] && d.getUTCMonth() === +m[2] - 1 && d.getUTCDate() === +m[1]) ? `${m[3]}-${m[2]}-${m[1]}` : null;
+  };
+  Object.defineProperty(el, 'value', {
+    get() { return baca(proto.get.call(el)) || ''; },
+    set(v) { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(v || '')); proto.set.call(el, m ? `${m[3]}/${m[2]}/${m[1]}` : ''); el.classList.remove('tgl-salah'); }
+  });
+  el.addEventListener('input', () => {
+    const d = proto.get.call(el).replace(/\D/g, '').slice(0, 8);
+    proto.set.call(el, d.length > 4 ? `${d.slice(0,2)}/${d.slice(2,4)}/${d.slice(4)}` : d.length > 2 ? `${d.slice(0,2)}/${d.slice(2)}` : d);
+    el.classList.remove('tgl-salah');
+  });
+  el.addEventListener('blur', () => { const t = proto.get.call(el).trim(); el.classList.toggle('tgl-salah', !!t && !baca(t)); });
+}
+pasangTgl(document.getElementById('fTglMasuk'));
+
 // ---- Riwayat kontrak dinamis ----
 function addRiwayatRow(ke = '', mulai = '', selesai = '') {
   const tbody = document.getElementById('riwayatBody');
   const tr = document.createElement('tr');
   tr.innerHTML = `
     <td><input type="number" class="r-ke" min="1" value="${ke}"></td>
-    <td><input type="date" class="r-mulai" value="${mulai}"></td>
-    <td><input type="date" class="r-selesai" value="${selesai}"></td>
+    <td><input type="date" class="r-mulai"></td>
+    <td><input type="date" class="r-selesai"></td>
     <td class="act"><span class="rm-row" onclick="this.closest('tr').remove()">✕</span></td>
   `;
   tbody.appendChild(tr);
+  const em = tr.querySelector('.r-mulai'), es = tr.querySelector('.r-selesai');
+  pasangTgl(em); pasangTgl(es); em.value = mulai; es.value = selesai;
 }
 
 // ---- Pilih tipe form ----
@@ -324,7 +455,14 @@ async function loadExistingKontrak() {
 
   document.getElementById('fKepadaJabatan').value = k.kepada_jabatan || '';
   document.getElementById('fKepadaNama').value = k.kepada_nama || '';
-  document.getElementById('fNomorMemo').value = k.nomor_memo || '(belum diterbitkan)';
+  existingStatus = k.status;
+  const mm = String(k.nomor_memo || '').match(/^(.+?)\/A\.01\/HRD\/([IVX]+)\/(\d{4})$/);
+  if (mm) {
+    document.getElementById('fNomorUrut').value = mm[1];
+    document.getElementById('fNomorBulan').value = mm[2];
+    document.getElementById('fNomorTahun').value = mm[3];
+  }
+  updateNomorPreview();
 
   if (k.tipe_form) {
     selectedTipe = k.tipe_form;
@@ -338,9 +476,10 @@ async function loadExistingKontrak() {
     const hcsKaryawan = karyawanCache.find(x => x.id === hcsApproval.approver_karyawan_id);
     document.getElementById('fHcsInput').value = `${toTitleCase(hcsApproval.approver_nama)}${hcsKaryawan ? ' - ' + hcsKaryawan.nik : ''}`;
   }
-  if (penilaiApproval) {
-    const penilaiKaryawan = karyawanCache.find(x => x.id === penilaiApproval.approver_karyawan_id);
-    document.getElementById('fPenilaiInput').value = `${toTitleCase(penilaiApproval.approver_nama)}${penilaiKaryawan ? ' - ' + penilaiKaryawan.nik : ''}`;
+  const namaPenilai = k.nama_atasan_penilai || (penilaiApproval && penilaiApproval.approver_nama) || '';
+  if (namaPenilai) {
+    const penilaiKaryawan = (penilaiApproval && karyawanCache.find(x => x.id === penilaiApproval.approver_karyawan_id)) || karyawanCache.find(x => String(x.nama).trim().toLowerCase() === namaPenilai.trim().toLowerCase());
+    document.getElementById('fPenilaiInput').value = `${toTitleCase(namaPenilai)}${penilaiKaryawan ? ' - ' + penilaiKaryawan.nik : ''}`;
   }
 
   document.getElementById('pageTitle').textContent = 'Edit Memo Perpanjangan Kontrak';
@@ -366,12 +505,17 @@ document.getElementById('btnSubmit').addEventListener('click', async () => {
 
   if (!selectedKaryawan) { statusEl.textContent = 'Pilih karyawan terlebih dahulu.'; statusEl.className='status-msg error'; return; }
   if (!selectedTipe) { statusEl.textContent = 'Pilih tipe form penilaian terlebih dahulu.'; statusEl.className='status-msg error'; return; }
+  const tglSalah = document.querySelector('input.tgl-id.tgl-salah');
+  if (tglSalah) { tglSalah.focus(); statusEl.textContent = 'Format tanggal harus dd/mm/yyyy (contoh 04/12/2026) dan tanggalnya harus valid.'; statusEl.className='status-msg error'; return; }
 
   const penilaiVal = document.getElementById('fPenilaiInput').value;
   const hcsVal = document.getElementById('fHcsInput').value;
   const penilai = karyawanCache.find(k => karyawanLabel(k) === penilaiVal);
   const hcs = karyawanCache.find(k => karyawanLabel(k) === hcsVal);
-  if (!penilai || !hcs) { statusEl.textContent = 'Lengkapi Penilai dan HCS Supervisor.'; statusEl.className='status-msg error'; return; }
+  if (!hcs) { statusEl.textContent = 'Pilih HCS Supervisor terlebih dahulu.'; statusEl.className='status-msg error'; return; }
+  if (penilaiVal.trim() && !penilai) { statusEl.textContent = 'Penilai tidak ditemukan. Pilih dari daftar, atau kosongkan jika tidak ada.'; statusEl.className='status-msg error'; return; }
+  let nomorParts;
+  try { nomorParts = await bacaNomorMemo(); } catch (e) { statusEl.textContent = e.message; statusEl.className='status-msg error'; return; }
   if (!document.getElementById('fKepadaJabatan').value) { statusEl.textContent = 'Pilih Kepada (Departemen) terlebih dahulu.'; statusEl.className='status-msg error'; return; }
 
   const riwayat = [...document.querySelectorAll('#riwayatBody tr')].map(tr => ({
@@ -390,6 +534,11 @@ document.getElementById('btnSubmit').addEventListener('click', async () => {
 
   try {
     if (isEditMode) {
+      let nomorEdit = null;
+      if (nomorParts.urut) {
+        nomorEdit = `${nomorParts.urut}/A.01/HRD/${nomorParts.bulan}/${nomorParts.tahun}`;
+        if (await nomorSudahDipakai(nomorEdit, editId)) throw new Error('Nomor memo ' + nomorEdit + ' sudah dipakai memo lain.');
+      }
       const { error: errUpdate } = await supabaseClient
         .from('im_kontrak')
         .update({
@@ -406,7 +555,8 @@ document.getElementById('btnSubmit').addEventListener('click', async () => {
           kontrak_ke_terakhir: kontrakKeTerakhir,
           masa_akhir_kontrak: masaAkhirKontrak,
           tipe_form: selectedTipe,
-          nama_atasan_penilai: penilai.nama,
+          nama_atasan_penilai: penilai ? penilai.nama : null,
+          ...(nomorEdit ? { nomor_memo: nomorEdit } : {}),
           updated_at: new Date().toISOString()
         })
         .eq('id', editId);
@@ -419,11 +569,7 @@ document.getElementById('btnSubmit').addEventListener('click', async () => {
           .update({ approver_karyawan_id: hcs.id, approver_nama: hcs.nama })
           .eq('id', hcsApproval.id);
       }
-      if (penilaiApproval) {
-        await supabaseClient.from('im_kontrak_approval')
-          .update({ approver_karyawan_id: penilai.id, approver_nama: penilai.nama })
-          .eq('id', penilaiApproval.id);
-      }
+
 
       statusEl.textContent = 'Perubahan berhasil disimpan.';
       statusEl.className = 'status-msg ok';
@@ -431,7 +577,10 @@ document.getElementById('btnSubmit').addEventListener('click', async () => {
       return;
     }
 
-    const nomorMemo = await generateNomorMemo();
+    const nomorMemo = nomorParts.urut
+      ? `${nomorParts.urut}/A.01/HRD/${nomorParts.bulan}/${nomorParts.tahun}`
+      : await generateNomorMemo(nomorParts.bulan, nomorParts.tahun);
+    if (await nomorSudahDipakai(nomorMemo)) throw new Error('Nomor memo ' + nomorMemo + ' sudah dipakai memo lain.');
 
     const { data: kontrak, error: errKontrak } = await supabaseClient
       .from('im_kontrak')
@@ -450,8 +599,9 @@ document.getElementById('btnSubmit').addEventListener('click', async () => {
         kontrak_ke_terakhir: kontrakKeTerakhir,
         masa_akhir_kontrak: masaAkhirKontrak,
         tipe_form: selectedTipe,
-        nama_atasan_penilai: penilai.nama,
-        status: 'Menunggu Persetujuan HCS',
+        nama_atasan_penilai: penilai ? penilai.nama : null,
+        status: 'Menunggu Penilaian',
+        tanggal_memo: new Date().toISOString(),
         dibuat_oleh: currentUser?.nama || currentUser?.username || 'HCS'
       })
       .select()
@@ -459,8 +609,8 @@ document.getElementById('btnSubmit').addEventListener('click', async () => {
     if (errKontrak) throw errKontrak;
 
     const approvalRows = [
-      { kontrak_id: kontrak.id, tahap: 'hcs', urutan: 1, approver_karyawan_id: hcs.id, approver_nama: hcs.nama },
-      { kontrak_id: kontrak.id, tahap: 'penilai', urutan: 2, approver_karyawan_id: penilai.id, approver_nama: penilai.nama }
+      // Konsep cetak manual: baris ini hanya menyimpan nama HCS yang tercetak di Internal Memo.
+      { kontrak_id: kontrak.id, tahap: 'hcs', urutan: 1, approver_karyawan_id: hcs.id, approver_nama: hcs.nama, status: 'approved' }
     ];
     const { data: insertedApprovals, error: errApproval } = await supabaseClient
       .from('im_kontrak_approval')
@@ -469,26 +619,7 @@ document.getElementById('btnSubmit').addEventListener('click', async () => {
     if (errApproval) throw errApproval;
 
     const resultLinks = document.getElementById('resultLinks');
-    resultLinks.innerHTML = '';
-    insertedApprovals.sort((a,b) => a.urutan - b.urutan).forEach(row => {
-      const link = `${window.location.origin}${window.location.pathname.replace('kontrak-form.html','')}kontrak-approval.html?token=${row.token}`;
-      const div = document.createElement('div');
-      div.className = 'result-link';
-      div.innerHTML = `
-        <div class="info"><b>${APPROVAL_LABELS[row.tahap]} — ${row.approver_nama}</b>${link}</div>
-        <button type="button" class="copy-link-btn" data-link="${link}">Salin Link</button>
-      `;
-      resultLinks.appendChild(div);
-    });
-    resultLinks.querySelectorAll('.copy-link-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        navigator.clipboard.writeText(btn.dataset.link).then(() => {
-          const orig = btn.textContent;
-          btn.textContent = 'Tersalin!';
-          setTimeout(() => btn.textContent = orig, 1500);
-        });
-      });
-    });
+    resultLinks.innerHTML = `<div class="result-link"><div class="info"><b>Nomor memo: ${nomorMemo}</b>Internal Memo &amp; Form Penilaian ${esc2(kontrak.nama_snapshot)}</div><a class="btn" href="kontrak-cetak.html?id=${kontrak.id}" target="_blank" rel="noopener">🖨 Cetak</a></div>`;
 
     document.getElementById('resultCard').classList.remove('hidden');
     window.scrollTo({ top: document.getElementById('resultCard').offsetTop - 20, behavior:'smooth' });
@@ -497,7 +628,7 @@ document.getElementById('btnSubmit').addEventListener('click', async () => {
     console.error(err);
     statusEl.textContent = 'Gagal menyimpan: ' + (err.message || 'terjadi kesalahan.');
     statusEl.className = 'status-msg error';
-    btn.disabled = false; btn.textContent = isEditMode ? 'Simpan Perubahan' : 'Simpan & Kirim ke HCS';
+    btn.disabled = false; btn.textContent = isEditMode ? 'Simpan Perubahan' : 'Simpan & Lanjut Cetak';
   }
 });
 </script>
