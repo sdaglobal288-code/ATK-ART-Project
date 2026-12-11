@@ -99,6 +99,9 @@
   .sigpad-clear{ background:var(--panel-2); border:1px solid var(--border); color:var(--text); font-size:12px; padding:7px 14px; border-radius:8px; cursor:pointer; }
   .sigpad-clear:hover{ color:var(--gold); border-color:var(--gold); }
 </style>
+<script src="js/modul-polish.js"></script>
+<link rel="stylesheet" href="css/modul-polish.css">
+<style>:root{--pol-ac:#e0a526}</style>
 </head>
 <body>
 <div class="wrap">
@@ -487,16 +490,12 @@ document.getElementById('btnSubmitHcs').addEventListener('click', async () => {
   btn.disabled = true; btn.textContent = 'Menyimpan...';
 
   try {
-    // Nomor memo sudah dibuat saat memo diajukan — tidak perlu diisi ulang di sini.
-    // Tanpa Penilai (Atasan Langsung), memo langsung selesai setelah HCS menyetujui.
-    const { data: penilaiRows } = await supabaseClient
-      .from('im_kontrak_approval').select('id').eq('kontrak_id', kontrak.id).eq('tahap', 'penilai');
-    const adaPenilai = !!(penilaiRows && penilaiRows.length);
+    // Nomor memo sudah dibuat otomatis oleh sistem saat memo diajukan — tidak perlu diisi ulang di sini.
     const { error: errUpdate } = await supabaseClient
       .from('im_kontrak')
       .update({
         tanggal_memo: kontrak.tanggal_memo || new Date().toISOString(),
-        status: adaPenilai ? 'Menunggu Penilaian' : 'Selesai',
+        status: 'Menunggu Penilaian',
         updated_at: new Date().toISOString()
       })
       .eq('id', kontrak.id);
@@ -508,7 +507,7 @@ document.getElementById('btnSubmitHcs').addEventListener('click', async () => {
       .eq('token', token);
     if (errApproval) throw errApproval;
 
-    statusEl.textContent = adaPenilai ? 'Internal memo disetujui. Link Penilai (Atasan Langsung) kini aktif.' : 'Internal memo disetujui dan selesai.';
+    statusEl.textContent = 'Internal memo disetujui. Link Penilai (Atasan Langsung) kini aktif.';
     statusEl.className = 'status-msg ok';
     setTimeout(() => showState('alreadySignedState'), 1200);
 
