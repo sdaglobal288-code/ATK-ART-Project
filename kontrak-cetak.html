@@ -237,10 +237,14 @@ async function load() {
   data.hcs_signature_data = hcsRow ? hcsRow.signature_data : '';
   data.penilai_signature_data = penilaiRow ? penilaiRow.signature_data : '';
 
-  // Level diambil dari Master Karyawan (memo tidak menyimpan snapshot level)
-  if (!data.level_snapshot && data.karyawan_id) {
-    const { data: mk } = await supabaseClient.from('master_karyawan').select('level').eq('id', data.karyawan_id).maybeSingle();
-    if (mk && mk.level) data.level_snapshot = mk.level;
+  // Level & Bagian diambil dari Master Karyawan (memo tidak menyimpan snapshot keduanya).
+  // Catatan: "Bagian" di Master Karyawan adalah kolom tersendiri, berbeda dari Departemen.
+  if (data.karyawan_id) {
+    const { data: mk } = await supabaseClient.from('master_karyawan').select('level, bagian').eq('id', data.karyawan_id).maybeSingle();
+    if (mk) {
+      if (!data.level_snapshot && mk.level) data.level_snapshot = mk.level;
+      data.bagian_master = mk.bagian || '';
+    }
   }
 
   render(data);
