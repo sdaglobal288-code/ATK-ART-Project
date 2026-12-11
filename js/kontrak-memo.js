@@ -78,7 +78,7 @@
       <table class="im-t">
         <tr><td class="l">Nama</td><td class="c">:</td><td><b>${esc(tc(k.nama_snapshot))}</b></td></tr>
         <tr><td class="l">Unit</td><td class="c">:</td><td>${esc(k.unit_snapshot || '-')}</td></tr>
-        <tr><td class="l">Bagian</td><td class="c">:</td><td>${k.bagian_snapshot ? esc(tc(k.bagian_snapshot)) : '-'}</td></tr>
+        <tr><td class="l">Bagian</td><td class="c">:</td><td>${k.bagian_master ? esc(tc(k.bagian_master)) : '-'}</td></tr>
         <tr><td class="l">Tanggal Masuk</td><td class="c">:</td><td>${tgl(k.tanggal_masuk)}</td></tr>
         ${rows}
         ${nextRow}
