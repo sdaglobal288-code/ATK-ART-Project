@@ -147,3 +147,26 @@ html.lt .greet,html.lt .sub{ color:#64748b; }
 .tema-btn:hover{ transform:scale(1.08); }
 html:not(.lt) .tema-btn{ background:#2b2018; color:#f3ebe0; border-color:#4f3d29; }
 @media print{ .tema-btn{ display:none; } }
+
+/* ---------- popup pengingat (js/modul-popup.js) & halaman form / approval ---------- */
+html.lt #mpOverlay{ background:rgba(15,27,45,.55); }
+html.lt #mpBox{ background:#fff; color:#1f2937; border:1px solid #e0a526; box-shadow:0 24px 70px rgba(15,27,45,.35); }
+html.lt #mpBox h2{ color:#0f1b2d; } html.lt #mpBox .mp-sub{ color:#64748b; }
+html.lt .mp-ico{ background:rgba(224,165,38,.18); }
+html.lt .mp-item{ background:#f6f8fb; border-color:#dfe3e8; border-left-color:#e0761f; }
+html.lt .mp-item.lewat{ border-left-color:#d6456d; }
+html.lt .mp-inf b{ color:#0f1b2d; } html.lt .mp-inf small{ color:#64748b; }
+html.lt .mp-kanan{ color:#c25e10; } html.lt .mp-item.lewat .mp-kanan{ color:#d6456d; }
+html.lt .mp-item a{ color:#3b6fd8; border-color:rgba(59,111,216,.4); background:#fff; } html.lt .mp-item a:hover{ background:rgba(59,111,216,.08); }
+html.lt .mp-foot button{ background:linear-gradient(135deg,#f0b73a,#e0a526); color:#1a2433; }
+/* halaman form (Penilaian / Memo): lebar sedang */
+.pol.frm .wrap{ max-width:940px; }
+html.lt .pol.frm .card h2,html.lt .pol.frm .card h3{ color:#8a5d08; }
+html.lt label,html.lt .lbl,html.lt .field label{ color:#475569; }
+html.lt .hidden{ display:none; }
+html.lt .tipe-opt,html.lt .opt,html.lt .tipe-card{ background:#fff; border-color:#d5dbe3; color:var(--text); }
+html.lt .tipe-opt.active,html.lt .tipe-opt.on,html.lt .opt.on,html.lt .tipe-card.active{ background:#fff8e8; border-color:#e0a526; }
+html.lt .dd,html.lt .dropdown,html.lt .suggest,html.lt .ac-list{ background:#fff; border-color:#d5dbe3; color:var(--text); box-shadow:0 12px 30px rgba(15,27,45,.15); }
+html.lt .brand{ color:var(--text); }
+html.lt .mp-foot{ border-top-color:#e5e7eb; }
+html.lt .form-type{ background:#fff; } html.lt .form-type.active{ background:#fff8e8; border-color:#e0a526; }
