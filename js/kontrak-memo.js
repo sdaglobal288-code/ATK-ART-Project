@@ -16,12 +16,19 @@
     return (pad === false ? dd : String(dd).padStart(2, '0')) + ' ' + BULAN[m] + ' ' + y;
   }
 
+  // Huruf kapital hanya di depan tiap kata (SETYO DANANG -> Setyo Danang); singkatan umum tetap kapital
+  const SINGKATAN = new Set(['IT','HR','HRD','HCS','GA','QA','QC','PPIC','PPC','IR','PT','CV','GM','R&D','K3','EHS','HSE','QHSE','MIS']);
+  function tc(v) {
+    return String(v == null ? '' : v).toLowerCase().replace(/(^|[\s\-\/.(])([a-z])/g, (m, a, b) => a + b.toUpperCase())
+      .split(/(\s+)/).map(w => SINGKATAN.has(w.toUpperCase()) ? w.toUpperCase() : w).join('');
+  }
+
   // "Pimpinan Dept. Hcs" -> "Pimpinan Dept <b>HCS</b>"
   function kepadaHtml(v) {
     const t = String(v || '').trim();
     if (!t) return '-';
     const m = /^(Pimpinan\s+Dept)\.?\s+(.+)$/i.exec(t);
-    return m ? esc(m[1]) + ' <b>' + esc(m[2].toUpperCase()) + '</b>' : esc(t);
+    return m ? esc(m[1]) + ' <b>' + esc(tc(m[2])) + '</b>' : esc(t);
   }
 
   const CSS = `
@@ -61,7 +68,7 @@
       <div class="im-number">${esc(k.nomor_memo || '—/A.01/HRD/—/—')}</div>
 
       <table class="im-t">
-        <tr><td class="l">Kepada</td><td class="c">:</td><td>${kepadaHtml(k.kepada_jabatan)}${k.kepada_nama ? '<br>Up. <b>' + esc(k.kepada_nama) + '</b>' : ''}</td></tr>
+        <tr><td class="l">Kepada</td><td class="c">:</td><td>${kepadaHtml(k.kepada_jabatan)}${k.kepada_nama ? '<br>Up. <b>' + esc(tc(k.kepada_nama)) + '</b>' : ''}</td></tr>
         <tr><td class="l">Dari</td><td class="c">:</td><td>${esc(k.dari || 'Dept. HCS')}</td></tr>
         <tr><td class="l">Perihal</td><td class="c">:</td><td>Masa Berakhirnya Kontrak Kerja</td></tr>
       </table>
@@ -69,7 +76,7 @@
       <p>Dengan hormat,<br>Dengan ini kami informasikan, bahwa berdasarkan data perjanjian kerja karyawan yang tersebut di bawah ini telah berakhir masa perjanjian kontraknya;</p>
 
       <table class="im-t">
-        <tr><td class="l">Nama</td><td class="c">:</td><td><b>${esc(k.nama_snapshot)}</b></td></tr>
+        <tr><td class="l">Nama</td><td class="c">:</td><td><b>${esc(tc(k.nama_snapshot))}</b></td></tr>
         <tr><td class="l">Unit</td><td class="c">:</td><td>${esc(k.unit_snapshot || '-')}</td></tr>
         <tr><td class="l">Bagian</td><td class="c">:</td><td>${esc(k.bagian_snapshot || '-')}</td></tr>
         <tr><td class="l">Tanggal Masuk</td><td class="c">:</td><td>${tgl(k.tanggal_masuk)}</td></tr>
@@ -84,7 +91,7 @@
         <div>Surabaya, ${tgl(k.tanggal_memo || new Date().toISOString(), false)}<br>Hormat Saya,</div>
         <div class="im-signbox">
           ${k.hcs_signature_data ? `<img class="im-sigimg" src="${k.hcs_signature_data}" alt="Tanda tangan">` : '<span class="im-sigspace"></span>'}
-          <div class="im-name">${esc(k.hcs_penandatangan_nama || '____________________')}</div>
+          <div class="im-name">${k.hcs_penandatangan_nama ? esc(tc(k.hcs_penandatangan_nama)) : '____________________'}</div>
           <div class="im-role">HCS Supervisor</div>
         </div>
       </div>
