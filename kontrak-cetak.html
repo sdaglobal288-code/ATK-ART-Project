@@ -282,7 +282,8 @@ function render(k) {
 
   const kriteriaSaranTable = buildKriteriaSaranTable(k, tpl, skorMap);
 
-  const nmAtasan = (k.nama_atasan_penilai || '').trim();
+  const tc = KontrakMemo.tc;   // huruf kapital hanya di depan kata
+  const nmAtasan = tc((k.nama_atasan_penilai || '').trim());
   const nmHcs = (k.hcs_penandatangan_nama || '').trim();
   const kurung = n => `( ${n ? esc(n) : '&nbsp;'.repeat(34)} )`;
   const sigImg = d => d ? `<img src="${d}" alt="Tanda tangan">` : '';
@@ -294,13 +295,13 @@ function render(k) {
 
       <div class="karyawan-info-v2">
         <div class="col">
-          <div><span class="l">Nama</span>: ${esc(k.nama_snapshot)}</div>
+          <div><span class="l">Nama</span>: ${esc(tc(k.nama_snapshot))}</div>
           <div><span class="l">NIK</span>: ${esc(k.nik_snapshot)}</div>
           <div><span class="l">Jabatan</span>: ${esc(k.jabatan_snapshot || '-')}</div>
           <div><span class="l">Level</span>: ${esc(k.level_snapshot || '')}</div>
         </div>
         <div class="col">
-          <div><span class="l">Departemen</span>: ${esc(k.bagian_snapshot || '-')}</div>
+          <div><span class="l">Departemen</span>: ${k.bagian_snapshot ? esc(tc(k.bagian_snapshot)) : '-'}</div>
           <div><span class="l">Tanggal Masuk</span>: ${fmtDate(k.tanggal_masuk, {day:'2-digit',month:'2-digit',year:'numeric'})}</div>
           <div><span class="l">Masa Akhir Akting/ Percobaan / Kontrak</span>: ${fmtDate(k.masa_akhir_kontrak, {day:'2-digit',month:'2-digit',year:'numeric'})}</div>
           <div><span class="l">Nama Atasan</span>: ${esc(nmAtasan)}</div>
