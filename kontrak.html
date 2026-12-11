@@ -374,8 +374,14 @@ loadData();
       <option value="">— belum dicatat —</option>
     </select>
     <div id="selDurWrap" style="display:none;margin-bottom:12px;">
-      <label class="muted" style="display:block;margin-bottom:4px;">Durasi perpanjangan (bulan)</label>
-      <input id="selDur" type="number" min="1" max="36" style="width:100%;padding:9px;background:var(--panel-2);color:var(--text);border:1px solid var(--border);border-radius:8px;">
+      <label class="muted" style="display:block;margin-bottom:4px;">Diperpanjang selama (bulan) *</label>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <input id="selDur" type="number" min="1" max="36" style="flex:1;padding:9px;background:var(--panel-2);color:var(--text);border:1px solid var(--border);border-radius:8px;">
+        <button class="btn secondary small" type="button" onclick="document.getElementById('selDur').value=3">3</button>
+        <button class="btn secondary small" type="button" onclick="document.getElementById('selDur').value=6">6</button>
+        <button class="btn secondary small" type="button" onclick="document.getElementById('selDur').value=12">12</button>
+      </div>
+      <div class="muted" style="margin-top:6px;font-size:11px;">Dipakai otomatis untuk menghitung tanggal selesai kontrak saat membuat memo perpanjangan berikutnya.</div>
     </div>
     <div style="display:flex;gap:8px;justify-content:flex-end;">
       <button class="btn secondary small" type="button" onclick="tutupSelesai()">Batal</button>
@@ -410,6 +416,7 @@ function tutupSelesai() { document.getElementById('overlaySelesai').style.displa
 async function simpanSelesai() {
   const rek = document.getElementById('selRekom').value;
   const dur = parseInt(document.getElementById('selDur').value, 10);
+  if (rek === 'diperpanjang' && !(dur > 0)) return alert('Isi durasi perpanjangan (bulan) terlebih dahulu.');
   const btn = document.getElementById('selSimpan'); btn.disabled = true;
   const { error } = await supabaseClient.from('im_kontrak').update({
     status: 'Selesai', rekomendasi: rek || null,

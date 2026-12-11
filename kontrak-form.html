@@ -71,6 +71,7 @@
   .result-link b{ color:var(--gold); display:block; margin-bottom:4px; font-size:12px; }
   .copy-link-btn{ flex-shrink:0; background:var(--panel); border:1px solid var(--border); color:var(--text); font-size:12px; padding:8px 14px; border-radius:8px; cursor:pointer; white-space:nowrap; }
   .copy-link-btn:hover{ color:var(--gold); border-color:var(--gold); }
+  input.tgl-salah{ border-color:#e2607f !important; }
 </style>
 </head>
 <body>
@@ -319,6 +320,14 @@ async function cekMemoSebelumnya(karyawanId) {
   document.getElementById('prevInfo').textContent = `Memo terakhir: ${prevMemo.nomor_memo || '(tanpa nomor)'} · kontrak ke ${prevMemo.kontrak_ke_terakhir ?? '-'} · berakhir ${fmtTgl(prevMemo.masa_akhir_kontrak)}. Klik untuk mengisi riwayat kontrak (lanjut ke kontrak berikutnya), tipe form, Kepada, HCS, dan atasan dari memo tersebut.`;
   banner.classList.remove('hidden');
 }
+function tambahBulan(tgl, n) {
+  if (!tgl || !n) return '';
+  const [y, m, d] = String(tgl).slice(0, 10).split('-').map(Number);
+  const t = new Date(Date.UTC(y, m - 1 + Number(n), 1));
+  const akhirBulan = new Date(Date.UTC(t.getUTCFullYear(), t.getUTCMonth() + 1, 0)).getUTCDate();
+  t.setUTCDate(Math.min(d, akhirBulan));
+  return t.toISOString().slice(0, 10);
+}
 function tambahHari(tgl, n) {
   if (!tgl) return '';
   const d = new Date(String(tgl).slice(0, 10) + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + n);
@@ -330,7 +339,8 @@ document.getElementById('btnAmbilPrev').addEventListener('click', () => {
   // Riwayat: lanjutkan dari memo sebelumnya -> baris baru = kontrak berikutnya (mulai sehari setelah kontrak terakhir berakhir)
   const rows = (Array.isArray(k.riwayat_kontrak) ? k.riwayat_kontrak : []).map(r => ({ ke: r.ke ?? '', mulai: r.mulai ?? '', selesai: r.selesai ?? '' }));
   const last = rows[rows.length - 1];
-  rows.push({ ke: last && last.ke !== '' ? Number(last.ke) + 1 : (k.kontrak_ke_terakhir != null ? k.kontrak_ke_terakhir + 1 : ''), mulai: tambahHari(last ? last.selesai : k.masa_akhir_kontrak, 1), selesai: '' });
+  const mulaiBaru = tambahHari(last ? last.selesai : k.masa_akhir_kontrak, 0);   // kontrak baru mulai di tanggal kontrak lama berakhir
+  rows.push({ ke: last && last.ke !== '' ? Number(last.ke) + 1 : (k.kontrak_ke_terakhir != null ? k.kontrak_ke_terakhir + 1 : ''), mulai: mulaiBaru, selesai: tambahBulan(mulaiBaru, k.durasi_perpanjangan) });
   const tail = rows.slice(-3);
   while (tail.length < 3) tail.unshift({ ke: '', mulai: '', selesai: '' });
   document.getElementById('riwayatBody').innerHTML = '';
@@ -355,7 +365,7 @@ document.getElementById('btnAmbilPrev').addEventListener('click', () => {
     const pk = karyawanCache.find(x => String(x.nama).trim().toLowerCase() === namaPen.trim().toLowerCase());
     document.getElementById('fPenilaiInput').value = `${toTitleCase(namaPen)}${pk ? ' - ' + pk.nik : ''}`;
   }
-  document.getElementById('prevInfo').textContent = 'Data memo sebelumnya sudah diisikan. Periksa kembali tanggal kontrak baru sebelum menyimpan.';
+  document.getElementById('prevInfo').textContent = (k.durasi_perpanjangan ? `Data memo sebelumnya sudah diisikan. Tanggal selesai kontrak baru dihitung otomatis dari durasi perpanjangan ${k.durasi_perpanjangan} bulan.` : 'Data memo sebelumnya sudah diisikan. Durasi perpanjangan belum dicatat, jadi tanggal selesai kontrak baru perlu diisi manual.') + ' Periksa kembali sebelum menyimpan.';
 });
 
 function resolveNamaFromInput(val) {
@@ -364,17 +374,44 @@ function resolveNamaFromInput(val) {
   return found ? found.nama : val;
 }
 
+// ---- Input tanggal berformat dd/mm/yyyy (nilai .value tetap ISO yyyy-mm-dd, jadi kode lain tidak berubah) ----
+function pasangTgl(el) {
+  if (!el || el.dataset.tglId) return;
+  el.dataset.tglId = '1'; el.type = 'text'; el.placeholder = 'dd/mm/yyyy'; el.maxLength = 10; el.inputMode = 'numeric'; el.autocomplete = 'off';
+  el.classList.add('tgl-id');
+  const proto = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value');
+  const baca = t => {
+    const m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(String(t).trim());
+    if (!m) return null;
+    const d = new Date(Date.UTC(+m[3], +m[2] - 1, +m[1]));
+    return (d.getUTCFullYear() === +m[3] && d.getUTCMonth() === +m[2] - 1 && d.getUTCDate() === +m[1]) ? `${m[3]}-${m[2]}-${m[1]}` : null;
+  };
+  Object.defineProperty(el, 'value', {
+    get() { return baca(proto.get.call(el)) || ''; },
+    set(v) { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(v || '')); proto.set.call(el, m ? `${m[3]}/${m[2]}/${m[1]}` : ''); el.classList.remove('tgl-salah'); }
+  });
+  el.addEventListener('input', () => {
+    const d = proto.get.call(el).replace(/\D/g, '').slice(0, 8);
+    proto.set.call(el, d.length > 4 ? `${d.slice(0,2)}/${d.slice(2,4)}/${d.slice(4)}` : d.length > 2 ? `${d.slice(0,2)}/${d.slice(2)}` : d);
+    el.classList.remove('tgl-salah');
+  });
+  el.addEventListener('blur', () => { const t = proto.get.call(el).trim(); el.classList.toggle('tgl-salah', !!t && !baca(t)); });
+}
+pasangTgl(document.getElementById('fTglMasuk'));
+
 // ---- Riwayat kontrak dinamis ----
 function addRiwayatRow(ke = '', mulai = '', selesai = '') {
   const tbody = document.getElementById('riwayatBody');
   const tr = document.createElement('tr');
   tr.innerHTML = `
     <td><input type="number" class="r-ke" min="1" value="${ke}"></td>
-    <td><input type="date" class="r-mulai" value="${mulai}"></td>
-    <td><input type="date" class="r-selesai" value="${selesai}"></td>
+    <td><input type="date" class="r-mulai"></td>
+    <td><input type="date" class="r-selesai"></td>
     <td class="act"><span class="rm-row" onclick="this.closest('tr').remove()">✕</span></td>
   `;
   tbody.appendChild(tr);
+  const em = tr.querySelector('.r-mulai'), es = tr.querySelector('.r-selesai');
+  pasangTgl(em); pasangTgl(es); em.value = mulai; es.value = selesai;
 }
 
 // ---- Pilih tipe form ----
@@ -465,6 +502,8 @@ document.getElementById('btnSubmit').addEventListener('click', async () => {
 
   if (!selectedKaryawan) { statusEl.textContent = 'Pilih karyawan terlebih dahulu.'; statusEl.className='status-msg error'; return; }
   if (!selectedTipe) { statusEl.textContent = 'Pilih tipe form penilaian terlebih dahulu.'; statusEl.className='status-msg error'; return; }
+  const tglSalah = document.querySelector('input.tgl-id.tgl-salah');
+  if (tglSalah) { tglSalah.focus(); statusEl.textContent = 'Format tanggal harus dd/mm/yyyy (contoh 04/12/2026) dan tanggalnya harus valid.'; statusEl.className='status-msg error'; return; }
 
   const penilaiVal = document.getElementById('fPenilaiInput').value;
   const hcsVal = document.getElementById('fHcsInput').value;
