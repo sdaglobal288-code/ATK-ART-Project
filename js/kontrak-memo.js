@@ -78,7 +78,7 @@
       <table class="im-t">
         <tr><td class="l">Nama</td><td class="c">:</td><td><b>${esc(tc(k.nama_snapshot))}</b></td></tr>
         <tr><td class="l">Unit</td><td class="c">:</td><td>${esc(k.unit_snapshot || '-')}</td></tr>
-        <tr><td class="l">Bagian</td><td class="c">:</td><td>${esc(k.bagian_snapshot || '-')}</td></tr>
+        <tr><td class="l">Bagian</td><td class="c">:</td><td>${k.bagian_snapshot ? esc(tc(k.bagian_snapshot)) : '-'}</td></tr>
         <tr><td class="l">Tanggal Masuk</td><td class="c">:</td><td>${tgl(k.tanggal_masuk)}</td></tr>
         ${rows}
         ${nextRow}
@@ -131,6 +131,6 @@
   }
 
   if (typeof document !== 'undefined') { const st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st); }
-  root.KontrakMemo = { css: CSS, html, tgl };
+  root.KontrakMemo = { css: CSS, html, tgl, tc };
   if (typeof module !== 'undefined') module.exports = root.KontrakMemo;
 })(typeof window !== 'undefined' ? window : globalThis);
