@@ -25,14 +25,14 @@
   }
 
   const CSS = `
-  .im-memo{ font-family:'Times New Roman', Times, serif; color:#111; font-size:14pt; line-height:1.3; }
-  .im-memo .im-title{ font-weight:700; font-size:14pt; text-decoration:underline; letter-spacing:.3px; margin:2px 0 0; line-height:1.2; }
-  .im-memo .im-number{ font-weight:700; font-size:14pt; color:#111; margin:0 0 14px; }
+  .im-memo{ font-family:'Times New Roman', Times, serif; color:#111; font-size:12pt; line-height:1.3; padding:0 19mm 0 12mm; }
+  .im-memo .im-title{ font-weight:700; font-size:12pt; text-decoration:underline; letter-spacing:.3px; margin:2px 0 0; line-height:1.2; }
+  .im-memo .im-number{ font-weight:700; font-size:12pt; color:#111; margin:0 0 14px; }
   .im-memo table.im-t{ border-collapse:collapse; width:auto; table-layout:auto; margin:0 0 12px 0; }
-  .im-memo table.im-t td{ padding:0 0 1px; font-size:14pt; line-height:1.3; vertical-align:top; text-align:left; border:none; }
-  .im-memo table.im-t td.l{ width:150px; white-space:nowrap; padding-right:4px; }
+  .im-memo table.im-t td{ padding:0 0 1px; font-size:12pt; line-height:1.3; vertical-align:top; text-align:left; border:none; }
+  .im-memo table.im-t td.l{ width:130px; white-space:nowrap; padding-right:4px; }
   .im-memo table.im-t td.c{ width:16px; text-align:center; }
-  .im-memo .im-blank{ display:inline-block; width:260px; border-bottom:1px solid #111; height:16px; }
+  .im-memo .im-blank{ display:inline-block; width:230px; border-bottom:1px solid #111; height:16px; }
   .im-memo p{ margin:0 0 12px; text-align:justify; }
   .im-memo .im-sign{ margin-top:26px; text-align:left; }
   .im-memo .im-sign .im-sigspace{ display:block; height:70px; }
