@@ -79,9 +79,8 @@
   table.kf td.skor{ text-align:center; font-weight:700; }
   table.kf tr.rata td.lbl{ text-align:center; font-style:italic; font-weight:700; }
   table.kf tr.total td.lbl{ text-align:center; font-weight:700; }
-  table.kf td.saran{ vertical-align:top; padding:3px 6px; }
-  table.kf td.saran .sl{ font-weight:700; text-align:center; margin:-3px -6px 0; padding:2px 6px; border-bottom:1px solid #000; }
-  table.kf td.saran .st{ white-space:pre-wrap; margin-top:4px; }
+  table.kf td.saran-h{ text-align:center; font-weight:700; }
+  table.kf td.saran-c{ vertical-align:top; padding:3px 6px; white-space:pre-wrap; }
   table.kf td.nob{ border:none; }
 
   .bottom-grid{ display:grid; grid-template-columns:1fr 1fr; gap:0 18px; margin:12px 0 6px; align-items:stretch; }
@@ -191,17 +190,19 @@ function buildKriteriaSaranTable(k, tpl, skorMap) {
   tpl.sections.forEach((sec, si) => {
     const roman = ROMAN[si] || String(si + 1);
     const catName = sec.kategori.replace(/^[IVX]+\.\s*/, '');
-    const saranCell = si === 0
-      ? `<td class="saran kekuatan" rowspan="${rowsKekuatan}"><div class="sl">Kekuatan :</div><div class="st">${k.kekuatan ? esc(k.kekuatan) : ''}</div></td>`
-      : si === 1
-        ? `<td class="saran area" rowspan="${rowsArea}"><div class="sl">Area Pengembangan :</div><div class="st">${k.area_pengembangan ? esc(k.area_pengembangan) : ''}</div></td>`
-        : '';
-    html += `<tr><td class="roman" rowspan="${rowsOf(sec)}">${roman}</td><td class="kat">${esc(catName)}</td><td class="skor"></td>${saranCell}</tr>`;
+    // Judul "Kekuatan :" / "Area Pengembangan :" berada di baris header kategori (sejajar dengan garisnya);
+    // kotak isiannya dimulai di baris berikutnya.
+    const saranHead = si === 0 ? 'Kekuatan :' : si === 1 ? 'Area Pengembangan :' : '';
+    const saranIsi = si === 0 ? (k.kekuatan || '') : si === 1 ? (k.area_pengembangan || '') : '';
+    const saranSpan = si === 0 ? rowsKekuatan - 1 : si === 1 ? rowsArea - 1 : 0;
+    const headCell = saranHead ? `<td class="saran-h">${saranHead}</td>` : '';
+    html += `<tr><td class="roman" rowspan="${rowsOf(sec)}">${roman}</td><td class="kat">${esc(catName)}</td><td class="skor"></td>${headCell}</tr>`;
     const scores = [];
     sec.items.forEach((label, i) => {
       const skor = skorMap[`${sec.kategori}||${label}`];
       if (skor != null) scores.push(skor);
-      html += `<tr><td>${String.fromCharCode(97 + i)}. ${esc(label)}</td><td class="skor">${skor ?? ''}</td></tr>`;
+      const isiCell = (i === 0 && saranSpan > 0) ? `<td class="saran-c" rowspan="${saranSpan}">${esc(saranIsi)}</td>` : '';
+      html += `<tr><td>${String.fromCharCode(97 + i)}. ${esc(label)}</td><td class="skor">${skor ?? ''}</td>${isiCell}</tr>`;
     });
     const avg = scores.length ? scores.reduce((a, c) => a + c, 0) / scores.length : null;
     if (avg != null) avgs.push(avg);
