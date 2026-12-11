@@ -136,15 +136,17 @@
   .prog-row small{ display:block; color:var(--text-muted); font-size:11px; }
   .loading{ padding:40px; text-align:center; color:var(--text-muted); }
 </style>
+<script src="js/modul-polish.js"></script>
+<link rel="stylesheet" href="css/modul-polish.css">
+<style>:root{--pol-ac:#d4a24c}</style>
 </head>
-<body>
+<body class="pol">
 <div class="wrap">
 
   <div class="topbar">
     <div>
       <a class="back" href="pilih-modul.html">← Kembali ke pilih modul</a>
-      <h1>Penilaian Tahunan</h1>
-      <div class="muted">Daftar penilaian kinerja karyawan &amp; progres pengisian nilai</div>
+      <div class="title"><div class="ico">📝</div><div><h1>Penilaian Tahunan</h1><div class="muted">Daftar penilaian kinerja karyawan &amp; progres pengisian nilai</div></div></div>
     </div>
     <div style="display:flex;gap:10px;flex-wrap:wrap;">
       <button class="btn secondary" id="btnExport" type="button">⬇ Tarik Excel</button>

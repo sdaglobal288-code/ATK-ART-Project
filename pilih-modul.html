@@ -317,6 +317,9 @@
     text-align:center;
   }
 </style>
+<script src="js/modul-polish.js"></script>
+<link rel="stylesheet" href="css/modul-polish.css">
+<style>:root{--pol-ac:#d4a24c}</style>
 </head>
 <body>
 
@@ -480,12 +483,12 @@
     // Kendaraan: perjanjian sewa (yang belum diperpanjang) + dokumen kendaraan milik (pajak/STNK/asuransi) dengan sisa < 40 hari atau sudah lewat
     sewa: async () => {
       const { data, error } = await supabaseClient.from('perjanjian_vendor')
-        .select('*').eq('jenis', 'Sewa Kendaraan');
+        .select('id, induk_id, tgl_akhir').eq('jenis', 'Sewa Kendaraan');
       if (error) throw error;
       const diganti = new Set((data || []).map(x => x.induk_id).filter(Boolean));
       const hari0 = new Date().setHours(0, 0, 0, 0);
       let hampir = 0, lewat = 0;
-      (data || []).filter(v => !diganti.has(v.id) && !v.tidak_diperpanjang).forEach(v => {
+      (data || []).filter(v => !diganti.has(v.id)).forEach(v => {
         const sisa = Math.ceil((new Date(v.tgl_akhir + 'T00:00:00') - hari0) / 86400000);
         if (sisa < 0) lewat++; else if (sisa < BATAS_HARI) hampir++;
       });
@@ -538,8 +541,12 @@
       const { data, error } = await supabaseClient.from('im_kontrak')
         .select('status').in('status', ['Menunggu Persetujuan HCS', 'Menunggu Penilaian']);
       if (error) throw error;
-      const total = (data || []).length;   // tahap HCS sudah tidak dipakai (cetak manual): semuanya menunggu form penilaian
-      return { count: total, text: '⏳ ' + total + ' menunggu form penilaian' };
+      const hcs = (data || []).filter(x => x.status === 'Menunggu Persetujuan HCS').length;
+      const nilai = (data || []).length - hcs;
+      const parts = [];
+      if (hcs) parts.push(hcs + ' menunggu HCS');
+      if (nilai) parts.push(nilai + ' menunggu penilaian');
+      return { count: hcs + nilai, text: '⏳ ' + parts.join(' · ') };
     },
     // Formulir ISO: form aktif yang belum punya file template (kesiapan audit)
     iso: async () => {
