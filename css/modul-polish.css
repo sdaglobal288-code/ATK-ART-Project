@@ -228,3 +228,83 @@ html.lt .mst #btnBatal,html.lt .mst .btn-batal{ background:#fff; color:#d93a5a; 
 html.lt .mst .modal-box,html.lt .mst .modal{ box-shadow:0 24px 60px rgba(15,27,45,.28); }
 html.lt .mst .toolbar .btn-export ~ .btn-export,html.lt .mst .toolbar .btn-export ~ .btn-export:hover{ background:#fff; color:#1f2937; border:1px solid #d5dbe3; box-shadow:none; filter:none; }
 html.lt .mst .toolbar .btn-export ~ .btn-export:hover{ background:#fff8e8; border-color:#e0a526; }
+
+/* =====================================================================
+   DASHBOARD — sidebar biru tua, konten terang
+   ===================================================================== */
+html.lt{
+  --dsh-bg:#eef1f5!important; --dsh-surface:#fff!important; --dsh-surface-2:#f3f5f9!important; --dsh-border:#dfe3e8!important; --dsh-text:#1f2937!important; --dsh-muted:#6b7280!important;
+  --dsh-sidebar-bg:#0f1b2d!important; --dsh-menu-title:#6f85a6!important; --dsh-menu-btn:#cdd8e8!important;
+  --dsh-purple:#e0a526!important; --dsh-purple-dark:#c98f12!important; --dsh-purple-soft:rgba(224,165,38,.16)!important;
+  --dsh-danger:#d93a5a!important; --dsh-danger-soft:rgba(217,58,90,.1)!important;
+  --dsh-success:#0b7d72!important; --dsh-success-soft:rgba(15,157,143,.14)!important;
+  --dsh-warning:#c25e10!important; --dsh-warning-soft:rgba(224,118,31,.14)!important;
+  --dsh-info:#3b6fd8!important; --dsh-info-soft:rgba(59,111,216,.12)!important;
+}
+html.lt body.dsb{ background:#eef1f5!important; color:#1f2937; }
+html.lt .dsb .sidebar{
+  --dsh-text:#fff; --dsh-muted:#9db0cb; --dsh-surface-2:rgba(255,255,255,.08); --dsh-border:rgba(255,255,255,.12);
+  --dsh-purple-soft:rgba(224,165,38,.2); --dsh-danger:#ff7a93; --dsh-danger-soft:rgba(255,122,147,.12);
+  background:linear-gradient(180deg,#0f1b2d,#13243b); box-shadow:2px 0 18px rgba(15,27,45,.18);
+}
+html.lt .dsb .menu button.active{ color:#f0b73a; }
+html.lt .dsb .menu button.active .menu-icon{ color:#f0b73a; }
+html.lt .dsb .btn-back-modul:hover{ color:#f0b73a; }
+html.lt .dsb .topbar{ background:#fff; box-shadow:0 1px 0 #dfe3e8,0 4px 14px rgba(15,27,45,.04); }
+html.lt .dsb .topbar-left h3{ color:#0f1b2d; }
+html.lt .dsb .stat-card,html.lt .dsb .quick-card,html.lt .dsb .panel{ background:#fff; border-color:#dfe3e8; box-shadow:0 1px 2px rgba(15,27,45,.04),0 8px 22px rgba(15,27,45,.06); }
+html.lt .dsb .stat-card:hover,html.lt .dsb .quick-card:hover{ box-shadow:0 12px 28px rgba(15,27,45,.12); border-color:#e0a526; }
+html.lt .dsb .stat-label{ color:#6b7280; }
+html.lt .dsb .stat-card.purple .stat-value{ color:#8a5d08; }
+html.lt .dsb .stat-card.green .stat-value{ color:#0b7d72; }
+html.lt .dsb .stat-card.red .stat-value{ color:#d93a5a; }
+html.lt .dsb .stat-card.amber .stat-value{ color:#c25e10; }
+html.lt .dsb .quick-info .quick-name,html.lt .dsb .panel-head h4,html.lt .dsb .section-title{ color:#0f1b2d; }
+html.lt .dsb .panel-badge{ background:rgba(224,165,38,.18); color:#8a5d08; }
+html.lt .dsb .recent-item{ background:#f6f8fb; border-color:#e5e9ef; }
+html.lt .dsb .recent-item .ri-name{ color:#1f2937; }
+html.lt .dsb .notif-bell{ background:#fff; border-color:#d5dbe3; }
+html.lt .dsb .notif-dropdown,html.lt .dsb .notif-modal-box{ background:#fff; border-color:#dfe3e8; color:#1f2937; box-shadow:0 18px 44px rgba(15,27,45,.2); }
+html.lt .dsb .notif-item:hover{ background:#fff8e8; }
+html.lt .dsb .notif-modal-btn-primary{ background:linear-gradient(135deg,#f0b73a,#e0a526); color:#1a2433; }
+html.lt .dsb .tema-btn{ background:#fff; }
+
+/* =====================================================================
+   HALAMAN TRANSAKSI & LAINNYA (Barang Masuk/Keluar/Transfer, Database
+   Barang, Mutasi, Histori, Laporan, Permintaan ATK/ART, Pengaturan Tema)
+   ===================================================================== */
+html.lt{
+  --color-bg:#eef1f5!important; --color-surface:#fff!important; --color-surface-2:#f3f5f9!important; --color-sidebar:#0f1b2d!important;
+  --color-text:#1f2937!important; --color-text-soft:#64748b!important; --color-text-faint:#94a3b8!important; --color-border:#dfe3e8!important; --color-border-strong:#cbd5e1!important;
+  --color-primary:#e0a526!important; --color-primary-dark:#c98f12!important; --color-primary-soft:rgba(224,165,38,.16)!important;
+  --color-green-text:#0b7d72!important; --color-amber-text:#9a6a0a!important; --color-red-text:#d93a5a!important;
+  --pg-bg-1:#fff!important; --pg-bg-2:#fff!important; --pg-bg-3:#f9fafb!important; --pg-border:#d5dbe3!important; --pg-border-2:#e9edf2!important; --pg-text:#1f2937!important;
+  --pg-faint:#6b7280!important; --pg-label:#475569!important; --pg-hover-bg:#fff8e8!important; --pg-soft-bg:rgba(0,0,0,.02)!important; --pg-soft-bg-2:rgba(0,0,0,.045)!important;
+  --db-bg:#eef1f5!important; --db-surface:#fff!important; --db-surface-2:#f3f5f9!important; --db-border:#dfe3e8!important; --db-text:#1f2937!important; --db-muted:#6b7280!important;
+  --mu-bg:#eef1f5!important; --mu-surface:#fff!important; --mu-surface-2:#f3f5f9!important; --mu-border:#dfe3e8!important; --mu-text:#1f2937!important; --mu-muted:#6b7280!important;
+  --lp-border:#dfe3e8!important; --lp-text:#1f2937!important; --lp-muted:#64748b!important; --lp-muted-2:#94a3b8!important; --lp-input-bg:#fff!important; --lp-input-border:#d5dbe3!important; --lp-bg-card:#fff!important;
+}
+html.lt body.pgx{
+  --db-purple:#f0b73a; --db-purple-dark:#e0a526; --db-purple-soft:rgba(224,165,38,.16); --db-danger:#d93a5a; --db-danger-soft:rgba(217,58,90,.1); --db-success:#0b7d72; --db-success-soft:rgba(15,157,143,.14); --db-warning:#9a6a0a; --db-warning-soft:rgba(224,165,38,.18);
+  --mu-purple:#f0b73a; --mu-purple-dark:#e0a526; --mu-purple-soft:rgba(224,165,38,.16); --mu-danger:#d93a5a; --mu-danger-soft:rgba(217,58,90,.1); --mu-success:#0b7d72; --mu-success-soft:rgba(15,157,143,.14); --mu-warning:#9a6a0a; --mu-warning-soft:rgba(224,165,38,.18); --mu-info:#3b6fd8; --mu-info-soft:rgba(59,111,216,.12);
+}
+html.lt .pgx .page-header h1{ color:#0f1b2d; }
+html.lt .pgx .mhero h2,html.lt .pgx .mhero h1{ color:#fff; }
+
+/* banner untuk Laporan, Pengaturan Tema, Dashboard */
+html.lt .pgx .lp-header,html.lt .pgx .page-header{ background:linear-gradient(135deg,#0f1b2d,#1d3557); border-radius:16px; padding:24px 30px; box-shadow:0 10px 30px rgba(15,27,45,.18); margin-bottom:18px; }
+html.lt .pgx .lp-header h2,html.lt .pgx .page-header h1{ color:#fff; }
+html.lt .pgx .lp-header p,html.lt .pgx .page-header p{ color:#b7c4d8; }
+html.lt .dsb .topbar{ background:linear-gradient(135deg,#0f1b2d,#1d3557); border:0; margin:18px 28px 0; border-radius:16px; height:auto; min-height:78px; padding:16px 26px; box-shadow:0 10px 30px rgba(15,27,45,.18); position:static; }
+html.lt .dsb .topbar-left h3{ color:#fff; font-size:19px; }
+html.lt .dsb .topbar-left p{ color:#b7c4d8; }
+html.lt .dsb .topbar-date{ background:rgba(255,255,255,.1); border-color:rgba(255,255,255,.2); color:#e6edf7; }
+html.lt .dsb .notif-bell{ background:rgba(255,255,255,.1); border-color:rgba(255,255,255,.22); }
+
+/* emas lebih hemat: label kode, badge & tombol Edit memakai biru tua netral */
+html.lt .mst .kode-pill,html.lt .mst .nik-pill,html.lt .mst .urutan-pill{ background:#e8eef7; color:#1d3557; }
+html.lt .mst .total-badge,html.lt .mst .pill,html.lt .mst .pill-dept{ background:#e8eef7; color:#1d3557; }
+html.lt .mst tr.grp td{ color:#1d3557; }
+html.lt .mst .btn-edit{ background:#fff; color:#1d3557!important; border:1px solid #c5d1e3; }
+html.lt .mst .btn-edit:hover{ background:#1d3557; color:#fff!important; border-color:#1d3557; }
+html.lt .dsb .panel-badge{ background:#e8eef7; color:#1d3557; }
