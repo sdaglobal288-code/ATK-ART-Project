@@ -170,3 +170,61 @@ html.lt .dd,html.lt .dropdown,html.lt .suggest,html.lt .ac-list{ background:#fff
 html.lt .brand{ color:var(--text); }
 html.lt .mp-foot{ border-top-color:#e5e7eb; }
 html.lt .form-type{ background:#fff; } html.lt .form-type.active{ background:#fff8e8; border-color:#e0a526; }
+
+/* =====================================================================
+   HALAMAN MASTER (Karyawan, Departemen, Area, Jabatan, Level, Bagian,
+   Kompetensi, Sasaran Mutu, Area/Ruangan, Barang, Supplier)
+   Warna akun dari js/theme.js tidak dipakai di tema terang.
+   ===================================================================== */
+.mhero{ margin-bottom:6px; }
+html.lt{
+  --md-bg:#eef1f5!important; --md-surface:#fff!important; --md-surface-2:#f3f5f9!important; --md-border:#dfe3e8!important; --md-text:#1f2937!important; --md-muted:#6b7280!important;
+  --mj-bg:#eef1f5!important; --mj-surface:#fff!important; --mj-surface-2:#f3f5f9!important; --mj-border:#dfe3e8!important; --mj-text:#1f2937!important; --mj-muted:#6b7280!important;
+  --ml-bg:#eef1f5!important; --ml-surface:#fff!important; --ml-surface-2:#f3f5f9!important; --ml-border:#dfe3e8!important; --ml-text:#1f2937!important; --ml-muted:#6b7280!important;
+  --mk-bg:#eef1f5!important; --mk-surface:#fff!important; --mk-surface-2:#f3f5f9!important; --mk-border:#dfe3e8!important; --mk-text:#1f2937!important; --mk-muted:#6b7280!important;
+  --mb-bg:#eef1f5!important; --mb-surface:#fff!important; --mb-surface-2:#f3f5f9!important; --mb-border:#dfe3e8!important; --mb-text:#1f2937!important; --mb-muted:#6b7280!important;
+}
+html.lt body.mst{
+  --md-purple:#f0b73a; --md-purple-dark:#e0a526; --md-purple-soft:rgba(224,165,38,.16); --md-danger:#d93a5a; --md-danger-soft:rgba(217,58,90,.1);
+  --mj-purple:#f0b73a; --mj-purple-dark:#e0a526; --mj-purple-soft:rgba(224,165,38,.16); --mj-danger:#d93a5a; --mj-danger-soft:rgba(217,58,90,.1);
+  --ml-purple:#f0b73a; --ml-purple-dark:#e0a526; --ml-purple-soft:rgba(224,165,38,.16); --ml-danger:#d93a5a; --ml-danger-soft:rgba(217,58,90,.1);
+  --mk-purple:#f0b73a; --mk-purple-dark:#e0a526; --mk-purple-soft:rgba(224,165,38,.16); --mk-danger:#d93a5a; --mk-danger-soft:rgba(217,58,90,.1);
+  --mk-success:#0b7d72; --mk-success-soft:rgba(15,157,143,.14); --mk-warning:#9a6a0a; --mk-warning-soft:rgba(224,165,38,.18);
+  --mb-purple:#f0b73a; --mb-purple-dark:#e0a526; --mb-purple-soft:rgba(224,165,38,.16); --mb-danger:#d93a5a; --mb-danger-soft:rgba(217,58,90,.1); --mb-success:#0b7d72;
+  background:#eef1f5!important; color:#1f2937;
+}
+html.lt .mst .mhero{ background:linear-gradient(135deg,#0f1b2d,#1d3557); border-radius:16px; padding:24px 30px; box-shadow:0 10px 30px rgba(15,27,45,.18); margin-bottom:6px; }
+html.lt .mst .mhero h2{ color:#fff; }
+html.lt .mst .mhero .page-subtitle{ color:#b7c4d8; margin-bottom:0; }
+/* tombol toolbar */
+html.lt .mst .toolbar button{ background:#fff; color:#1f2937; border:1px solid #d5dbe3; box-shadow:none; }
+html.lt .mst .toolbar button:hover{ background:#fff8e8; border-color:#e0a526; opacity:1; }
+html.lt .mst .toolbar .btn-export,html.lt .mst .toolbar .btn-tambah,html.lt .mst .toolbar .btn-primary{ background:linear-gradient(135deg,#f0b73a,#e0a526); color:#1a2433; border-color:transparent; box-shadow:0 4px 14px rgba(224,165,38,.35); }
+html.lt .mst .toolbar .btn-tambah:hover,html.lt .mst .toolbar .btn-export:hover{ filter:brightness(1.05); background:linear-gradient(135deg,#f0b73a,#e0a526); }
+html.lt .mst .toolbar .btn-dashboard{ background:#fff; }
+/* tombol simpan di modal */
+html.lt .mst #btnSimpan,html.lt .mst .btn-simpan,html.lt .mst button[type=submit]{ background:linear-gradient(135deg,#f0b73a,#e0a526); color:#1a2433; box-shadow:0 4px 14px rgba(224,165,38,.35); }
+html.lt .mst .field input::placeholder,html.lt .mst input::placeholder,html.lt .mst textarea::placeholder{ color:#9aa3b0; }
+/* panel & tabel */
+html.lt .mst .panel{ box-shadow:0 1px 2px rgba(15,27,45,.04),0 8px 24px rgba(15,27,45,.06); }
+html.lt .mst .panel h3{ color:#0f1b2d; }
+html.lt .mst table th{ background:#f3f5f9!important; color:#64748b; }
+html.lt .mst tbody tr:hover td{ background:#fff8e8; }
+html.lt .mst .total-badge{ background:rgba(224,165,38,.18); color:#8a5d08; }
+html.lt .mst .kode-pill,html.lt .mst .nik-pill,html.lt .mst .urutan-pill{ background:rgba(224,165,38,.16); color:#8a5d08; }
+html.lt .mst tr.grp td{ background:#f3f5f9; color:#8a5d08; }
+html.lt .mst .badge-aktif{ color:#0b7d72; } html.lt .mst .badge-nonaktif{ color:#d93a5a; }
+html.lt .mst .pill-dept{ background:rgba(224,165,38,.18); color:#8a5d08; } html.lt .mst .pill-umum{ background:rgba(100,116,139,.14); color:#475569; }
+html.lt .mst .pill{ background:rgba(224,165,38,.18); color:#8a5d08; }
+/* aksi */
+html.lt .mst .btn-edit{ background:rgba(224,165,38,.1); color:#8a5d08!important; border:1px solid rgba(224,165,38,.5); }
+html.lt .mst .btn-edit:hover{ background:#e0a526; color:#1a2433!important; border-color:#e0a526; }
+html.lt .mst .btn-delete{ background:#fff; color:#d93a5a!important; border:1px solid #f1b9c4; }
+html.lt .mst .btn-delete:hover{ background:#d93a5a; color:#fff!important; border-color:#d93a5a; }
+html.lt .mst .btn-move{ background:#fff; color:#475569; border:1px solid #d5dbe3; }
+html.lt .mst .btn-move:hover:not(:disabled){ background:#fff8e8; border-color:#e0a526; color:#8a5d08; }
+html.lt .mst .modal-close:hover{ background:#f3f5f9; }
+html.lt .mst #btnBatal,html.lt .mst .btn-batal{ background:#fff; color:#d93a5a; border:1px solid #f1b9c4; }
+html.lt .mst .modal-box,html.lt .mst .modal{ box-shadow:0 24px 60px rgba(15,27,45,.28); }
+html.lt .mst .toolbar .btn-export ~ .btn-export,html.lt .mst .toolbar .btn-export ~ .btn-export:hover{ background:#fff; color:#1f2937; border:1px solid #d5dbe3; box-shadow:none; filter:none; }
+html.lt .mst .toolbar .btn-export ~ .btn-export:hover{ background:#fff8e8; border-color:#e0a526; }
