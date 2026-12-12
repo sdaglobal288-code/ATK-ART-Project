@@ -62,6 +62,42 @@
 <script src="js/modul-polish.js"></script>
 <link rel="stylesheet" href="css/modul-polish.css">
 <style>:root{--pol-ac:#5fd3a6}</style>
+<style id="ff-hr">
+/* ===== Tata letak gaya dashboard (hanya bentuk; warna tetap memakai variabel bawaan halaman) ===== */
+.filters.fx{ background:transparent!important; border:0!important; box-shadow:none!important; padding:0!important; gap:10px; align-items:stretch; margin-bottom:16px; }
+.filters.fx label{ background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:10px 12px 8px; min-width:0; flex:0 1 auto; text-transform:none; letter-spacing:0; font-size:12px; font-weight:600; color:var(--muted); gap:2px; }
+html.lt .filters.fx label{ background:#fff; border-color:var(--border,#dfe3e8); box-shadow:0 1px 2px rgba(15,27,45,.04),0 6px 18px rgba(15,27,45,.05); }
+html .filters.fx label select, html .filters.fx label input{ border:0; background:transparent!important; box-shadow:none!important; padding:3px 0 0; font-size:14px; font-weight:600; color:var(--text); min-width:0; }
+html .filters.fx label.tog{ flex-direction:row; align-items:center; gap:8px; min-width:0; font-weight:600; }
+html .filters.fx label.tog input{ width:auto; padding:0; }
+.filters.fx .btn.sm{ align-self:center; white-space:nowrap; padding:12px 20px; border-radius:12px; font-size:13px; }
+.filters.fx #info, .filters.fx #live{ align-self:center; }
+.filters.fx #info{ margin-left:auto; }
+
+.stats{ gap:14px; }
+.stat{ padding:16px 18px 14px; border-radius:14px; }
+.stat::before{ left:0; right:0; top:0; bottom:auto; width:auto; height:3px; }
+.stat .l{ text-transform:none; letter-spacing:0; font-size:12.5px; font-weight:600; }
+.stat .n{ font-size:28px; margin-top:6px; }
+.stat .dl{ display:inline-block; margin-top:9px; font-size:11.5px; color:var(--muted); padding:3px 9px; border-radius:20px; background:rgba(127,127,127,.12); }
+.stat .dl b{ color:var(--muted); }
+.stat .dl.good b{ color:var(--teal); } .stat .dl.bad b{ color:var(--pink); }
+html.lt .stat .dl.good b{ color:#0b7d72; } html.lt .stat .dl.bad b{ color:#d93a5a; }
+
+.dg{ display:grid; grid-template-columns:repeat(12,1fr); gap:14px; margin-bottom:14px; }
+.dg .g6{ grid-column:span 6; } .dg .g3{ grid-column:span 3; }
+@media(max-width:1200px){ .dg .g3{ grid-column:span 6; } }
+@media(max-width:800px){ .dg .g6,.dg .g3{ grid-column:span 12; } }
+.dg .box{ border-radius:14px; padding:18px 20px; min-width:0; }
+.dg .box h3{ font-size:14px; font-weight:700; margin:0 0 14px; }
+.dg .ch{ height:270px; }
+.rank{ height:270px; overflow:auto; border:0!important; background:transparent!important; border-radius:0; }
+.rank table{ min-width:0; }
+.rank th{ position:sticky; top:0; z-index:1; }
+.rank .mb{ height:4px; border-radius:4px; background:rgba(127,127,127,.16); margin-top:5px; min-width:60px; }
+.rank .mb i{ display:block; height:100%; border-radius:4px; background:var(--teal); }
+.rank td.no{ width:34px; color:var(--muted); font-weight:700; }
+</style>
 </head>
 <body>
 <div class="wrap">
@@ -71,14 +107,14 @@
     <button class="btn" onclick="gantiTab('imp')">⬆ Import Absensi (Excel)</button>
   </div>
 
-  <div class="filters">
+  <div class="filters fx">
     <label>Periode<select id="fPreset" onchange="preset()"><option value="gaji">Periode gaji ini (21-20)</option><option value="gajiLalu">Periode gaji lalu</option><option value="bln">Bulan ini</option><option value="lalu">Bulan lalu</option><option value="3bln">3 bulan terakhir</option><option value="thn">Tahun ini</option><option value="x">Kustom</option></select></label>
     <label>Dari<input type="date" id="fDari" onchange="$('fPreset').value='x'"></label>
     <label>Sampai<input type="date" id="fSampai" onchange="$('fPreset').value='x'"></label>
     <label>Departemen<select id="fDep" onchange="render()"><option value="">Semua</option></select></label>
     <label>Area<select id="fArea" onchange="render()"><option value="">Semua</option></select></label>
-    <label class="tog" style="align-self:flex-end;padding-bottom:9px"><input type="checkbox" id="fNon" onchange="isiFilter();render()">Termasuk non aktif</label><button class="btn sm" style="align-self:flex-end" onclick="muat()">Terapkan</button>
-    <span class="muted" id="info" style="margin-left:auto;align-self:flex-end"></span><span class="live off" id="live" style="align-self:flex-end" title="Data diperbarui otomatis"></span>
+    <label class="tog"><input type="checkbox" id="fNon" onchange="isiFilter();render()">Termasuk non aktif</label><button class="btn sm" onclick="muat()">Terapkan</button>
+    <span class="muted" id="info"></span><span class="live off" id="live" title="Data diperbarui otomatis"></span>
   </div>
 
   <div id="warnDb" class="warn hid"></div>
@@ -87,13 +123,14 @@
   <!-- RINGKASAN -->
   <div id="p-ring">
     <div class="stats" id="stats"></div>
-    <div class="box" style="margin-bottom:14px"><h3>Temuan otomatis<span class="cnt" id="cntIns"></span><span class="muted" style="font-weight:400;margin-left:10px">klik untuk melihat rincian</span></h3><ul class="ins" id="ins"></ul></div>
-    <div class="grid2">
-      <div class="box span"><h3 id="tTren">Tren status kehadiran</h3><div class="ch"><canvas id="cTren"></canvas></div></div>
-      <div class="box"><h3>Komposisi status</h3><div class="ch"><canvas id="cKomp"></canvas></div></div>
-      <div class="box"><h3>Pola per hari dalam seminggu</h3><div class="ch"><canvas id="cHari"></canvas></div></div>
-      <div class="box span"><h3>Per departemen: kehadiran vs keterlambatan (%)</h3><div class="ch"><canvas id="cDep"></canvas></div></div>
+    <div class="dg">
+      <div class="box g6"><h3 id="tTren">Tren status kehadiran</h3><div class="ch"><canvas id="cTren"></canvas></div></div>
+      <div class="box g3"><h3>Pola per hari dalam seminggu</h3><div class="ch"><canvas id="cHari"></canvas></div></div>
+      <div class="box g3"><h3>Komposisi status</h3><div class="ch"><canvas id="cKomp"></canvas></div></div>
+      <div class="box g6"><h3>Per departemen: kehadiran vs keterlambatan (%)</h3><div class="ch"><canvas id="cDep"></canvas></div></div>
+      <div class="box g6"><h3>Peringkat departemen<span class="cnt" id="cntRank"></span></h3><div class="tw rank" id="rankDep"></div></div>
     </div>
+    <div class="box" style="margin-bottom:0"><h3>Temuan otomatis<span class="cnt" id="cntIns"></span><span class="muted" style="font-weight:400;margin-left:10px">klik untuk melihat rincian</span></h3><ul class="ins" id="ins"></ul></div>
   </div>
 
   <!-- PER KARYAWAN -->
@@ -166,7 +203,7 @@ const isHadir = r => r.kode ? KODE_HADIR.includes(String(r.kode).trim().toUpperC
 const iso = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 const pct = (a, b) => b ? a / b * 100 : 0, f1 = n => (Math.round(n * 10) / 10).toLocaleString('id-ID');
 const toast = (m, e) => { const t = document.createElement('div'); t.className = 'toast' + (e ? ' e' : ''); t.textContent = m; document.body.appendChild(t); setTimeout(() => t.remove(), 5000); };
-let kar = [], abs = [], karMap = {}, tab = 'ring', sortK = 'alpha', sortD = -1, charts = {};
+let kar = [], abs = [], absPrev = [], prevKey = '', karMap = {}, tab = 'ring', sortK = 'alpha', sortD = -1, charts = {};
 
 async function fetchAll(mk) { let all = [], from = 0; for (;;) { const { data, error } = await mk().range(from, from + 999); if (error) throw error; all.push(...data); if (data.length < 1000) break; from += 1000; } return all; }
 
@@ -187,6 +224,15 @@ async function muat(diam) {
       karMap = Object.fromEntries(kar.map(k => [String(k.nik || '').toUpperCase(), k]));
     }
     abs = await fetchAll(() => supabaseClient.from('hr_absensi').select('*').gte('tanggal', $('fDari').value).lte('tanggal', $('fSampai').value).order('tanggal').order('nik'));
+    try {   // periode pembanding: rentang sama panjang tepat sebelum periode terpilih
+      const dr = $('fDari').value, sm = $('fSampai').value, key = dr + '|' + sm;
+      if (dr && sm && (!diam || key !== prevKey)) {
+        const d0 = new Date(dr + 'T00:00:00'), n = Math.round((new Date(sm + 'T00:00:00') - d0) / 864e5) + 1, pe = new Date(d0), ps = new Date(d0);
+        pe.setDate(pe.getDate() - 1); ps.setDate(ps.getDate() - n);
+        absPrev = await fetchAll(() => supabaseClient.from('hr_absensi').select('*').gte('tanggal', iso(ps)).lte('tanggal', iso(pe)).order('tanggal').order('nik'));
+        prevKey = key;
+      } else if (!dr || !sm) absPrev = [];
+    } catch (e) { console.error(e); absPrev = []; }
     isiFilter(); $('warnDb').classList.add('hid');
   } catch (e) {
     console.error(e); if (diam) return;   // refresh otomatis gagal: pertahankan data yang sudah tampil
@@ -223,6 +269,7 @@ function mulaiRealtime() {
 const infoKar = r => { const k = karMap[r.nik] || {}; return {nama:k.nama || r.nama, departemen:r.departemen || k.departemen || '(Belum terdaftar)', area:r.unit_kerja || k.area || ''}; };
 function isiFilter() { const f = (id, v) => { const cur = $(id).value, l = [...new Set(v.filter(Boolean))].sort(); $(id).innerHTML = '<option value="">Semua</option>' + l.map(x => `<option>${esc(x)}</option>`).join(''); $(id).value = l.includes(cur) ? cur : ''; }; const vis = abs.filter(tampil); f('fDep', vis.map(r => infoKar(r).departemen)); f('fArea', vis.map(r => infoKar(r).area)); }
 // karyawan yang berstatus non aktif di master disembunyikan (kecuali dicentang "Termasuk non aktif"); NIK yang tidak ada di master tetap tampil
+const saringPrev = () => { const d = $('fDep').value, a = $('fArea').value; return absPrev.filter(r => { const k = infoKar(r); return tampil(r) && (!d || k.departemen === d) && (!a || k.area === a); }); };
 const tampil = r => $('fNon').checked || !karMap[r.nik] || karMap[r.nik].status === 'Aktif';
 const saring = () => { const d = $('fDep').value, a = $('fArea').value; return abs.filter(r => { const k = infoKar(r); return tampil(r) && (!d || k.departemen === d) && (!a || k.area === a); }); };
 const KAT = {cuti:['Cuti Tahunan', 'Cuti Khusus'], jk:['Terlambat', 'Pulang Cepat']};
@@ -244,7 +291,7 @@ function chart(id, cfg) {
 }
 function renderRing() {
   const rows = saring(), s = hitung(rows);
-  if (!rows.length) { ['stats', 'ins'].forEach(i => $(i).innerHTML = ''); $('stats').innerHTML = `<div class="box" style="grid-column:1/-1"><div class="empty">Belum ada data absensi pada periode ini. Pilih periode lain atau <a href="#" style="color:var(--ac)" onclick="gantiTab('imp');return false">import file Excel absensi</a>.</div></div>`; Object.values(charts).forEach(c => c.destroy()); charts = {}; return; }
+  if (!rows.length) { ['stats', 'ins', 'rankDep'].forEach(i => $(i).innerHTML = ''); $('stats').innerHTML = `<div class="box" style="grid-column:1/-1"><div class="empty">Belum ada data absensi pada periode ini. Pilih periode lain atau <a href="#" style="color:var(--ac)" onclick="gantiTab('imp');return false">import file Excel absensi</a>.</div></div>`; Object.values(charts).forEach(c => c.destroy()); charts = {}; return; }
   const dpt = $('fDep').value, ar = $('fArea').value, scope = new Set(abs.filter(r => tampil(r) && (!dpt || infoKar(r).departemen === dpt) && (!ar || infoKar(r).area === ar)).map(r => r.nik));
   const aktif = kar.filter(k => k.status === 'Aktif' && ((!dpt && !ar) || scope.has(String(k.nik).toUpperCase())));
   const ada = new Set(rows.map(r => r.nik));
@@ -252,18 +299,24 @@ function renderRing() {
   $('stats').innerHTML = card('Tingkat kehadiran', f1(s.hPct) + '%', `${s.hadir} dari ${s.kerja} hari kerja tercatat (kode V, T, T1)`, '#4dd0c4') + card('Tingkat keterlambatan', f1(s.tPct) + '%', `${s.c.Terlambat} kali` + (s.avgT > 0 ? `, rata-rata ${Math.round(s.avgT)} menit` : ''), '#f0913f')
     + card('Ketidakhadiran', f1(s.aPct) + '%', `Sakit ${s.c.Sakit} · Izin ${s.c.Izin} · Alpha ${s.c.Alpha}`, '#e5708f') + card('Jam kerja kurang', (s.jkk.t + s.jkk.b) + ' hari', `Pulang cepat ${s.jkk.p} · Cuti khusus ${s.ct.k}${s.jkk.b ? ` · ${s.jkk.b} belum dikategorikan` : ''} · Lembur ${f1(s.lem)} jam`, '#7aa2f7')
     + card('Karyawan terpantau', ada.size, `dari ${aktif.length} karyawan aktif`, '#b693f5');
+  tambahDelta(s, hitung(saringPrev()), ada.size, new Set(saringPrev().map(r => r.nik)).size);
   // Tren
   const bulanan = (new Date($('fSampai').value) - new Date($('fDari').value)) / 864e5 > 62, kf = r => bulanan ? r.tanggal.slice(0, 7) : r.tanggal;
   const g = agg(rows, kf), ks = Object.keys(g).sort(), lbl = k => bulanan ? `${BLN[+k.slice(5) - 1]} ${k.slice(2, 4)}` : `${+k.slice(8)} ${BLN[+k.slice(5, 7) - 1]}`;
   $('tTren').textContent = 'Tren status kehadiran ' + (bulanan ? 'per bulan' : 'per hari');
   chart('cTren', {type:'bar', data:{labels:ks.map(lbl), datasets:ST.map(st => ({label:st, backgroundColor:WARNA[st], data:ks.map(k => g[k].filter(r => r.status === st).length)}))}, options:{scales:{x:{stacked:true}, y:{stacked:true}}}});
-  chart('cKomp', {type:'doughnut', data:{labels:ST, datasets:[{data:ST.map(x => s.c[x]), backgroundColor:ST.map(x => WARNA[x]), borderWidth:0}]}, options:{plugins:{legend:{position:'right'}}}});
+  chart('cKomp', {type:'doughnut', data:{labels:ST, datasets:[{data:ST.map(x => s.c[x]), backgroundColor:ST.map(x => WARNA[x]), borderWidth:0}]}, options:{plugins:{legend:{position:'bottom'}}}});
   // Hari
   const gh = agg(rows.filter(r => r.status !== 'Libur'), r => new Date(r.tanggal + 'T00:00:00').getDay()), hs = [1, 2, 3, 4, 5, 6, 0].filter(h => gh[h]), sh = h => hitung(gh[h]);
   chart('cHari', {type:'bar', data:{labels:hs.map(h => HARI[h]), datasets:[{label:'Ketidakhadiran %', backgroundColor:'#e5708f', data:hs.map(h => +sh(h).aPct.toFixed(1))}, {label:'Keterlambatan %', backgroundColor:'#f0913f', data:hs.map(h => +sh(h).tPct.toFixed(1))}]}});
   // Dept
   const gd = agg(rows, r => infoKar(r).departemen || '-'), ds = Object.keys(gd).sort((a, b) => hitung(gd[b]).tPct - hitung(gd[a]).tPct).slice(0, 12);
   chart('cDep', {type:'bar', data:{labels:ds, datasets:[{label:'Kehadiran %', backgroundColor:'#4dd0c4', data:ds.map(d => +hitung(gd[d]).hPct.toFixed(1))}, {label:'Keterlambatan %', backgroundColor:'#f0913f', data:ds.map(d => +hitung(gd[d]).tPct.toFixed(1))}]}, options:{scales:{y:{max:100}}}});
+  // Peringkat departemen
+  const rk = Object.keys(gd).map(d => ({d, ...hitung(gd[d])})).filter(x => x.kerja > 0).sort((x, y) => y.hPct - x.hPct);
+  $('cntRank').textContent = rk.length + ' departemen';
+  $('rankDep').innerHTML = '<table><thead><tr><th>#</th><th>Departemen</th><th>Kehadiran</th><th>Terlambat</th><th>Tidak hadir</th><th>Hari kerja</th></tr></thead><tbody>'
+    + rk.map((x, i) => `<tr><td class="no">${i + 1}</td><td><b>${esc(x.d)}</b></td><td class="n">${f1(x.hPct)}%<div class="mb"><i style="width:${Math.min(100, x.hPct)}%"></i></div></td><td class="n">${f1(x.tPct)}%</td><td class="n">${f1(x.aPct)}%</td><td class="n">${x.kerja}</td></tr>`).join('') + '</tbody></table>';
   // Temuan (tiap temuan bisa diklik untuk melihat rincian)
   const out = [], pk = Object.entries(agg(rows, r => r.nik)).map(([nik, l]) => ({nik, rs:l, ...hitung(l)}));
   const dv = ds.filter(d => hitung(gd[d]).kerja >= 20), top = dv.length > 1 && hitung(gd[dv[0]]);
@@ -295,6 +348,21 @@ function renderRing() {
   insDet = out.map(o => o[2]);
   $('ins').innerHTML = out.map(([t, w], i) => `<li class="${w ? 'w' : ''} klik" onclick="bukaIns(${i})" title="Klik untuk melihat rincian"><span class="ic">${w ? '!' : 'i'}</span><span class="t">${t}</span><span class="rinci">Lihat rincian ›</span></li>`).join('') || '<li>Tidak ada temuan khusus.</li>';
   $('cntIns').textContent = out.length ? out.length + ' temuan' : '';
+}
+// Pembanding "vs periode lalu" di kartu ringkasan
+function tambahDelta(s, sp, ada, adaP) {
+  const ada_ = sp.kerja > 0;
+  const M = [[s.hPct, sp.hPct, 1, 1], [s.tPct, sp.tPct, -1, 1], [s.aPct, sp.aPct, -1, 1], [s.jkk.t + s.jkk.b, sp.jkk.t + sp.jkk.b, -1, 0], [ada, adaP, 0, 0]];
+  document.querySelectorAll('#stats .stat').forEach((e, i) => {
+    const m = M[i]; if (!m) return; const [a, b, arah, des] = m; let h;
+    if (!ada_) h = '<span class="dl">Belum ada data periode sebelumnya</span>';
+    else {
+      const d = a - b, nol = Math.abs(d) < 0.05, cls = nol || !arah ? '' : (d * arah > 0 ? 'good' : 'bad');
+      const v = des ? f1(Math.abs(d)) + ' pt' : Math.abs(Math.round(d)), pb = des ? f1(b) + '%' : Math.round(b);
+      h = `<span class="dl ${cls}"><b>${nol ? '■ 0' : (d > 0 ? '▲ +' : '▼ -') + v}</b> vs periode lalu ${pb}</span>`;
+    }
+    e.insertAdjacentHTML('beforeend', h);
+  });
 }
 function renderKar() {
   if (tab !== 'kar') return; $('tA').textContent = BATAS_ALPHA; $('tT').textContent = BATAS_TELAT;
