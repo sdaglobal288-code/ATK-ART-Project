@@ -22,7 +22,7 @@ body{
 /* ---------- Panel kiri ---------- */
 .brand-side{
   position:relative; overflow:hidden; flex:0 0 auto;
-  width:min(440px,46vw); min-height:600px; border-radius:20px; color:#fff;
+  width:min(440px,46vw); height:610px; border-radius:20px; color:#fff;
   background:linear-gradient(170deg,var(--navy) 0%,var(--navy-2) 100%);
   box-shadow:0 24px 60px rgba(11,27,63,.28);
 }
@@ -41,9 +41,9 @@ body{
 .stripe-top{ top:-30px; right:34px; width:16px; height:150px; transform:rotate(38deg); border-radius:4px; opacity:.9; }
 .stripe-bottom{ bottom:-40px; left:-6px; width:150px; height:14px; transform:rotate(-38deg); border-radius:4px; opacity:.9; }
 
-.brand-content{ position:relative; z-index:2; padding:34px 32px 28px; height:100%; min-height:600px; display:flex; flex-direction:column; }
+.brand-content{ position:relative; z-index:2; padding:28px 32px 24px; height:100%; display:flex; flex-direction:column; }
 
-.brand-row{ display:flex; align-items:center; gap:14px; margin-bottom:34px; }
+.brand-row{ display:flex; align-items:center; gap:14px; margin-bottom:26px; }
 .brand-emblem{
   width:44px; height:44px; border-radius:50%; display:grid; place-items:center;
   font-weight:800; font-size:22px; color:var(--navy);
@@ -55,10 +55,10 @@ body{
 
 .brand-title{ font-size:31px; line-height:1.22; font-weight:800; letter-spacing:-.5px; }
 .brand-title em{ font-style:normal; color:var(--gold-text); }
-.brand-sub{ margin-top:14px; font-size:13.5px; line-height:1.55; color:rgba(255,255,255,.8); max-width:330px; }
-.brand-line{ width:84px; height:2px; background:var(--gold); margin:20px 0 22px; border-radius:2px; }
+.brand-sub{ margin-top:12px; font-size:13.5px; line-height:1.55; color:rgba(255,255,255,.8); max-width:330px; }
+.brand-line{ width:84px; height:2px; background:var(--gold); margin:16px 0 18px; border-radius:2px; }
 
-.brand-features{ list-style:none; display:flex; flex-direction:column; gap:13px; }
+.brand-features{ list-style:none; display:flex; flex-direction:column; gap:11px; }
 .brand-features li{ display:flex; align-items:center; gap:13px; }
 .brand-features b{ display:block; font-size:13.5px; font-weight:700; }
 .brand-features small{ display:block; font-size:11.5px; color:rgba(255,255,255,.72); margin-top:1px; }
@@ -76,7 +76,7 @@ body{
 
 /* ---------- Card kanan ---------- */
 .login-card{
-  flex:0 0 auto; width:min(400px,100%); min-height:600px; display:flex; flex-direction:column; background:#fff; border-radius:20px;
+  flex:0 0 auto; width:min(400px,100%); height:610px; display:flex; flex-direction:column; background:#fff; border-radius:20px;
   box-shadow:0 24px 60px rgba(30,50,100,.14); overflow:hidden;
 }
 .card-header{ text-align:center; padding:40px 32px 6px; }
@@ -133,10 +133,10 @@ body{
 /* ---------- Responsif ---------- */
 @media (max-width:900px){
   .login-wrapper{ flex-direction:column; padding:20px 16px; }
-  .brand-side{ width:min(440px,100%); min-height:0; }
-  .login-card{ min-height:0; }
+  .brand-side{ width:min(440px,100%); height:auto; }
+  .login-card{ height:auto; }
   html,body{ overflow:auto; }
-  .brand-content{ min-height:0; padding:26px 24px; }
+  .brand-content{ height:auto; padding:26px 24px; }
   .brand-features,.brand-line,.brand-secure{ display:none; }
   .brand-title{ font-size:24px; }
   .brand-row{ margin-bottom:22px; }
