@@ -308,3 +308,6 @@ html.lt .mst tr.grp td{ color:#1d3557; }
 html.lt .mst .btn-edit{ background:#fff; color:#1d3557!important; border:1px solid #c5d1e3; }
 html.lt .mst .btn-edit:hover{ background:#1d3557; color:#fff!important; border-color:#1d3557; }
 html.lt .dsb .panel-badge{ background:#e8eef7; color:#1d3557; }
+
+/* lonceng pengingat (js/modul-popup.js) */
+html.lt #mpBell{ background:#fff; color:#0f1b2d; border-color:rgba(100,116,139,.35); box-shadow:0 6px 18px rgba(15,27,45,.2); }
