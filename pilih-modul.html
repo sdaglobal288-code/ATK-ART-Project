@@ -4,368 +4,176 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Pilih Modul | Sistem Internal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase/config.js"></script>
 <style>
   :root{
-    --bg: #241a12;
-    --panel: #3a2b1e;
-    --panel-hover: #493723;
-    --border: #4f3d29;
-    --text: #f2e9dc;
-    --text-muted: #b6a48c;
-    --gold: #d4a24c;
-    --gold-soft: rgba(212,162,76,0.14);
-    --teal: #4dd0c4;
-    --orange: #e8873a;
-    --pink: #e06b8b;
-    --danger: #ef5675;
-    --danger-soft: rgba(239,84,117,0.14);
+    --bg:#241a12; --panel:#3a2b1e; --panel-2:#302213; --border:#4f3d29; --text:#f2e9dc; --muted:#b6a48c;
+    --sb:#17110c; --sb-text:#d8c9b3; --gold:#e0a526; --shadow:0 8px 24px rgba(0,0,0,.35);
+  }
+  html.lt{
+    --bg:#eef1f5; --panel:#fff; --panel-2:#f6f8fb; --border:#dfe3e8; --text:#1f2937; --muted:#64748b;
+    --sb:#0f1b2d; --sb-text:#cdd8e8; --shadow:0 1px 2px rgba(15,27,45,.04),0 8px 22px rgba(15,27,45,.07);
   }
   *{ box-sizing:border-box; margin:0; padding:0; }
-  body{
-    min-height:100vh;
-    background:
-      radial-gradient(circle at 15% 10%, rgba(212,162,76,0.06), transparent 40%),
-      radial-gradient(circle at 85% 90%, rgba(77,208,196,0.05), transparent 40%),
-      var(--bg);
-    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-    color: var(--text);
-    display:flex;
-    flex-direction:column;
-    align-items:center;
-    padding: 48px 24px;
-  }
-  .brand{
-    display:flex;
-    align-items:center;
-    gap:12px;
-    margin-bottom: 8px;
-  }
-  .brand-mark{
-    width:40px; height:40px;
-    border-radius:10px;
-    background: linear-gradient(135deg, var(--gold), var(--orange));
-    display:flex; align-items:center; justify-content:center;
-    font-weight:700; color:#241a12; font-size:18px;
-  }
-  .brand-name{
-    font-size:15px;
-    letter-spacing:2px;
-    color: var(--text-muted);
-    text-transform:uppercase;
-  }
-  h1{
-    font-size: 28px;
-    font-weight:600;
-    margin-top: 20px;
-    text-align:center;
-  }
-  .subtitle{
-    color: var(--text-muted);
-    margin-top:8px;
-    text-align:center;
-    font-size:14px;
-  }
-  .topbar-actions{
-    position:absolute;
-    top:28px; right:32px;
-    display:flex;
-    align-items:center;
-    gap:10px;
-  }
-  .date-pill{
-    background: var(--panel);
-    border:1px solid var(--border);
-    padding:8px 16px;
-    border-radius: 20px;
-    font-size:12px;
-    color: var(--text-muted);
-  }
-  .btn-logout-pill{
-    display:flex;
-    align-items:center;
-    gap:6px;
-    background: var(--danger-soft);
-    border:1px solid rgba(239,84,117,0.3);
-    color: var(--danger);
-    padding:8px 16px;
-    border-radius: 20px;
-    font-size:12px;
-    font-weight:600;
-    font-family:inherit;
-    cursor:pointer;
-    transition: background .15s ease, border-color .15s ease;
-  }
-  .btn-logout-pill:hover{
-    background: rgba(239,84,117,0.24);
-    border-color: var(--danger);
-  }
+  body{ font-family:'Inter',system-ui,sans-serif; background:var(--bg); color:var(--text); min-height:100vh; }
+  a{ color:inherit; text-decoration:none; }
 
-  /* ===========================
-     MENU MASTER KARYAWAN (ikon hamburang, pojok kiri atas)
-  =========================== */
-  .menu-master-wrapper{
-    position:absolute;
-    top:28px; left:32px;
-  }
-  .btn-hamburger{
-    width:40px; height:40px;
-    border-radius:12px;
-    background: var(--panel);
-    border:1px solid var(--border);
-    color: var(--text);
-    font-size:16px;
-    cursor:pointer;
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    transition: background .15s ease, border-color .15s ease;
-  }
-  .btn-hamburger:hover{
-    background: var(--panel-hover);
-    border-color: var(--gold);
-  }
-  .menu-master-dropdown{
-    display:none;
-    position:absolute;
-    top:calc(100% + 10px);
-    left:0;
-    width:250px;
-    background: var(--panel);
-    border:1px solid var(--border);
-    border-radius:14px;
-    box-shadow: 0 16px 40px rgba(0,0,0,.45);
-    padding:10px;
-    z-index:200;
-  }
-  .menu-master-dropdown.show{
-    display:block;
-  }
-  .menu-master-head{
-    font-size:11px;
-    font-weight:700;
-    color: var(--text-muted);
-    text-transform:uppercase;
-    letter-spacing:.08em;
-    padding:6px 10px 10px;
-  }
-  .menu-master-dropdown a{
-    display:flex;
-    align-items:center;
-    gap:10px;
-    text-decoration:none;
-    color: var(--text);
-    font-size:13.5px;
-    padding:10px 10px;
-    border-radius:10px;
-    transition: background .15s ease;
-  }
-  .menu-master-dropdown a:hover{
-    background: var(--panel-hover);
-  }
-  .grid{
-    display:grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 20px;
-    margin-top: 44px;
-    width:100%;
-    max-width: 1180px;
-  }
-  @media (max-width: 1100px){
-    .grid{ grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 720px; }
-  }
-  @media (max-width: 640px){
-    .grid{ grid-template-columns: 1fr; max-width: 400px; }
-    .topbar-actions{
-      position:static;
-      margin-bottom: 20px;
-      justify-content:center;
-    }
-    .menu-master-wrapper{
-      position:static;
-      margin-bottom: 16px;
-    }
-    body{ padding-top:24px; }
-  }
-  h1{ font-size:30px; font-weight:700; letter-spacing:-.01em; }
-  .subtitle{ font-size:14.5px; }
-  .card{
-    position:relative;
-    background: linear-gradient(180deg, rgba(255,255,255,0.025), rgba(255,255,255,0)), var(--panel);
-    border: 1px solid var(--border);
-    border-radius: 16px;
-    padding: 26px 22px 22px;
-    min-height: 250px;
-    cursor:pointer;
-    text-decoration:none;
-    color: inherit;
-    display:flex;
-    flex-direction:column;
-    gap: 18px;
-    transition: transform .2s ease, background .2s ease, border-color .2s ease, box-shadow .2s ease;
-    overflow:hidden;
-  }
-  .card::before{
-    content:"";
-    position:absolute;
-    left:0; right:0; top:0;
-    height:3px;
-    background: var(--accent, var(--gold));
-    opacity:.85;
-  }
-  .card::after{
-    content:"";
-    position:absolute;
-    top:0; right:0;
-    width:140px; height:140px;
-    background: radial-gradient(circle, var(--accent, var(--gold)) 0%, transparent 70%);
-    opacity:0.10;
-    transform: translate(35%,-35%);
-    pointer-events:none;
-  }
-  .card:hover{
-    transform: translateY(-5px);
-    background: linear-gradient(180deg, rgba(255,255,255,0.04), rgba(255,255,255,0)), var(--panel-hover);
-    border-color: var(--accent, var(--gold));
-    box-shadow: 0 18px 40px rgba(0,0,0,.4);
-  }
-  .card:focus-visible{ outline:2px solid var(--accent, var(--gold)); outline-offset:3px; }
-  .icon-box{
-    width:52px; height:52px;
-    border-radius:13px;
-    display:flex; align-items:center; justify-content:center;
-    background: var(--accent-soft, var(--gold-soft));
-    border: 1px solid color-mix(in srgb, var(--accent, var(--gold)) 35%, transparent);
-    font-size:24px;
-  }
-  .tag{
-    position:absolute;
-    top:22px; right:20px;
-    font-size:10px;
-    font-weight:700;
-    letter-spacing:.08em;
-    text-transform:uppercase;
-    color: var(--text-muted);
-    border:1px solid var(--border);
-    border-radius:20px;
-    padding:3px 9px;
-  }
-  .card h2{
-    font-size:17.5px;
-    font-weight:650;
-    line-height:1.3;
-    margin-bottom:8px;
-  }
-  .card p{
-    font-size:13px;
-    color: var(--text-muted);
-    line-height:1.55;
-  }
-  .card .go{
-    margin-top:auto;
-    padding-top:16px;
-    border-top:1px solid var(--border);
-    font-size:12.5px;
-    color: var(--accent, var(--gold));
-    display:flex;
-    align-items:center;
-    justify-content:space-between;
-    font-weight:600;
-  }
-  .card .go .arr{
-    display:inline-grid; place-items:center;
-    width:26px; height:26px;
-    border-radius:50%;
-    background: var(--accent-soft, var(--gold-soft));
-    transition: transform .2s ease;
-  }
-  .card:hover .go .arr{ transform: translateX(4px); }
-  /* ===== Notifikasi pada kartu modul ===== */
-  .icon-box{ position:relative; }
-  .notif-badge{
-    position:absolute; top:-8px; right:-8px;
-    min-width:22px; height:22px; padding:0 6px;
-    border-radius:11px;
-    background: var(--danger); color:#fff;
-    font-size:12px; font-weight:700;
-    display:flex; align-items:center; justify-content:center;
-    border:2px solid var(--panel);
-    animation: badgePulse 1.8s ease-in-out infinite;
-  }
+  /* ===== SIDEBAR ===== */
+  .sb{ position:fixed; inset:0 auto 0 0; width:240px; background:linear-gradient(180deg,var(--sb),#13243b); color:var(--sb-text); display:flex; flex-direction:column; z-index:100; overflow-y:auto; box-shadow:2px 0 18px rgba(15,27,45,.18); }
+  html:not(.lt) .sb{ background:var(--sb); border-right:1px solid var(--border); box-shadow:none; }
+  .sb-logo{ padding:22px 22px 18px; border-bottom:1px solid rgba(255,255,255,.1); }
+  .sb-logo img{ display:block; width:150px; height:auto; filter:brightness(0) invert(1); }
+  .sb-logo small{ display:block; margin-top:8px; font-size:11px; letter-spacing:.14em; text-transform:uppercase; color:#8da2c0; }
+  .nav{ padding:14px 12px; flex:1; }
+  .nav a.it,.nav button.it{ width:100%; display:flex; align-items:center; gap:11px; padding:11px 12px; border:0; border-radius:10px; background:none; color:inherit; font:500 13.5px 'Inter',sans-serif; cursor:pointer; text-align:left; margin-bottom:3px; }
+  .nav .it:hover{ background:rgba(255,255,255,.08); color:#fff; }
+  .nav .it.on{ background:linear-gradient(135deg,#f0b73a,#e0a526); color:#1a2433; font-weight:700; box-shadow:0 4px 14px rgba(224,165,38,.3); }
+  .nav .ic{ width:22px; text-align:center; font-size:16px; }
+  .nav .car{ margin-left:auto; font-size:11px; opacity:.7; transition:transform .15s; }
+  .grp.open>.it .car{ transform:rotate(180deg); }
+  .sbm{ display:none; padding:2px 0 8px 33px; }
+  .grp.open>.sbm{ display:block; }
+  .sbm a{ display:block; padding:7px 10px; font-size:13px; border-radius:8px; color:#aebdd3; }
+  .sbm a:hover{ background:rgba(255,255,255,.08); color:#fff; }
+  .sb-foot{ padding:16px 22px 20px; font-size:11.5px; line-height:1.6; color:#7f93b0; border-top:1px solid rgba(255,255,255,.08); }
+
+  /* ===== MAIN ===== */
+  .main{ margin-left:240px; min-height:100vh; display:flex; flex-direction:column; }
+  .tbar{ display:flex; align-items:center; gap:14px; padding:14px 30px; background:var(--panel); border-bottom:1px solid var(--border); position:sticky; top:0; z-index:60; }
+  .burger{ display:none; border:1px solid var(--border); background:var(--panel-2); color:var(--text); width:38px; height:38px; border-radius:10px; font-size:18px; cursor:pointer; }
+  .search{ flex:1; max-width:560px; position:relative; }
+  .search input{ width:100%; padding:11px 16px 11px 42px; border-radius:12px; border:1px solid var(--border); background:var(--panel-2); color:var(--text); font:14px 'Inter',sans-serif; }
+  .search input:focus{ outline:none; border-color:var(--gold); box-shadow:0 0 0 3px rgba(224,165,38,.2); }
+  .search i{ position:absolute; left:15px; top:50%; transform:translateY(-50%); font-style:normal; opacity:.6; }
+  .tsp{ flex:1; }
+  .pill{ font-size:12.5px; color:var(--muted); background:var(--panel-2); border:1px solid var(--border); padding:8px 14px; border-radius:10px; white-space:nowrap; }
+  .bellw{ position:relative; }
+  .bell{ position:relative; width:42px; height:42px; border-radius:12px; border:1px solid var(--border); background:var(--panel-2); color:var(--text); font-size:18px; cursor:pointer; }
+  .bell b{ position:absolute; top:-6px; right:-6px; min-width:20px; height:20px; padding:0 5px; border-radius:10px; background:#e0446a; color:#fff; font-size:11px; display:grid; place-items:center; }
+  .bell b[hidden]{ display:none; }
+  .drop{ position:absolute; right:0; top:50px; width:330px; max-height:70vh; overflow:auto; background:var(--panel); border:1px solid var(--border); border-radius:14px; box-shadow:0 18px 44px rgba(15,27,45,.22); display:none; z-index:80; }
+  .drop.show{ display:block; }
+  .drop h4{ padding:14px 16px 8px; font-size:13px; }
+  .drop a{ display:block; padding:11px 16px; border-top:1px solid var(--border); font-size:13px; }
+  .drop a:hover{ background:rgba(224,165,38,.1); }
+  .drop a small{ display:block; color:var(--muted); font-size:12px; margin-top:3px; }
+  .drop .kosong{ padding:18px 16px 20px; color:var(--muted); font-size:13px; }
+  .user{ position:relative; }
+  .ubtn{ display:flex; align-items:center; gap:10px; border:0; background:none; color:var(--text); cursor:pointer; font:600 14px 'Inter',sans-serif; }
+  .av{ width:40px; height:40px; border-radius:50%; background:linear-gradient(135deg,#1d3557,#0f1b2d); color:#f0b73a; display:grid; place-items:center; font-weight:800; }
+  .udrop{ width:230px; }
+  .udrop .inf{ padding:14px 16px; font-size:13px; }
+  .udrop .inf small{ display:block; color:var(--muted); margin-top:3px; }
+  .udrop button{ width:100%; text-align:left; padding:11px 16px; border:0; border-top:1px solid var(--border); background:none; color:#d93a5a; font:600 13px 'Inter',sans-serif; cursor:pointer; }
+  .udrop button:hover{ background:rgba(217,58,90,.08); }
+
+  .wrap{ padding:26px 30px 40px; max-width:1400px; width:100%; }
+  .hero{ position:relative; overflow:hidden; border-radius:18px; padding:34px 38px; min-height:190px; background:linear-gradient(135deg,#0f1b2d,#1d3557); color:#fff; box-shadow:var(--shadow); }
+  .hero h1{ color:#fff!important; font-size:30px; font-weight:800; letter-spacing:-.02em; }
+  .hero p{ margin-top:10px; max-width:460px; color:#b7c4d8; font-size:15px; line-height:1.6; }
+  .hero .bar{ width:56px; height:4px; border-radius:2px; background:#f0b73a; margin-top:18px; }
+  .hero img.foto{ position:absolute; right:0; top:0; height:100%; width:52%; object-fit:cover; -webkit-mask-image:linear-gradient(90deg,transparent,#000 45%); mask-image:linear-gradient(90deg,transparent,#000 45%); opacity:.9; }
+
+  .stats{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:18px; margin-top:20px; }
+  .stat{ display:flex; align-items:center; gap:16px; padding:18px 20px; background:var(--panel); border:1px solid var(--border); border-radius:16px; box-shadow:var(--shadow); }
+  .stat .si{ width:56px; height:56px; border-radius:14px; display:grid; place-items:center; font-size:26px; background:rgba(224,165,38,.16); }
+  .stat.b .si{ background:rgba(59,111,216,.14); } .stat.g .si{ background:rgba(15,157,143,.14); }
+  .stat .n{ font-size:28px; font-weight:800; line-height:1; }
+  .stat .l{ margin-top:6px; font-size:13px; color:var(--muted); }
+
+  .sec{ display:flex; align-items:center; justify-content:space-between; margin:30px 0 14px; }
+  .sec h2{ font-size:19px; font-weight:800; padding-left:12px; border-left:4px solid var(--gold); }
+  .sec span{ font-size:13px; color:var(--muted); }
+  .grid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); gap:18px; }
+  .card{ position:relative; display:flex; flex-direction:column; gap:14px; padding:22px; background:var(--panel); border:1px solid var(--border); border-top:3px solid var(--accent,#e0a526); border-radius:16px; box-shadow:var(--shadow); transition:transform .15s,box-shadow .15s,border-color .15s; }
+  .card:hover{ transform:translateY(-3px); box-shadow:0 14px 30px rgba(15,27,45,.14); }
+  .card .tag{ position:absolute; top:16px; right:16px; font-size:10.5px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; padding:4px 10px; border-radius:999px; background:var(--accent-soft,rgba(224,165,38,.14)); color:var(--text); border:0; }
+  .icon-box{ position:relative; width:52px; height:52px; border-radius:14px; display:grid; place-items:center; font-size:26px; background:var(--accent-soft); }
+  .card h2{ font-size:17px; font-weight:800; }
+  .card p{ margin-top:6px; font-size:13px; line-height:1.55; color:var(--muted); }
+  .notif-badge{ position:absolute; top:-7px; right:-7px; min-width:21px; height:21px; padding:0 6px; border-radius:11px; background:#e0446a; color:#fff; font-size:11px; font-weight:700; display:grid; place-items:center; }
   .notif-badge[hidden]{ display:none; }
-  @keyframes badgePulse{
-    0%,100%{ box-shadow:0 0 0 0 rgba(239,84,117,.5); }
-    50%{ box-shadow:0 0 0 7px rgba(239,84,117,0); }
-  }
-  .notif-line{
-    display:none;
-    font-size:12px; font-weight:600;
-    color: var(--orange);
-    background: rgba(232,135,58,.12);
-    border:1px solid rgba(232,135,58,.35);
-    border-radius:9px;
-    padding:7px 10px;
-    line-height:1.4;
-  }
+  .notif-line{ display:none; font-size:12px; font-weight:600; color:#c25e10; background:rgba(224,118,31,.12); border:1px solid rgba(224,118,31,.3); border-radius:9px; padding:8px 11px; line-height:1.45; }
   .card.has-notif .notif-line{ display:block; }
-  .card.has-notif{ border-color: rgba(232,135,58,.5); }
-  .footer-note{
-    margin-top:56px;
-    font-size:12px;
-    color: var(--text-muted);
-    text-align:center;
-  }
+  .go{ margin-top:auto; display:flex; align-items:center; justify-content:space-between; padding-top:12px; border-top:1px solid var(--border); font-size:13px; font-weight:700; color:var(--accent); }
+  .go .arr{ width:28px; height:28px; border-radius:50%; display:grid; place-items:center; background:var(--accent-soft); }
+  .nores{ margin-top:20px; text-align:center; color:var(--muted); font-size:14px; }
+  .info{ display:flex; align-items:center; gap:16px; margin-top:28px; padding:18px 22px; background:var(--panel); border:1px solid var(--border); border-radius:16px; box-shadow:var(--shadow); }
+  .info[hidden]{ display:none; }
+  .info .ii{ width:48px; height:48px; border-radius:12px; display:grid; place-items:center; background:rgba(59,111,216,.14); font-size:22px; }
+  .info b{ display:block; font-size:15px; } .info span{ font-size:13px; color:var(--muted); }
+  .info a{ margin-left:auto; padding:9px 16px; border-radius:999px; background:rgba(59,111,216,.12); color:#3b6fd8; font-weight:700; font-size:13px; white-space:nowrap; }
+  .info a[hidden]{ display:none; }
+  .foot{ margin-top:34px; text-align:center; font-size:12.5px; color:var(--muted); }
 
-  .search-wrap{ width:100%; max-width:1180px; margin-top:30px; }
-  .search-wrap input{ width:100%; max-width:360px; padding:11px 16px; border-radius:12px; border:1px solid rgba(128,128,128,.35); background:transparent; color:inherit; font:inherit; font-size:14px; }
-  .groups{ width:100%; max-width:1180px; }
-  .grp{ margin-top:30px; }
-  .grp-head{ display:flex; align-items:baseline; gap:12px; padding-bottom:10px; border-bottom:1px solid rgba(128,128,128,.25); }
-  .grp-head h3{ font-size:15px; font-weight:700; letter-spacing:.01em; margin:0; }
-  .grp-head span{ font-size:12.5px; opacity:.65; }
-  .grp .grid{ margin-top:18px; }
-  .no-result{ margin-top:30px; text-align:center; opacity:.7; font-size:14px; }
+  @media (max-width:1000px){
+    .sb{ transform:translateX(-100%); transition:transform .2s; } .sb.open{ transform:none; }
+    .main{ margin-left:0; } .burger{ display:block; } .tbar{ padding:12px 16px; } .wrap{ padding:18px 16px 32px; }
+    .stats{ grid-template-columns:1fr; } .pill,.tsp,#uname{ display:none; } .search{ max-width:none; } .hero{ padding:26px 22px; } .hero h1{ font-size:24px; } .hero img.foto{ opacity:.35; width:70%; }
+  }
 </style>
-<script src="js/modul-polish.js"></script>
-<link rel="stylesheet" href="css/modul-polish.css">
 <style>:root{--pol-ac:#d4a24c}</style>
+<link rel="stylesheet" href="css/modul-polish.css">
+<script src="js/modul-polish.js"></script>
 </head>
 <body>
 
-  <div class="menu-master-wrapper" id="menuMasterWrapper">
-    <button class="btn-hamburger" id="btnHamburger" title="Master Karyawan" type="button">☰</button>
-    <div class="menu-master-dropdown" id="menuMasterDropdown">
-      <div class="menu-master-head">Master Karyawan</div>
-      <a href="master-karyawan.html">👥 Master Karyawan</a>
-      <a href="master-departemen.html">🏢 Master Departemen</a>
-      <a href="master-area.html">📍 Master Area</a>
-      <a href="master-jabatan.html">💼 Master Jabatan</a>
-      <a href="master-level-jabatan.html">🏢 Master Level Jabatan</a>
-      <a href="master-bagian.html">🧩 Master Bagian</a>
-      <a href="master-kompetensi.html">🎯 Master Kompetensi</a>
-      <a href="master-sasaran-mutu.html">📊 Master Sasaran Mutu</a>
-      <a href="master-area-ruangan.html">🏢 Master Area / Ruangan</a>
+<aside class="sb" id="sb">
+  <div class="sb-logo"><img src="images/logo-sda-global.png" alt="SDA Global"><small>Internal System</small></div>
+  <nav class="nav">
+    <a class="it on" href="pilih-modul.html"><span class="ic">🏠</span>Dashboard</a>
+    <div class="grp"><button class="it" type="button"><span class="ic">📦</span>Operasional<span class="car">▼</span></button>
+      <div class="sbm"><a href="dashboard.html">ATK &amp; ART</a><a href="kendaraan.html">Kendaraan</a></div></div>
+    <div class="grp"><button class="it" type="button"><span class="ic">👥</span>SDM<span class="car">▼</span></button>
+      <div class="sbm"><a href="penilaian.html">Penilaian Tahunan</a><a href="kontrak.html">IM Perpanjangan Kontrak</a><a href="seragam.html">Seragam</a><a href="hr-analitik.html">Analitik HR</a></div></div>
+    <div class="grp"><button class="it" type="button"><span class="ic">🗂️</span>Mutu &amp; Dokumen<span class="car">▼</span></button>
+      <div class="sbm"><a href="form-iso.html">Formulir ISO</a></div></div>
+    <div class="grp"><button class="it" type="button"><span class="ic">🧾</span>Data Master<span class="car">▼</span></button>
+      <div class="sbm">
+        <a href="master-karyawan.html">Master Karyawan</a><a href="master-departemen.html">Master Departemen</a><a href="master-area.html">Master Area</a>
+        <a href="master-jabatan.html">Master Jabatan</a><a href="master-level-jabatan.html">Master Level Jabatan</a><a href="master-bagian.html">Master Bagian</a>
+        <a href="master-kompetensi.html">Master Kompetensi</a><a href="master-sasaran-mutu.html">Master Sasaran Mutu</a><a href="master-area-ruangan.html">Master Area / Ruangan</a>
+      </div></div>
+    <a class="it" href="pengaturan-tema.html"><span class="ic">⚙️</span>Pengaturan</a>
+  </nav>
+  <div class="sb-foot">SDA Global<br>Internal Management System</div>
+</aside>
+
+<div class="main">
+  <header class="tbar">
+    <button class="burger" id="burger" type="button" aria-label="Menu">☰</button>
+    <div class="search"><i>🔍</i><input id="cari" type="search" placeholder="Cari modul atau fitur…  (Ctrl + K)" autocomplete="off"></div>
+    <div class="tsp"></div>
+    <div class="pill" id="datePill">—</div>
+    <div class="bellw">
+      <button class="bell" id="bell" type="button" title="Pengingat">🔔<b id="bellN" hidden></b></button>
+      <div class="drop" id="bellDrop"><h4>Pengingat</h4><div id="bellList"><div class="kosong">Tidak ada pengingat.</div></div></div>
     </div>
-  </div>
+    <div class="user">
+      <button class="ubtn" id="ubtn" type="button"><span class="av" id="av">A</span><span id="uname">Admin</span> ▾</button>
+      <div class="drop udrop" id="udrop"><div class="inf"><b id="unama">Admin</b><small id="ugudang"></small></div><button type="button" onclick="logout()">🚪 Keluar</button></div>
+    </div>
+  </header>
 
-  <div class="topbar-actions">
-    <div class="date-pill" id="datePill">—</div>
-    <button class="btn-logout-pill" onclick="logout()" type="button">🚪 Logout</button>
-  </div>
+  <main class="wrap">
+    <section class="hero">
+      <img class="foto" src="images/gedung.jpg" alt="" onerror="this.remove()">
+      <h1>Selamat Datang, <span id="namaUser">Admin</span></h1>
+      <p>Kelola aktivitas dan operasional perusahaan melalui satu sistem terintegrasi.</p>
+      <div class="bar"></div>
+    </section>
 
-  <div class="brand">
-    <div class="brand-mark">S</div>
-    <div class="brand-name">Sistem Internal Perusahaan</div>
-  </div>
+    <section class="stats">
+      <div class="stat"><div class="si">🧩</div><div><div class="n" id="stTotal">7</div><div class="l">Total Modul</div></div></div>
+      <div class="stat b"><div class="si">⏳</div><div><div class="n" id="stPending">0</div><div class="l">Pengingat Aktif</div></div></div>
+      <div class="stat g"><div class="si">📌</div><div><div class="n" id="stMod">0</div><div class="l">Modul Perlu Perhatian</div></div></div>
+    </section>
 
-  <h1>Pilih Modul yang Ingin Dibuka</h1>
-  <p class="subtitle">Selamat datang kembali, <span id="namaUser">Admin</span>. Silakan pilih salah satu modul di bawah ini.</p>
-
-  <div class="search-wrap"><input type="search" id="cariModul" placeholder="🔍 Cari modul…" autocomplete="off"></div>
-<div class="groups">
-<section class="grp"><div class="grp-head"><h3>Operasional</h3><span>Stok, permintaan barang, dan armada</span></div>
-<div class="grid">
+    <div class="sec"><h2>Modul Sistem</h2><span id="cnt"></span></div>
+    <div class="grid" id="grid">
 <a class="card" data-modul="atk" href="dashboard.html" style="--accent:#e8873a; --accent-soft: rgba(232,135,58,0.14);">
       <span class="tag">Inventaris</span>
       <div class="icon-box">📦<span class="notif-badge" hidden></span></div>
@@ -386,9 +194,6 @@
       <div class="notif-line"></div>
       <div class="go"><span>Buka modul</span><span class="arr">→</span></div>
     </a>
-</div></section>
-<section class="grp"><div class="grp-head"><h3>SDM</h3><span>Penilaian, kontrak, seragam, dan analitik karyawan</span></div>
-<div class="grid">
 <a class="card" data-modul="penilaian" href="penilaian.html" style="--accent:#4dd0c4; --accent-soft: rgba(77,208,196,0.14);">
       <span class="tag">HR</span>
       <div class="icon-box">📝<span class="notif-badge" hidden></span></div>
@@ -429,9 +234,6 @@
       <div class="notif-line"></div>
       <div class="go"><span>Buka modul</span><span class="arr">→</span></div>
     </a>
-</div></section>
-<section class="grp"><div class="grp-head"><h3>Mutu &amp; Dokumen</h3><span>Formulir ISO dan arsip rekaman</span></div>
-<div class="grid">
 <a class="card" data-modul="iso" href="form-iso.html" style="--accent:#d4a24c; --accent-soft: rgba(212,162,76,0.14);">
       <span class="tag">Audit</span>
       <div class="icon-box">🗂️<span class="notif-badge" hidden></span></div>
@@ -442,27 +244,62 @@
       <div class="notif-line"></div>
       <div class="go"><span>Buka modul</span><span class="arr">→</span></div>
     </a>
-</div></section>
-<p class="no-result" id="noResult" hidden>Tidak ada modul yang cocok.</p>
+    </div>
+    <p class="nores" id="noRes" hidden>Tidak ada modul yang cocok.</p>
+
+    <div class="info" id="info" hidden>
+      <div class="ii">📢</div><div><b>Informasi Penting</b><span id="infoTeks"></span></div>
+      <a id="infoLink" href="#" hidden>Lihat Detail</a>
+    </div>
+    <div class="foot">Data karyawan bersumber dari database yang sama untuk semua modul.</div>
+  </main>
 </div>
 
-  <div class="footer-note">Data karyawan bersumber dari database yang sama untuk semua modul.</div>
-
 <script>
+  // ===== info umum =====
   const el = document.getElementById('datePill');
-  const now = new Date();
-  const opts = { weekday:'long', day:'numeric', month:'long', year:'numeric' };
-  el.textContent = now.toLocaleDateString('id-ID', opts);
+  el.textContent = new Date().toLocaleDateString('id-ID', { weekday:'long', day:'numeric', month:'long', year:'numeric' });
+  let USER = null;
+  try { USER = JSON.parse(sessionStorage.getItem('user') || 'null'); } catch (e) {}
+  const nm = (USER && (USER.nama || USER.username)) || 'Admin';
+  document.getElementById('namaUser').textContent = nm;
+  document.getElementById('uname').textContent = nm.split(' ')[0];
+  document.getElementById('unama').textContent = nm;
+  document.getElementById('ugudang').textContent = (USER && USER.gudang) ? 'Gudang: ' + USER.gudang : '';
+  document.getElementById('av').textContent = nm.trim().charAt(0).toUpperCase();
+  document.getElementById('stTotal').textContent = document.querySelectorAll('.card[data-modul]').length;
 
-  try {
-    const u = JSON.parse(sessionStorage.getItem('user') || 'null');
-    const n = u && (u.nama || u.username);
-    if (n) document.getElementById('namaUser').textContent = n;
-  } catch (e) {}
+  // ===== INFORMASI PENTING (isi teks untuk menampilkan; kosongkan untuk menyembunyikan) =====
+  const INFO_PENTING = { teks: '', tautan: '', aksi: 'Lihat Detail' };
+  if (INFO_PENTING.teks) {
+    const i = document.getElementById('info'); i.hidden = false;
+    document.getElementById('infoTeks').textContent = INFO_PENTING.teks;
+    if (INFO_PENTING.tautan) { const a = document.getElementById('infoLink'); a.href = INFO_PENTING.tautan; a.textContent = INFO_PENTING.aksi; a.hidden = false; }
+  }
 
+  // ===== sidebar =====
+  document.querySelectorAll('.nav .grp>.it').forEach(b => b.addEventListener('click', () => b.parentElement.classList.toggle('open')));
+  document.getElementById('burger').onclick = () => document.getElementById('sb').classList.toggle('open');
+
+  // ===== pencarian modul =====
+  const cari = document.getElementById('cari');
+  function saring() {
+    const t = cari.value.trim().toLowerCase(); let n = 0;
+    document.querySelectorAll('#grid .card').forEach(c => { const ok = !t || c.textContent.toLowerCase().includes(t); c.style.display = ok ? '' : 'none'; if (ok) n++; });
+    document.getElementById('noRes').hidden = !!n;
+  }
+  cari.addEventListener('input', saring);
+  document.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); cari.focus(); cari.select(); } });
+
+  // ===== dropdown lonceng & akun =====
+  const bellDrop = document.getElementById('bellDrop'), udrop = document.getElementById('udrop');
+  document.getElementById('bell').onclick = e => { e.stopPropagation(); udrop.classList.remove('show'); bellDrop.classList.toggle('show'); };
+  document.getElementById('ubtn').onclick = e => { e.stopPropagation(); bellDrop.classList.remove('show'); udrop.classList.toggle('show'); };
+  document.addEventListener('click', () => { bellDrop.classList.remove('show'); udrop.classList.remove('show'); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') { bellDrop.classList.remove('show'); udrop.classList.remove('show'); } });
 
   // ===========================
-  // NOTIFIKASI PER MODUL (lencana + ringkasan di kartu)
+  // NOTIFIKASI PER MODUL (lencana + ringkasan di kartu + lonceng)
   // Untuk menambah modul: tambahkan satu fungsi di NOTIF yang mengembalikan {count, text}
   // dan beri kartunya atribut data-modul="<nama>" + .notif-badge + .notif-line
   // ===========================
@@ -584,6 +421,18 @@
     b.textContent = r.count > 99 ? '99+' : r.count; b.hidden = false;
     card.querySelector('.notif-line').textContent = r.text;
     card.classList.add('has-notif');
+    HASIL[key] = { count: r.count, text: r.text, nama: card.querySelector('h2').textContent, href: card.getAttribute('href') };
+    ringkas();
+  }
+  const HASIL = {};
+  function ringkas() {
+    const ks = Object.values(HASIL), total = ks.reduce((a, x) => a + x.count, 0);
+    document.getElementById('stPending').textContent = total;
+    document.getElementById('stMod').textContent = ks.length;
+    const bn = document.getElementById('bellN'); bn.textContent = total > 99 ? '99+' : total; bn.hidden = !total;
+    document.getElementById('bellList').innerHTML = ks.length
+      ? ks.map(x => '<a href="' + x.href + '"><b>' + x.nama + '</b> <span style="color:#e0446a;font-weight:700">(' + x.count + ')</span><small>' + String(x.text).replace(/[<>&]/g, '') + '</small></a>').join('')
+      : '<div class="kosong">Tidak ada pengingat.</div>';
   }
 
   // Satu modul gagal/lambat tidak mengganggu kartu lain
@@ -611,27 +460,6 @@
     sessionStorage.removeItem("user");
     sessionStorage.removeItem("notifPopupShown");
     location.href = "login.html";
-  }
-
-  // toggle dropdown Master Karyawan (ikon hamburger pojok kiri atas)
-  const btnHamburger      = document.getElementById('btnHamburger');
-  const menuMasterDropdown= document.getElementById('menuMasterDropdown');
-
-  if (btnHamburger && menuMasterDropdown) {
-    btnHamburger.addEventListener('click', function(e){
-      e.stopPropagation();
-      menuMasterDropdown.classList.toggle('show');
-    });
-
-    document.addEventListener('click', function(e){
-      if (!menuMasterDropdown.contains(e.target) && e.target !== btnHamburger) {
-        menuMasterDropdown.classList.remove('show');
-      }
-    });
-
-    document.addEventListener('keydown', function(e){
-      if (e.key === 'Escape') menuMasterDropdown.classList.remove('show');
-    });
   }
 </script>
 
