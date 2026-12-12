@@ -146,6 +146,19 @@ document.getElementById("forgotPw").addEventListener("click", function (e) {
   document.getElementById("status").innerHTML = "Silakan hubungi administrator untuk reset password.";
 });
 
+// Sesuaikan ukuran dengan tinggi layar agar tidak ada scrollbar (desktop)
+function fitLogin() {
+  const w = document.querySelector(".login-wrapper");
+  w.style.zoom = 1; w.style.height = "";
+  if (window.innerWidth <= 900) return;
+  const need = 640; // tinggi kartu + padding
+  const z = Math.min(1, window.innerHeight / need);
+  w.style.zoom = z;
+  w.style.height = (window.innerHeight / z) + "px"; // tetap menutup layar penuh & kartu di tengah
+}
+window.addEventListener("resize", fitLogin);
+fitLogin();
+
 // Toggle password visibility
 document.getElementById("togglePw").addEventListener("click", function () {
   const pw = document.getElementById("password");
