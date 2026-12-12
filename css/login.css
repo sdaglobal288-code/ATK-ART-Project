@@ -4,25 +4,10 @@
 ============================================================ */
 
 :root{
-  --bg:         #201509;
-  --bg-2:       #241a12;
-  --surface:    #362719;
-  --surface-2:  #43301d;
-  --border:     #52402a;
-  --border-soft:rgba(212,162,76,.16);
-  --text:       #f6efe2;
-  --muted:      #b9a688;
-  --muted-dim:  #8a7a62;
-  --gold:       #d9ac54;
-  --gold-dark:  #b8853a;
-  --gold-light: #f0cd8a;
-  --gold-soft:  rgba(212,162,76,.16);
-  --gold-glow:  rgba(212,162,76,.32);
-  --teal:       #4dd0c4;
-  --orange:     #e8873a;
-  --pink:       #e06b8b;
-  --danger:     #ef5675;
-  --success:    #4dd0c4;
+  --bg:#eef1f5; --bg-2:#ffffff; --surface:#ffffff; --surface-2:#f6f8fb; --border:#dfe3e8;
+  --border-soft:rgba(224,165,38,.35); --text:#1f2937; --muted:#64748b; --muted-dim:#6b7280;
+  --gold:#e0a526; --gold-dark:#c98f12; --gold-light:#8a5d08; --gold-soft:rgba(224,165,38,.16); --gold-glow:rgba(224,165,38,.3);
+  --teal:#0f9d8f; --orange:#f0b73a; --pink:#d6456d; --danger:#d93a5a; --success:#0b7d72;
 }
 
 *{ margin:0; padding:0; box-sizing:border-box; }
@@ -410,3 +395,30 @@ html, body{
   .login-card{ width:100%; max-width:400px; }
   body, html{ overflow:auto; }
 }
+
+
+/* ============ TEMA TERANG (selaras dengan modul lain) ============ */
+.bg-shape{ opacity:.12; }
+.bg-shape-3{ opacity:.06; }
+.bg-grid{ background-image:linear-gradient(rgba(15,27,45,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(15,27,45,.04) 1px,transparent 1px); }
+.login-wrapper{ gap:26px; }
+.login-wrapper::after{ display:none; }
+.brand-side{
+  --text:#fff; --muted:#b7c4d8; --gold-light:#f0b73a;
+  background:linear-gradient(160deg,#0f1b2d,#1d3557); border-radius:22px; padding:48px 44px; max-width:400px; min-height:540px; justify-content:center;
+  box-shadow:0 24px 60px rgba(15,27,45,.28);
+}
+.brand-logo{ background:rgba(255,255,255,.1); border:1px solid rgba(255,255,255,.2); box-shadow:none; color:#f0b73a; }
+.brand-title{ background:none; -webkit-text-fill-color:#fff; color:#fff; }
+.brand-features{ border-top-color:rgba(255,255,255,.14); }
+.feat-icon{ background:rgba(240,183,58,.18); border-color:rgba(240,183,58,.4); }
+.login-card{ background:#fff; border:1px solid #dfe3e8; box-shadow:0 1px 2px rgba(15,27,45,.05),0 24px 60px rgba(15,27,45,.14); }
+.card-header{ background:#f6f8fb; }
+.card-icon{ box-shadow:0 6px 16px rgba(224,165,38,.25); }
+.card-header h2{ color:#0f1b2d; }
+.input-wrap input{ background:#fff; border-color:#d5dbe3; }
+.input-wrap input:focus{ background:#fff; border-color:#e0a526; box-shadow:0 0 0 3px rgba(224,165,38,.22); }
+.input-wrap:focus-within .input-icon{ color:#b7791f; }
+#btnLogin{ background:linear-gradient(135deg,#f0b73a,#e0a526); color:#1a2433; box-shadow:0 8px 20px rgba(224,165,38,.35); }
+.card-footer{ background:#f6f8fb; }
+@media (max-width:760px){ .brand-side{ min-height:0; padding:28px 24px; align-items:center; margin-top:8px; } }
