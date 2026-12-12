@@ -316,6 +316,16 @@
     color: var(--text-muted);
     text-align:center;
   }
+
+  .search-wrap{ width:100%; max-width:1180px; margin-top:30px; }
+  .search-wrap input{ width:100%; max-width:360px; padding:11px 16px; border-radius:12px; border:1px solid rgba(128,128,128,.35); background:transparent; color:inherit; font:inherit; font-size:14px; }
+  .groups{ width:100%; max-width:1180px; }
+  .grp{ margin-top:30px; }
+  .grp-head{ display:flex; align-items:baseline; gap:12px; padding-bottom:10px; border-bottom:1px solid rgba(128,128,128,.25); }
+  .grp-head h3{ font-size:15px; font-weight:700; letter-spacing:.01em; margin:0; }
+  .grp-head span{ font-size:12.5px; opacity:.65; }
+  .grp .grid{ margin-top:18px; }
+  .no-result{ margin-top:30px; text-align:center; opacity:.7; font-size:14px; }
 </style>
 <script src="js/modul-polish.js"></script>
 <link rel="stylesheet" href="css/modul-polish.css">
@@ -352,9 +362,11 @@
   <h1>Pilih Modul yang Ingin Dibuka</h1>
   <p class="subtitle">Selamat datang kembali, <span id="namaUser">Admin</span>. Silakan pilih salah satu modul di bawah ini.</p>
 
-  <div class="grid">
-
-    <a class="card" data-modul="atk" href="dashboard.html" style="--accent:#e8873a; --accent-soft: rgba(232,135,58,0.14);">
+  <div class="search-wrap"><input type="search" id="cariModul" placeholder="🔍 Cari modul…" autocomplete="off"></div>
+<div class="groups">
+<section class="grp"><div class="grp-head"><h3>Operasional</h3><span>Stok, permintaan barang, dan armada</span></div>
+<div class="grid">
+<a class="card" data-modul="atk" href="dashboard.html" style="--accent:#e8873a; --accent-soft: rgba(232,135,58,0.14);">
       <span class="tag">Inventaris</span>
       <div class="icon-box">📦<span class="notif-badge" hidden></span></div>
       <div>
@@ -364,30 +376,7 @@
       <div class="notif-line"></div>
       <div class="go"><span>Buka modul</span><span class="arr">→</span></div>
     </a>
-
-    <a class="card" data-modul="penilaian" href="penilaian.html" style="--accent:#4dd0c4; --accent-soft: rgba(77,208,196,0.14);">
-      <span class="tag">HR</span>
-      <div class="icon-box">📝<span class="notif-badge" hidden></span></div>
-      <div>
-        <h2>Penilaian Tahunan</h2>
-        <p>Form penilaian karyawan dengan approval berjenjang: pimpinan langsung, tidak langsung, atasan, dan HCS.</p>
-      </div>
-      <div class="notif-line"></div>
-      <div class="go"><span>Buka modul</span><span class="arr">→</span></div>
-    </a>
-
-    <a class="card" data-modul="kontrak" href="kontrak.html" style="--accent:#e06b8b; --accent-soft: rgba(224,107,139,0.14);">
-      <span class="tag">HR</span>
-      <div class="icon-box">📄<span class="notif-badge" hidden></span></div>
-      <div>
-        <h2>IM Perpanjangan Kontrak</h2>
-        <p>Pengajuan dan approval informasi memo perpanjangan kontrak kerja karyawan.</p>
-      </div>
-      <div class="notif-line"></div>
-      <div class="go"><span>Buka modul</span><span class="arr">→</span></div>
-    </a>
-
-    <a class="card" data-modul="sewa" href="kendaraan.html" style="--accent:#7aa2f7; --accent-soft: rgba(122,162,247,0.14);">
+<a class="card" data-modul="sewa" href="kendaraan.html" style="--accent:#7aa2f7; --accent-soft: rgba(122,162,247,0.14);">
       <span class="tag">Operasional</span>
       <div class="icon-box">🚗<span class="notif-badge" hidden></span></div>
       <div>
@@ -397,8 +386,30 @@
       <div class="notif-line"></div>
       <div class="go"><span>Buka modul</span><span class="arr">→</span></div>
     </a>
-
-    <a class="card" data-modul="seragam" href="seragam.html" style="--accent:#b693f5; --accent-soft: rgba(182,147,245,0.14);">
+</div></section>
+<section class="grp"><div class="grp-head"><h3>SDM</h3><span>Penilaian, kontrak, seragam, dan analitik karyawan</span></div>
+<div class="grid">
+<a class="card" data-modul="penilaian" href="penilaian.html" style="--accent:#4dd0c4; --accent-soft: rgba(77,208,196,0.14);">
+      <span class="tag">HR</span>
+      <div class="icon-box">📝<span class="notif-badge" hidden></span></div>
+      <div>
+        <h2>Penilaian Tahunan</h2>
+        <p>Form penilaian karyawan dengan approval berjenjang: pimpinan langsung, tidak langsung, atasan, dan HCS.</p>
+      </div>
+      <div class="notif-line"></div>
+      <div class="go"><span>Buka modul</span><span class="arr">→</span></div>
+    </a>
+<a class="card" data-modul="kontrak" href="kontrak.html" style="--accent:#e06b8b; --accent-soft: rgba(224,107,139,0.14);">
+      <span class="tag">HR</span>
+      <div class="icon-box">📄<span class="notif-badge" hidden></span></div>
+      <div>
+        <h2>IM Perpanjangan Kontrak</h2>
+        <p>Pengajuan dan approval informasi memo perpanjangan kontrak kerja karyawan.</p>
+      </div>
+      <div class="notif-line"></div>
+      <div class="go"><span>Buka modul</span><span class="arr">→</span></div>
+    </a>
+<a class="card" data-modul="seragam" href="seragam.html" style="--accent:#b693f5; --accent-soft: rgba(182,147,245,0.14);">
       <span class="tag">HR</span>
       <div class="icon-box">🧥<span class="notif-badge" hidden></span></div>
       <div>
@@ -408,8 +419,7 @@
       <div class="notif-line"></div>
       <div class="go"><span>Buka modul</span><span class="arr">→</span></div>
     </a>
-
-    <a class="card" data-modul="hr" href="hr-analitik.html" style="--accent:#5fd3a6; --accent-soft: rgba(95,211,166,0.14);">
+<a class="card" data-modul="hr" href="hr-analitik.html" style="--accent:#5fd3a6; --accent-soft: rgba(95,211,166,0.14);">
       <span class="tag">HR</span>
       <div class="icon-box">📊<span class="notif-badge" hidden></span></div>
       <div>
@@ -419,8 +429,10 @@
       <div class="notif-line"></div>
       <div class="go"><span>Buka modul</span><span class="arr">→</span></div>
     </a>
-
-    <a class="card" data-modul="iso" href="form-iso.html" style="--accent:#d4a24c; --accent-soft: rgba(212,162,76,0.14);">
+</div></section>
+<section class="grp"><div class="grp-head"><h3>Mutu &amp; Dokumen</h3><span>Formulir ISO dan arsip rekaman</span></div>
+<div class="grid">
+<a class="card" data-modul="iso" href="form-iso.html" style="--accent:#d4a24c; --accent-soft: rgba(212,162,76,0.14);">
       <span class="tag">Audit</span>
       <div class="icon-box">🗂️<span class="notif-badge" hidden></span></div>
       <div>
@@ -430,8 +442,9 @@
       <div class="notif-line"></div>
       <div class="go"><span>Buka modul</span><span class="arr">→</span></div>
     </a>
-
-  </div>
+</div></section>
+<p class="no-result" id="noResult" hidden>Tidak ada modul yang cocok.</p>
+</div>
 
   <div class="footer-note">Data karyawan bersumber dari database yang sama untuk semua modul.</div>
 
@@ -577,6 +590,22 @@
   Object.entries(NOTIF).forEach(([key, fn]) => {
     fn().then(r => pasangNotif(key, r)).catch(e => console.error('Notifikasi ' + key + ' gagal:', e));
   });
+
+  // pencarian modul
+  (function(){
+    var q=document.getElementById('cariModul'); if(!q) return;
+    q.addEventListener('input',function(){
+      var t=q.value.trim().toLowerCase(), ada=0;
+      document.querySelectorAll('.grp').forEach(function(g){
+        var n=0;
+        g.querySelectorAll('.card').forEach(function(c){
+          var ok=!t||c.textContent.toLowerCase().indexOf(t)>-1; c.style.display=ok?'':'none'; if(ok) n++;
+        });
+        g.style.display=n?'':'none'; ada+=n;
+      });
+      document.getElementById('noResult').hidden=!!ada;
+    });
+  })();
 
   function logout(){
     sessionStorage.removeItem("user");
