@@ -680,6 +680,21 @@
     .print-signature-grid .sig-line{ display:inline-block; width:150px; border-top:1px solid #000; padding-top:4px; font-size:11pt !important; }
     .print-rev{ text-align:right; font-size:9pt !important; margin-top:6px; }
 
+    /* ===== PERBAIKAN GARIS TABEL SAAT DICETAK =====
+       css/modul-polish.css (tema terang: "html.lt td{border-color:#e9edf2}" dan
+       "html.lt th{background:#f3f5f9!important; border-bottom:...}") dimuat SETELAH
+       blok ini dan setara spesifisitasnya, sehingga garis sel tabel cetak berubah
+       jadi abu-abu nyaris putih (hilang di kertas) dan header jadi abu-abu.
+       Selector berawalan #printArea + !important memastikan garis TETAP hitam &
+       header putih, baik saat Ctrl+P / tombol Cetak maupun saat membuat PDF. */
+    #printArea table.print-table{ border:1.4px solid #000 !important; border-collapse:collapse !important; }
+    #printArea table.print-table th,
+    #printArea table.print-table td{ border:1.4px solid #000 !important; }
+    #printArea table.print-table thead,
+    #printArea table.print-table th{ background:#ffffff !important; background-color:#ffffff !important; color:#000 !important; }
+    #printArea .print-signature-grid .sig-line{ border-top:1px solid #000 !important; }
+    #printArea, #printArea *{ -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+
     /* ===== MODE CETAK ASLI (dialog cetak browser / Ctrl+P), masih
        dipakai oleh admin lewat tombol "Cetak Form" / "Cetak Bukti
        Permintaan" / "Cetak Riwayat" ===== */
