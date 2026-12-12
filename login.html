@@ -151,7 +151,7 @@ function fitLogin() {
   const w = document.querySelector(".login-wrapper");
   w.style.zoom = 1; w.style.height = "";
   if (window.innerWidth <= 900) return;
-  const need = 640; // tinggi kartu + padding
+  const need = 650; // tinggi kartu + padding
   const z = Math.min(1, window.innerHeight / need);
   w.style.zoom = z;
   w.style.height = (window.innerHeight / z) + "px"; // tetap menutup layar penuh & kartu di tengah
