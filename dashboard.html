@@ -764,6 +764,7 @@
   }
 </style>
 <link rel="stylesheet" href="css/modul-polish.css">
+<link rel="stylesheet" href="css/factoryflow.css">
 <script src="js/modul-polish.js"></script>
 </head>
 <body class="dsb">
@@ -774,41 +775,38 @@
 <div class="sidebar">
 
   <div class="logo">
-    <button class="btn-back-modul" onclick="goPage('pilih-modul.html')" type="button">← Kembali ke pilih modul</button>
     <span class="logo-icon">📦</span>
-    <h2>ATK &amp; ART</h2>
-    <p class="logo-sub">Management System</p>
-    <div class="logo-user">
-      <div class="avatar" id="avatarInit">?</div>
-      <div class="user-info">
-        <div class="user-name" id="userName">—</div>
-        <div class="user-role" id="userGudang">—</div>
-      </div>
+    <div class="logo-text">
+      <h2>ATK &amp; ART</h2>
+      <p class="logo-sub">Management System</p>
     </div>
+    <button class="ff-collapse" id="ffCollapse" type="button" title="Ciutkan menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button>
   </div>
+  <button class="btn-back-modul" onclick="goPage('pilih-modul.html')" type="button">← Pilih modul</button>
 
   <div class="menu">
 
-    <button class="active" onclick="goPage('dashboard.html')">🏠 Dashboard</button>
+    <button class="active" onclick="goPage('dashboard.html')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span class="mn-lbl">Dashboard</span></button>
+    <button onclick="goPage('pengaturan-tema.html')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r="1"/><circle cx="17.5" cy="10.5" r="1"/><circle cx="8.5" cy="7.5" r="1"/><circle cx="6.5" cy="12.5" r="1"/><path d="M12 22a10 10 0 1 1 10-10c0 3-2 4-4 4h-2a2 2 0 0 0-1 3.7c.6.5.4 2.3-3 2.3z"/></svg><span class="mn-lbl">Pengaturan Tema</span></button>
 
-    <button onclick="goPage('pengaturan-tema.html')">🎨 Pengaturan Tema</button>
-    
     <div class="menu-title">Transaksi</div>
-    <button onclick="goPage('barang-masuk.html')">📥 Barang Masuk</button>
-    <button onclick="goPage('barang-keluar.html')">📤 Barang Keluar</button>
-    <button onclick="goPage('permintaan-atk-art.html')">📝 Permintaan ATK/ART</button>
-    <button onclick="goPage('barang-transfer.html')">🔄 Transfer Barang</button>
-    <button onclick="goPage('database-barang.html')">📦 Database Barang</button>
+    <button onclick="goPage('barang-masuk.html')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 19h16"/></svg><span class="mn-lbl">Barang Masuk</span></button>
+    <button onclick="goPage('barang-keluar.html')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3"/><path d="m7 8 5-5 5 5"/><path d="M4 19h16"/></svg><span class="mn-lbl">Barang Keluar</span></button>
+    <button onclick="goPage('permintaan-atk-art.html')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/></svg><span class="mn-lbl">Permintaan ATK/ART</span></button>
+    <button onclick="goPage('barang-transfer.html')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3l4 4-4 4"/><path d="M3 7h18"/><path d="M7 21l-4-4 4-4"/><path d="M21 17H3"/></svg><span class="mn-lbl">Transfer Barang</span></button>
+    <button onclick="goPage('database-barang.html')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5"/><path d="M12 13v8"/></svg><span class="mn-lbl">Database Barang</span></button>
 
     <div class="menu-title">Master Data</div>
-    <button onclick="goPage('master-barang.html')">📋 Master Barang</button>
-    <button onclick="goPage('mutasi-karyawan.html')">🔄 Mutasi Karyawan</button>
-    <button onclick="goPage('master-supplier.html')">🚚 Master Supplier</button>
+    <button onclick="goPage('master-barang.html')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13"/><path d="M3 6h.01M3 12h.01M3 18h.01"/></svg><span class="mn-lbl">Master Barang</span></button>
+    <button onclick="goPage('mutasi-karyawan.html')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9"/><path d="M16 3.1a4 4 0 0 1 0 7.8"/></svg><span class="mn-lbl">Mutasi Karyawan</span></button>
+    <button onclick="goPage('master-supplier.html')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 3h15v13H1z"/><path d="M16 8h4l3 3v5h-7z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg><span class="mn-lbl">Master Supplier</span></button>
 
     <div class="menu-title">Laporan</div>
-    <button onclick="goPage('laporan.html')">📊 Laporan</button>
+    <button onclick="goPage('laporan.html')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15v3M12 10v8M17 6v12"/></svg><span class="mn-lbl">Laporan</span></button>
 
   </div>
+
+  <div class="ff-side-foot"><span><i></i>ATK &amp; ART</span><span>v1.0</span></div>
 </div>
 
 <!-- ===========================
@@ -818,77 +816,92 @@
 
   <!-- Topbar -->
   <div class="topbar">
-    <div class="topbar-left">
-      <h3>Dashboard</h3>
-      <p>Selamat datang kembali 👋</p>
-    </div>
+    <div class="ff-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg><input type="search" id="ffSearch" placeholder="Cari menu…" autocomplete="off"></div>
     <div class="topbar-right">
+      <div class="topbar-date" id="topbarDate">—</div>
+      <button class="ff-iconbtn" id="ffTheme" type="button" title="Ganti tema"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
       <div class="notif-wrapper" id="notifWrapper">
         <button class="notif-bell" id="notifBellBtn" title="Notifikasi Approval" type="button">
-          🔔
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
           <span class="notif-badge" id="notifBadge">0</span>
         </button>
         <div class="notif-dropdown" id="notifDropdown">
-          <div class="notif-dropdown-head"><b>🔔 Notifikasi Approval</b></div>
+          <div class="notif-dropdown-head"><b>Notifikasi Approval</b></div>
           <div class="notif-list" id="notifList">
             <div class="empty-panel">Tidak ada notifikasi.</div>
           </div>
         </div>
       </div>
-      <div class="topbar-date" id="topbarDate">—</div>
+      <div class="ff-user">
+        <div class="avatar" id="avatarInit">?</div>
+        <div class="user-info">
+          <div class="user-name" id="userName">—</div>
+          <div class="user-role" id="userGudang">—</div>
+        </div>
+      </div>
+      <button class="ff-iconbtn" type="button" title="Keluar" onclick="logout()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg></button>
     </div>
   </div>
 
   <!-- Content -->
   <div class="content">
 
+    <div class="ff-head">
+      <h1>Dashboard ATK &amp; ART</h1>
+      <p>Ringkasan stok, karyawan, dan transaksi barang.</p>
+    </div>
+
     <!-- Stat Cards -->
     <div class="stats-grid">
 
       <div class="stat-card purple">
-        <div class="stat-card-top">
+        <div class="ff-stat-body">
           <span class="stat-label">Total Barang</span>
-          <div class="stat-icon">📋</div>
+          <div class="stat-value" id="statBarang">—</div>
+          <div class="stat-sub">Item terdaftar di master</div>
         </div>
-        <div class="stat-value" id="statBarang">—</div>
-        <div class="stat-sub">Item terdaftar di master</div>
+        <div class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5"/><path d="M12 13v8"/></svg></div>
       </div>
 
       <div class="stat-card green">
-        <div class="stat-card-top">
+        <div class="ff-stat-body">
           <span class="stat-label">Total Karyawan</span>
-          <div class="stat-icon">👥</div>
+          <div class="stat-value" id="statKaryawan">—</div>
+          <div class="stat-sub">Karyawan aktif</div>
         </div>
-        <div class="stat-value" id="statKaryawan">—</div>
-        <div class="stat-sub">Karyawan aktif</div>
+        <div class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9"/><path d="M16 3.1a4 4 0 0 1 0 7.8"/></svg></div>
       </div>
 
       <div class="stat-card amber">
-        <div class="stat-card-top">
+        <div class="ff-stat-body">
           <span class="stat-label">Total Departemen</span>
-          <div class="stat-icon">🏢</div>
+          <div class="stat-value" id="statDepartemen">—</div>
+          <div class="stat-sub">Departemen terdaftar</div>
         </div>
-        <div class="stat-value" id="statDepartemen">—</div>
-        <div class="stat-sub">Departemen terdaftar</div>
+        <div class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V5a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v16"/><path d="M15 9h4a1 1 0 0 1 1 1v11"/><path d="M8 8h2M8 12h2M8 16h2"/><path d="M2 21h20"/></svg></div>
       </div>
 
       <div class="stat-card red">
-        <div class="stat-card-top">
+        <div class="ff-stat-body">
           <span class="stat-label">Total Supplier</span>
-          <div class="stat-icon">🚚</div>
+          <div class="stat-value" id="statSupplier">—</div>
+          <div class="stat-sub">Supplier terdaftar</div>
         </div>
-        <div class="stat-value" id="statSupplier">—</div>
-        <div class="stat-sub">Supplier terdaftar</div>
+        <div class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 3h15v13H1z"/><path d="M16 8h4l3 3v5h-7z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg></div>
       </div>
 
     </div>
 
     <!-- Quick Access -->
-    <p class="section-title">⚡ Akses Cepat</p>
-    <div class="quick-grid">
+    <div class="ff-panel">
+      <div class="ff-panel-head">
+        <h3>Akses Cepat</h3>
+        <p>Tugas yang paling sering dilakukan</p>
+      </div>
+      <div class="quick-grid">
 
       <a class="quick-card" onclick="goPage('barang-masuk.html')">
-        <div class="quick-icon" style="background:rgba(62,207,142,.12);">📥</div>
+        <div class="quick-icon" style="background:#3ecf8e22;color:#3ecf8e;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 19h16"/></svg></div>
         <div class="quick-info">
           <div class="quick-name">Barang Masuk</div>
           <div class="quick-desc">Input penerimaan barang</div>
@@ -896,7 +909,7 @@
       </a>
 
       <a class="quick-card" onclick="goPage('barang-keluar.html')">
-        <div class="quick-icon" style="background:rgba(239,84,117,.12);">📤</div>
+        <div class="quick-icon" style="background:#ef567522;color:#ef5675;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3"/><path d="m7 8 5-5 5 5"/><path d="M4 19h16"/></svg></div>
         <div class="quick-info">
           <div class="quick-name">Barang Keluar</div>
           <div class="quick-desc">Input pengeluaran barang</div>
@@ -904,29 +917,30 @@
       </a>
 
       <a class="quick-card" onclick="goPage('permintaan-atk-art.html')">
-        <div class="quick-icon" style="background:rgba(56,189,248,.12);">📝</div>
+        <div class="quick-icon" style="background:#38bdf822;color:#38bdf8;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/></svg></div>
         <div class="quick-info">
           <div class="quick-name">Permintaan ATK/ART</div>
-          <div class="quick-desc">Form FHCS-003, otomatis potong stok</div>
+          <div class="quick-desc">Form FHCS-003, potong stok otomatis</div>
         </div>
       </a>
 
       <a class="quick-card" onclick="goPage('database-barang.html')">
-        <div class="quick-icon" style="background:rgba(108,93,211,.15);">📦</div>
+        <div class="quick-icon" style="background:#6c5dd322;color:#6c5dd3;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5"/><path d="M12 13v8"/></svg></div>
         <div class="quick-info">
           <div class="quick-name">Database Barang</div>
-          <div class="quick-desc">Lihat rekap stok terkini</div>
+          <div class="quick-desc">Rekap stok terkini</div>
         </div>
       </a>
 
       <a class="quick-card" onclick="goPage('mutasi-karyawan.html')">
-        <div class="quick-icon" style="background:rgba(245,158,11,.12);">🔄</div>
+        <div class="quick-icon" style="background:#f59e0b22;color:#f59e0b;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3l4 4-4 4"/><path d="M3 7h18"/><path d="M7 21l-4-4 4-4"/><path d="M21 17H3"/></svg></div>
         <div class="quick-info">
           <div class="quick-name">Mutasi Karyawan</div>
           <div class="quick-desc">Pindah departemen / jabatan</div>
         </div>
       </a>
 
+      </div>
     </div>
 
     <!-- Bottom panels -->
@@ -935,7 +949,7 @@
       <!-- Barang Masuk Terbaru -->
       <div class="panel">
         <div class="panel-head">
-          <h4>📥 Barang Masuk Terbaru</h4>
+          <h4>Barang Masuk Terbaru</h4>
           <span class="panel-badge" id="badgeMasuk">—</span>
         </div>
         <div class="recent-list" id="listMasuk">
@@ -946,7 +960,7 @@
       <!-- Barang Keluar Terbaru -->
       <div class="panel">
         <div class="panel-head">
-          <h4>📤 Barang Keluar Terbaru</h4>
+          <h4>Barang Keluar Terbaru</h4>
           <span class="panel-badge" id="badgeKeluar">—</span>
         </div>
         <div class="recent-list" id="listKeluar">
@@ -1091,7 +1105,7 @@ async function loadMasuk() {
 
             return `
             <div class="recent-item">
-                <div class="ri-icon" style="background:rgba(62,207,142,.12);">📥</div>
+                <div class="ri-icon" style="background:rgba(62,207,142,.12);color:#3ecf8e;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 19h16"/></svg></div>
                 <div class="ri-info">
                     <div class="ri-name">${namaTampil}</div>
                     <div class="ri-sub">${item.created_by ?? "-"} · ${
@@ -1139,7 +1153,7 @@ async function loadKeluar() {
 
         list.innerHTML = data.map(item => `
             <div class="recent-item">
-                <div class="ri-icon" style="background:rgba(239,84,117,.12);">📤</div>
+                <div class="ri-icon" style="background:rgba(239,84,117,.12);color:#ef5675;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3"/><path d="m7 8 5-5 5 5"/><path d="M4 19h16"/></svg></div>
                 <div class="ri-info">
                     <div class="ri-name">${item.nama_barang ?? "—"}</div>
                     <div class="ri-sub">${item.created_by ?? "-"} · ${
@@ -1713,6 +1727,35 @@ document.addEventListener("DOMContentLoaded", () => {
     cekNotifikasiApproval();
     aktifkanRealtimeNotifikasi();
 });
+
+// ===========================
+// FACTORYFLOW: ciutkan sidebar, cari menu, ganti tema
+// ===========================
+(function(){
+  var body = document.body, K = "ff_sidebar";
+  try{ if(localStorage.getItem(K) === "1") body.classList.add("ff-collapsed"); }catch(e){}
+  var c = document.getElementById("ffCollapse");
+  if(c) c.onclick = function(){
+    var on = body.classList.toggle("ff-collapsed");
+    try{ localStorage.setItem(K, on ? "1" : "0"); }catch(e){}
+  };
+
+  var q = document.getElementById("ffSearch");
+  if(q) q.addEventListener("input", function(){
+    var t = q.value.trim().toLowerCase();
+    document.querySelectorAll(".sidebar .menu button").forEach(function(b){
+      b.style.display = (!t || b.textContent.toLowerCase().indexOf(t) !== -1) ? "" : "none";
+    });
+    document.querySelectorAll(".sidebar .menu-title").forEach(function(h){ h.style.display = t ? "none" : ""; });
+  });
+
+  var th = document.getElementById("ffTheme");
+  if(th) th.onclick = function(){
+    var h = document.documentElement, lt = !h.classList.contains("lt");
+    h.classList.toggle("lt", lt);
+    try{ localStorage.setItem("tema_modul", lt ? "lt" : "dk"); }catch(e){}
+  };
+})();
 </script>
 </body>
 </html>
