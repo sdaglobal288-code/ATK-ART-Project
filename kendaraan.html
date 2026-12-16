@@ -434,7 +434,7 @@
     <h2 id="rwTitle">Riwayat Perjanjian</h2>
     <div class="muted" id="rwSub"></div>
     <div style="overflow-x:auto;margin-top:16px"><table style="min-width:640px">
-      <thead><tr><th>Versi</th><th>No. Perjanjian</th><th>Masa Berlaku</th><th>Nilai</th><th>Kendaraan</th><th>Status</th></tr></thead>
+      <thead><tr><th>Versi</th><th>No. Perjanjian</th><th>Masa Berlaku</th><th>Nilai</th><th>Kendaraan</th><th>Status</th><th>Aksi</th></tr></thead>
       <tbody id="rwBody"></tbody>
     </table></div>
     <div class="modal-foot"><button class="btn secondary" onclick="tutupRw()">Tutup</button></div>
@@ -650,7 +650,8 @@ function riwayat(id) {
       <td>${tgl(x.tgl_mulai)} – ${tgl(x.tgl_akhir)}</td>
       <td>${rp(x.nilai)}<small>${esc(x.periode_bayar || '')}</small></td>
       <td>${esc(x.jumlah_unit ?? '-')} unit ${esc(x.tipe_kendaraan || '')}<small>${plat(x.no_polisi, 'sm')}</small></td>
-      <td><span class="badge ${s.cls}">${s.label}</span></td></tr>`;
+      <td><span class="badge ${s.cls}">${s.label}</span></td>
+      <td><button class="btn secondary" onclick="tutupRw(); bukaForm('${x.id}')">Edit</button></td></tr>`;
   }).join('');
   $('overlayRw').classList.add('show');
 }
