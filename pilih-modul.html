@@ -8,6 +8,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase/config.js"></script>
+<script src="js/penilaian-disiplin.js"></script>
 <style>
   :root{
     --bg:#241a12; --panel:#3a2b1e; --panel-2:#302213; --border:#4f3d29; --text:#f2e9dc; --muted:#b6a48c;
@@ -405,12 +406,27 @@
       const belum = (f.data || []).filter(x => !ada.has(x.id)).length;
       return { count: belum, text: '📎 ' + belum + ' form belum punya file template' };
     },
-    // Penilaian Tahunan: penilaian yang masih dalam proses approval
+    // Penilaian Tahunan: penilaian yang nilainya belum lengkap (hitungan sama dengan lonceng di penilaian.html)
     penilaian: async () => {
-      const { count, error } = await supabaseClient.from('penilaian_karyawan')
-        .select('id', { count: 'exact', head: true }).eq('status', 'Proses');
-      if (error) throw error;
-      return { count: count || 0, text: '⏳ ' + count + ' penilaian menunggu tanda tangan' };
+      const semua = async (tabel, kolom) => {
+        const out = [];
+        for (let dari = 0; ; dari += 1000) {   // Supabase membatasi 1000 baris per permintaan
+          const { data, error } = await supabaseClient.from(tabel).select(kolom).order('id').range(dari, dari + 999);
+          if (error) throw error;
+          out.push(...data);
+          if (data.length < 1000) return out;
+        }
+      };
+      const [kar, det] = await Promise.all([
+        semua('penilaian_karyawan', 'id,batch_id,tipe_form'),
+        semua('penilaian_detail', 'penilaian_id,kategori,kode,skor')
+      ]);
+      const terisi = {};
+      det.filter(d => d.skor != null && !isDisiplin(d.kategori, d.kode)).forEach(d => { terisi[d.penilaian_id] = (terisi[d.penilaian_id] || 0) + 1; });
+      const KRITERIA = { C: 10, B: 6, WORKER: 4 };   // tanpa Disiplin
+      const belum = new Set();   // Form A satu batch dihitung satu penilaian
+      kar.forEach(k => { if ((terisi[k.id] || 0) < (KRITERIA[k.tipe_form] || KRITERIA.B)) belum.add(k.batch_id || k.id); });
+      return { count: belum.size, text: '⏳ ' + belum.size + ' penilaian belum lengkap' };
     }
   };
 
