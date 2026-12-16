@@ -276,7 +276,7 @@ function renderKriteria(){
       const cur = detailMap[sec.kategori + '|' + it.kode];
       const v = cur && cur.skor != null ? String(parseFloat(cur.skor)) : '';
       rows += `<tr data-kode="${esc(it.kode)}" data-label="${esc(it.label)}"><td colspan="2">${esc(it.kode)}. ${esc(it.label)}</td>
-        <td class="skor-col">${isDisiplin(sec.kategori, it.kode) ? `<select class="skor-input" disabled title="Diambil dari absensi"><option value="">Absensi</option></select>` : `<select class="skor-input"><option value="">-</option>${[1,2,3,4,5].map(n => `<option value="${n}"${v === String(n) ? ' selected' : ''}>${n}</option>`).join('')}</select>`}</td></tr>`;
+        <td class="skor-col">${isDisiplin(sec.kategori, it.kode) ? `<select class="skor-input" disabled title="Diambil dari absensi"><option value="">0.00</option></select>` : `<select class="skor-input"><option value="">-</option>${[1,2,3,4,5].map(n => `<option value="${n}"${v === String(n) ? ' selected' : ''}>${n}.00</option>`).join('')}</select>`}</td></tr>`;
     });
     rows += `<tr class="rata"><td colspan="2">Rata-rata</td><td class="rata-value">-</td></tr>`;
     t.innerHTML = rows;
@@ -391,7 +391,7 @@ async function loadGrid(){
   members.forEach((m, i) => {
     const r = hitungA(m.id);
     html += `<tr data-pid="${m.id}"><td>${i+1}</td><td>${esc(m.nama_snapshot)}</td><td>${esc(m.departemen_snapshot)}</td><td>${esc(m.sub_departemen_snapshot)}</td><td>${esc(m.jabatan_snapshot)}</td><td>${esc(fmtTgl(m.tgl_masuk_kerja))}</td><td>${esc(masaKerja(m.tgl_masuk_kerja))}</td>` +
-      items.map(it => isDisiplin(aKategori(), it.kode) ? `<td><select disabled title="Diambil dari absensi"><option value="">Absensi</option></select></td>` : `<td><select class="g-skor" data-kode="${it.kode}"><option value="">-</option>${[1,2,3,4,5].map(n => `<option value="${n}"${gridScores[m.id][it.kode] === String(n) ? ' selected' : ''}>${n}</option>`).join('')}</select></td>`).join('') +
+      items.map(it => isDisiplin(aKategori(), it.kode) ? `<td><select disabled title="Diambil dari absensi"><option value="">0.00</option></select></td>` : `<td><select class="g-skor" data-kode="${it.kode}"><option value="">-</option>${[1,2,3,4,5].map(n => `<option value="${n}"${gridScores[m.id][it.kode] === String(n) ? ' selected' : ''}>${n}.00</option>`).join('')}</select></td>`).join('') +
       `<td class="g-total">${r.total ?? ''}</td><td class="g-avg">${r.avg != null ? r.avg.toFixed(2) : ''}</td></tr>`;
   });
   document.getElementById('kriteriaContainer').innerHTML = html + '</table></div>';

@@ -389,7 +389,7 @@ function renderMulti() {
   multiList.forEach((m, i) => {
     const k = m.k, r = hitungMulti(m);
     html += `<tr data-i="${i}"><td>${i + 1}</td><td>${escH(k.nama)}</td><td>${escH(k.departemen)}</td><td>${escH(k.bagian)}</td><td>${escH(k.jabatan)}</td><td>${escH(fmtTgl(k.tanggal_masuk))}</td><td>${escH(masaKerjaTahun(k.tanggal_masuk))}</td>` +
-      items.map(it => isDisiplin(FORM_TEMPLATES.WORKER.sections[0].kategori, it.kode) ? `<td><select disabled title="Diambil dari absensi"><option value="">Absensi</option></select></td>` : `<td><select class="m-skor" data-kode="${it.kode}"><option value="">-</option>${[1,2,3,4,5].map(n => `<option value="${n}"${String(m.scores[it.kode]) === String(n) ? ' selected' : ''}>${n}</option>`).join('')}</select></td>`).join('') +
+      items.map(it => isDisiplin(FORM_TEMPLATES.WORKER.sections[0].kategori, it.kode) ? `<td><select disabled title="Diambil dari absensi"><option value="">0.00</option></select></td>` : `<td><select class="m-skor" data-kode="${it.kode}"><option value="">-</option>${[1,2,3,4,5].map(n => `<option value="${n}"${String(m.scores[it.kode]) === String(n) ? ' selected' : ''}>${n}.00</option>`).join('')}</select></td>`).join('') +
       `<td class="m-total">${r.total != null ? r.total : ''}</td><td class="m-avg">${r.avg != null ? r.avg.toFixed(2) : ''}</td><td><button type="button" class="m-del" style="background:none;border:none;color:var(--danger);cursor:pointer;font-size:16px;" title="Hapus">✕</button></td></tr>`;
   });
   tb.innerHTML = html;
@@ -455,13 +455,13 @@ function renderKriteria() {
         <tr data-kode="${item.kode}" data-label="${item.label}">
           <td colspan="2">${item.kode}. ${item.label}</td>
           <td class="skor-col">
-            ${isDisiplin(sec.kategori, item.kode) ? `<select class="skor-input" disabled title="Diambil dari absensi"><option value="">Absensi</option></select>` : `<select class="skor-input">
+            ${isDisiplin(sec.kategori, item.kode) ? `<select class="skor-input" disabled title="Diambil dari absensi"><option value="">0.00</option></select>` : `<select class="skor-input">
               <option value="">-</option>
-              <option value="1">1</option>
-              <option value="2">2</option>
-              <option value="3">3</option>
-              <option value="4">4</option>
-              <option value="5">5</option>
+              <option value="1">1.00</option>
+              <option value="2">2.00</option>
+              <option value="3">3.00</option>
+              <option value="4">4.00</option>
+              <option value="5">5.00</option>
             </select>`}
           </td>
         </tr>`;
