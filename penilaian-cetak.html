@@ -6,6 +6,7 @@
 <title>Cetak Form Penilaian Kinerja</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase/config.js"></script>
+<script src="js/penilaian-disiplin.js"></script>
 <style>
   :root{ --bg:#241a12; --muted:#b6a48c; --text:#f2e9dc; }
   *{ box-sizing:border-box; }
@@ -196,7 +197,7 @@ function render(){
   const tpl = FORM_TEMPLATES[tipe];
   const withScore = document.getElementById('chkNilai').checked;
   const skor = {};
-  detail.forEach(x => { skor[x.kategori + '|' + x.kode] = x.skor; });
+  detail.filter(x => !isDisiplin(x.kategori, x.kode)).forEach(x => { skor[x.kategori + '|' + x.kode] = x.skor; });
   const saran = tpl.showSaran;
   const sarGet = [p.saran_kekuatan, p.saran_pengembangan];
 
@@ -271,7 +272,7 @@ function renderA(){
   const items = tpl.sections[0].items;
   const withScore = document.getElementById('chkNilai').checked;
   const sc = {};
-  detailAll.forEach(d => { (sc[d.penilaian_id] = sc[d.penilaian_id] || {})[d.kode] = d.skor; });
+  detailAll.filter(d => !isDisiplin(d.kategori, d.kode)).forEach(d => { (sc[d.penilaian_id] = sc[d.penilaian_id] || {})[d.kode] = d.skor; });
 
   const rows = members.map((m, i) => {
     const s = sc[m.id] || {};

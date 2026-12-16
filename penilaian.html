@@ -8,6 +8,7 @@
 <!-- Sesuaikan path ini dengan lokasi file init Supabase Anda yang sudah ada -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase/config.js"></script>
+<script src="js/penilaian-disiplin.js"></script>
 <script src="js/modul-popup.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
 <script src="js/penilaian-export.js"></script>
@@ -205,9 +206,9 @@
 const FORM_LABELS = { C: 'Form C', B: 'Form B', WORKER: 'Form A' };
 // Jumlah kriteria per bagian pada tiap tipe form (harus sama dengan template di penilaian-nilai.html)
 const SECTIONS = {
-  C: [['I - Sikap', 5], ['II - Penguasaan Pekerjaan', 2], ['III - People Management', 4]],
-  B: [['I - Sikap', 5], ['II - Penguasaan Pekerjaan', 2]],
-  WORKER: [['Penilaian Kinerja', 5]]
+  C: [['I - Sikap', 4], ['II - Penguasaan Pekerjaan', 2], ['III - People Management', 4]],
+  B: [['I - Sikap', 4], ['II - Penguasaan Pekerjaan', 2]],
+  WORKER: [['Penilaian Kinerja', 4]]
 };
 const totalKriteria = tipe => (SECTIONS[tipe] || SECTIONS.B).reduce((a, s) => a + s[1], 0);
 const STATUS_LABEL = { Draft: 'Belum Dinilai', Proses: 'Proses', Selesai: 'Selesai' };
@@ -263,7 +264,7 @@ async function loadData() {
   if (r2.error) console.error(r2.error);
 
   allRows = r1.data || [];
-  allDetails = r2.data || [];
+  allDetails = (r2.data || []).filter(d => !isDisiplin(d.kategori, d.kode));
   detailByPenilaian = {};
   allDetails.forEach(d => { (detailByPenilaian[d.penilaian_id] = detailByPenilaian[d.penilaian_id] || []).push(d); });
 
@@ -442,8 +443,8 @@ function escapeHtml(str) {
   return div.innerHTML;
 }
 
-['searchInput','periodeFilter','statusFilter','tipeFilter'].forEach(id => {
-  document.getElementById(id).addEventListener('input', renderTable);
+document.getElementById('searchInput').addEventListener('input', renderTable);
+['periodeFilter','statusFilter','tipeFilter'].forEach(id => {
   document.getElementById(id).addEventListener('change', renderTable);
 });
 
