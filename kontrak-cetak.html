@@ -7,7 +7,7 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase/config.js"></script>
-<script src="js/kontrak-memo.js"></script>
+<script src="js/kontrak-memo.js?v=3"></script>
 
 <style>
   :root{
@@ -318,7 +318,7 @@ function render(k) {
         <div class="rekom-check-list">
           <div class="hd">Rekomendasi dari Atasan ** :<br><small>(Berikan &radic; rekomendasi di bawah ini)</small></div>
           <div class="row">${cb(rekom==='lulus_percobaan' || rekom==='tidak_lulus_percobaan')}<span class="tx">${b(rekom==='lulus_percobaan','Lulus')} / ${b(rekom==='tidak_lulus_percobaan','Tidak Lulus')} Masa Percobaan</span></div>
-          <div class="row">${cb(rekom==='diperpanjang' || rekom==='tidak_diperpanjang')}<span class="tx">${b(rekom==='diperpanjang','Perpanjang')}/ ${b(rekom==='tidak_diperpanjang','Tidak Diperpanjang')} Kontrak</span></div>
+          <div class="row">${cb(rekom==='diperpanjang' || rekom==='tidak_diperpanjang')}<span class="tx">${b(rekom==='diperpanjang','Perpanjang')}/ ${rekom==='diperpanjang' ? '<span style="text-decoration:line-through">Tidak Diperpanjang</span>' : b(rekom==='tidak_diperpanjang','Tidak Diperpanjang')} Kontrak</span></div>
           <div class="row">${cb(rekom==='lulus_akting' || rekom==='tidak_lulus_akting')}<span class="tx">${b(rekom==='lulus_akting','Lulus')}/ Perpanjang/ ${b(rekom==='tidak_lulus_akting','Tidak Lulus')} Masa Akting</span></div>
           <div class="row">${cb(rekom==='karyawan_tetap')}<span class="tx">${b(rekom==='karyawan_tetap','Karyawan Tetap')}</span></div>
         </div>
