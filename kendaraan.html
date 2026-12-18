@@ -593,6 +593,7 @@ function render() {
 
   const rows = st.filter(v => (!fs || v.st.label === fs) &&
     [v.vendor_nama, v.no_perjanjian, v.no_lampiran, v.area, v.departemen, v.pengguna, v.no_polisi].some(x => (x || '').toLowerCase().includes(q)));
+  rows.sort((a, b) => !!a.tidak_diperpanjang - !!b.tidak_diperpanjang);   // tidak diperpanjang di bawah
   sewaView = rows; $('count').textContent = rows.length + ' perjanjian'; $('pillSewa').textContent = st.length;
   if (!rows.length) { $('body').innerHTML = '<tr><td colspan="9" class="empty">Belum ada data perjanjian.</td></tr>'; return; }
 
