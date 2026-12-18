@@ -651,11 +651,21 @@ function riwayat(id) {
       <td>${rp(x.nilai)}<small>${esc(x.periode_bayar || '')}</small></td>
       <td>${esc(x.jumlah_unit ?? '-')} unit ${esc(x.tipe_kendaraan || '')}<small>${plat(x.no_polisi, 'sm')}</small></td>
       <td><span class="badge ${s.cls}">${s.label}</span></td>
-      <td><button class="btn secondary" onclick="tutupRw(); bukaForm('${x.id}')">Edit</button></td></tr>`;
+      <td><div style="display:flex;gap:6px"><button class="btn secondary" onclick="tutupRw(); bukaForm('${x.id}')">Edit</button>${x.induk_id && !data.some(y => y.induk_id === x.id) ? `<button class="btn secondary" style="color:#d6336c" onclick="hapusRw('${x.id}')">Hapus</button>` : ''}</div></td></tr>`;
   }).join('');
   $('overlayRw').classList.add('show');
 }
 function tutupRw() { $('overlayRw').classList.remove('show'); }
+// Hapus perpanjangan yang batal (hanya versi terakhir, agar rantai riwayat tidak terputus)
+async function hapusRw(id) {
+  const v = data.find(x => x.id === id), induk = v.induk_id;
+  if (!confirm(`Hapus Perpanjangan ke-${v.perpanjangan_ke} (${tgl(v.tgl_mulai)} – ${tgl(v.tgl_akhir)})?\n\nData yang dihapus tidak bisa dikembalikan. Perjanjian sebelumnya akan menjadi versi terakhir lagi.`)) return;
+  const { error } = await supabaseClient.from('perjanjian_vendor').delete().eq('id', id);
+  if (error) { console.error(error); return alert('Gagal menghapus: ' + error.message); }
+  await load();
+  const p = data.find(x => x.id === induk);
+  if (p && p.induk_id) riwayat(induk); else tutupRw();
+}
 function tutupForm() { $('overlay').classList.remove('show'); }
 
 async function simpan() {
