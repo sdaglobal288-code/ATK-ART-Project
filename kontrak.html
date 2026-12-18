@@ -368,7 +368,7 @@ loadData();
 </script>
 
 <div id="overlaySelesai" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:50;align-items:center;justify-content:center;padding:16px;">
-  <div style="background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:22px;max-width:440px;width:100%;">
+  <div style="background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:22px;max-width:560px;width:100%;max-height:90vh;overflow-y:auto;">
     <h3 style="margin:0 0 4px;color:var(--text);">Tandai Selesai</h3>
     <div class="muted" id="selSub" style="margin-bottom:14px;"></div>
     <label class="muted" style="display:block;margin-bottom:4px;">Rekomendasi (dari form penilaian)</label>
@@ -385,6 +385,18 @@ loadData();
       </div>
       <div class="muted" style="margin-top:6px;font-size:11px;">Dipakai otomatis untuk menghitung tanggal selesai kontrak saat membuat memo perpanjangan berikutnya.</div>
     </div>
+
+    <div id="selNilaiWrap" style="margin-bottom:12px;border-top:1px solid var(--border);padding-top:12px;">
+      <div style="font-weight:600;color:var(--text);margin-bottom:2px;">Nilai penilaian (opsional)</div>
+      <div class="muted" style="font-size:11px;margin-bottom:8px;">Isi sesuai form penilaian yang sudah ditandatangani, supaya nilai ikut tercetak di Formulir Penilaian.</div>
+      <div id="selNilai"></div>
+      <label class="muted" style="display:block;margin:10px 0 4px;">Kekuatan</label>
+      <textarea id="selKekuatan" rows="2" style="width:100%;padding:8px;background:var(--panel-2);color:var(--text);border:1px solid var(--border);border-radius:8px;font:inherit;"></textarea>
+      <label class="muted" style="display:block;margin:10px 0 4px;">Area Pengembangan</label>
+      <textarea id="selArea" rows="2" style="width:100%;padding:8px;background:var(--panel-2);color:var(--text);border:1px solid var(--border);border-radius:8px;font:inherit;"></textarea>
+      <label class="muted" style="display:block;margin:10px 0 4px;">Catatan</label>
+      <textarea id="selCatatan" rows="2" style="width:100%;padding:8px;background:var(--panel-2);color:var(--text);border:1px solid var(--border);border-radius:8px;font:inherit;"></textarea>
+    </div>
     <div style="display:flex;gap:8px;justify-content:flex-end;">
       <button class="btn secondary small" type="button" onclick="tutupSelesai()">Batal</button>
       <button class="btn small" type="button" id="selSimpan" onclick="simpanSelesai()">Simpan</button>
@@ -393,6 +405,64 @@ loadData();
 </div>
 <script>
 let selId = null;
+
+const SEL_KRIT = {
+  FORM1: [
+    ['I - Sikap', ['Tanggung Jawab pekerjaan','Kemampuan pengendalian diri','Semangat dalam bekerja','Kemauan belajar hal baru','Disiplin']],
+    ['II - Penguasaan Pekerjaan', ['Kemampuan Teknikal','Pengetahuan Teknikal']],
+    ['III - People Management', ['Mengembangkan orang lain','Coaching and Counseling','Delegasi','Kerjasama team']]
+  ],
+  FORM2: [
+    ['I - Sikap', ['Tanggung Jawab pekerjaan','Kemampuan pengendalian diri','Semangat dalam bekerja','Kemauan belajar hal baru','Disiplin']],
+    ['II - Penguasaan Pekerjaan', ['Kemampuan Teknikal','Pengetahuan Teknikal']]
+  ]
+};
+function renderSelNilai(p) {
+  const secs = SEL_KRIT[p.tipe_form] || SEL_KRIT.FORM2;
+  const saved = {};
+  (Array.isArray(p.skor_detail) ? p.skor_detail : []).forEach(s => { saved[String(s.kategori).split(/[\s.-]/)[0] + '||' + s.label] = s.skor; });
+  const th = 'padding:5px 6px;border-bottom:1px solid var(--border);';
+  let html = '';
+  secs.forEach(([kat, items]) => {
+    html += `<table data-kat="${kat}" style="width:100%;border-collapse:collapse;margin-bottom:8px;font-size:13px;color:var(--text);">
+      <tr><td colspan="2" style="${th}font-weight:600;">${kat}</td></tr>`;
+    items.forEach(label => {
+      const v = saved[kat.split(/[\s.-]/)[0] + '||' + label];
+      html += `<tr data-label="${label}"><td style="${th}">${label}</td><td style="${th}width:70px;">
+        <select class="sel-skor" style="width:100%;padding:4px;background:var(--panel-2);color:var(--text);border:1px solid var(--border);border-radius:6px;">
+          <option value="">-</option>${[1,2,3,4,5].map(n => `<option value="${n}"${v === n ? ' selected' : ''}>${n}</option>`).join('')}
+        </select></td></tr>`;
+    });
+    html += `<tr><td style="${th}font-style:italic;text-align:right;">Rata-rata</td><td class="sel-rata" style="${th}font-weight:600;">-</td></tr></table>`;
+  });
+  html += '<div style="text-align:right;font-weight:600;color:var(--text);">Total rata-rata: <span id="selTotal">-</span></div>';
+  const box = document.getElementById('selNilai');
+  box.innerHTML = html;
+  box.querySelectorAll('.sel-skor').forEach(s => s.addEventListener('change', hitungSel));
+  hitungSel();
+}
+function hitungSel() {
+  const avgs = [];
+  document.querySelectorAll('#selNilai table').forEach(t => {
+    const sc = [...t.querySelectorAll('.sel-skor')].map(s => s.value ? parseFloat(s.value) : null).filter(v => v !== null);
+    const avg = sc.length ? sc.reduce((a, c) => a + c, 0) / sc.length : null;
+    t.querySelector('.sel-rata').textContent = avg !== null ? avg.toFixed(2) : '-';
+    if (avg !== null) avgs.push(avg);
+  });
+  document.getElementById('selTotal').textContent = avgs.length ? (avgs.reduce((a, c) => a + c, 0) / avgs.length).toFixed(2) : '-';
+}
+function kumpulSelNilai() {
+  const rows = [];
+  document.querySelectorAll('#selNilai table').forEach(t => {
+    const kategori = t.dataset.kat;
+    t.querySelectorAll('tr[data-label]').forEach((tr, i) => {
+      const v = tr.querySelector('.sel-skor').value;
+      rows.push({ kategori, kode: String.fromCharCode(97 + i), label: tr.dataset.label, skor: v ? parseFloat(v) : null });
+    });
+  });
+  const t = document.getElementById('selTotal').textContent;
+  return { rows, total: t !== '-' ? parseFloat(t) : null, any: rows.some(r => r.skor !== null) };
+}
 async function hapusMemo(id) {
   const p = kontrakList.find(x => x.id === id); if (!p) return;
   const ket = p.status === 'Selesai' ? '\n\nMemo ini sudah berstatus Selesai.' : '';
@@ -412,6 +482,10 @@ function bukaSelesai(id) {
   document.getElementById('selDur').value = p.durasi_perpanjangan || '';
   document.getElementById('selDurWrap').style.display = sel.value === 'diperpanjang' ? 'block' : 'none';
   sel.onchange = () => { document.getElementById('selDurWrap').style.display = sel.value === 'diperpanjang' ? 'block' : 'none'; };
+  renderSelNilai(p);
+  document.getElementById('selKekuatan').value = p.kekuatan || '';
+  document.getElementById('selArea').value = p.area_pengembangan || '';
+  document.getElementById('selCatatan').value = p.catatan_penilai || '';
   document.getElementById('overlaySelesai').style.display = 'flex';
 }
 function tutupSelesai() { document.getElementById('overlaySelesai').style.display = 'none'; }
@@ -419,10 +493,15 @@ async function simpanSelesai() {
   const rek = document.getElementById('selRekom').value;
   const dur = parseInt(document.getElementById('selDur').value, 10);
   if (rek === 'diperpanjang' && !(dur > 0)) return alert('Isi durasi perpanjangan (bulan) terlebih dahulu.');
+  const nilai = kumpulSelNilai();
   const btn = document.getElementById('selSimpan'); btn.disabled = true;
   const { error } = await supabaseClient.from('im_kontrak').update({
     status: 'Selesai', rekomendasi: rek || null,
     durasi_perpanjangan: rek === 'diperpanjang' && dur ? dur : null,
+    ...(nilai.any ? { skor_detail: nilai.rows, total_rata_rata: nilai.total } : {}),
+    kekuatan: document.getElementById('selKekuatan').value.trim() || null,
+    area_pengembangan: document.getElementById('selArea').value.trim() || null,
+    catatan_penilai: document.getElementById('selCatatan').value.trim() || null,
     updated_at: new Date().toISOString()
   }).eq('id', selId);
   btn.disabled = false;

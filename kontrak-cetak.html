@@ -198,7 +198,7 @@ function buildKriteriaSaranTable(k, tpl, skorMap) {
     html += `<tr><td class="roman" rowspan="${rowsOf(sec)}">${roman}</td><td class="kat">${esc(catName)}</td><td class="skor"></td>${headCell}</tr>`;
     const scores = [];
     sec.items.forEach((label, i) => {
-      const skor = skorMap[`${sec.kategori}||${label}`];
+      const skor = skorMap[`${sec.kategori.split(/[\s.-]/)[0]}||${label}`];
       if (skor != null) scores.push(skor);
       const isiCell = (i === 0 && saranSpan > 0) ? `<td class="saran-c" rowspan="${saranSpan}">${esc(saranIsi)}</td>` : '';
       html += `<tr><td>${String.fromCharCode(97 + i)}. ${esc(label)}</td><td class="skor">${skor ?? ''}</td>${isiCell}</tr>`;
@@ -282,7 +282,7 @@ function render(k) {
 
   const tpl = FORM_KRITERIA[k.tipe_form] || FORM_KRITERIA.FORM2;
   const skorMap = {};
-  (Array.isArray(k.skor_detail) ? k.skor_detail : []).forEach(s => { skorMap[`${s.kategori}||${s.label}`] = s.skor; });
+  (Array.isArray(k.skor_detail) ? k.skor_detail : []).forEach(s => { skorMap[`${String(s.kategori).split(/[\s.-]/)[0]}||${s.label}`] = s.skor; });
 
   const kriteriaSaranTable = buildKriteriaSaranTable(k, tpl, skorMap);
 
