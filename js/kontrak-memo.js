@@ -84,7 +84,7 @@
         ${nextRow}
       </table>
 
-      <p>Untuk selanjutnya apabila ${bd(rekom === 'diperpanjang', 'diperpanjang')} ( ${bd(dur === '3', '3')} / ${bd(dur === '6', '6')} / ${bd(dur === '12', '12')} bulan ) / ${bd(rekom === 'tidak_diperpanjang', 'Tidak diperpanjang')} / ${bd(rekom === 'karyawan_tetap', 'Diusulkan sebagai karyawan tetap')}, dilengkapi dengan pengisian form sebagaimana terlampir. Balasan internal memo maksimal 30 hari sebelum kontrak karyawan berakhir, jika melebihi batas waktu yang telah ditetapkan maka hal - hal yang berkaitan dengan legalitas karyawan (status kekaryawanan) menjadi tanggungan Departemen.</p>
+      <p>Untuk selanjutnya apabila ${bd(rekom === 'diperpanjang', 'diperpanjang')} ( ${bd(dur === '3', '3')} / ${bd(dur === '6', '6')} / ${bd(dur === '12', '12')}${dur && !['3', '6', '12'].includes(dur) ? ' / <b>' + esc(dur) + '</b>' : ''} bulan ) / ${bd(rekom === 'tidak_diperpanjang', 'Tidak diperpanjang')} / ${bd(rekom === 'karyawan_tetap', 'Diusulkan sebagai karyawan tetap')}, dilengkapi dengan pengisian form sebagaimana terlampir. Balasan internal memo maksimal 30 hari sebelum kontrak karyawan berakhir, jika melebihi batas waktu yang telah ditetapkan maka hal - hal yang berkaitan dengan legalitas karyawan (status kekaryawanan) menjadi tanggungan Departemen.</p>
       <p>Demikian pemberitahuan dari kami atas perhatian dan kerjasamanya kami sampaikan terima kasih.</p>
 
       <div class="im-sign">
