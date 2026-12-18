@@ -41,6 +41,9 @@
   .im-memo table.im-t td.c{ width:16px; text-align:center; }
   .im-memo .im-blank{ display:inline-block; width:230px; border-bottom:1px solid #111; height:16px; }
   .im-memo p{ margin:0 0 12px; text-align:justify; }
+  .im-memo .im-x{ text-decoration:line-through; }
+  .im-memo .im-dur{ position:relative; display:inline-block; }
+  .im-memo .im-over{ position:absolute; left:50%; top:-1.05em; transform:translateX(-50%); font-weight:700; text-decoration:none; line-height:1; }
   .im-memo .im-sign{ margin-top:26px; text-align:left; }
   .im-memo .im-sign .im-sigspace{ display:block; height:70px; }
   .im-memo .im-sign .im-signbox{ display:inline-block; text-align:left; }
@@ -60,7 +63,18 @@
     // Belum ada keputusan -> semua pilihan ditebalkan seperti di IM resmi; sudah ada -> hanya yang dipilih
     const rekom = k.rekomendasi, dur = String(k.durasi_perpanjangan || '');
     const decided = !!rekom;
-    const bd = (on, t) => (!decided || on) ? `<b>${t}</b>` : t;
+    const bd = (on, t) => (!decided || on) ? `<b>${t}</b>` : `<span class="im-x">${t}</span>`;
+    // Durasi: 3/6/12 -> yang dipilih ditebalkan, sisanya dicoret. Durasi lain -> 3/6/12 dicoret semua,
+    // angka durasi ditulis di atas angka 3
+    const isDiperpanjang = rekom === 'diperpanjang';
+    const custom = isDiperpanjang && dur && !['3', '6', '12'].includes(dur);
+    const durHtml = n => {
+      const on = isDiperpanjang && dur === n;
+      if (!decided) return `<b>${n}</b>`;
+      if (on) return `<b>${n}</b>`;
+      if (n === '3' && custom) return `<span class="im-dur"><span class="im-x">3</span><span class="im-over">${esc(dur)}</span></span>`;
+      return `<span class="im-x">${n}</span>`;
+    };
 
     return `
     <div class="im-memo">
@@ -84,7 +98,7 @@
         ${nextRow}
       </table>
 
-      <p>Untuk selanjutnya apabila ${bd(rekom === 'diperpanjang', 'diperpanjang')} ( ${bd(dur === '3', '3')} / ${bd(dur === '6', '6')} / ${bd(dur === '12', '12')}${dur && !['3', '6', '12'].includes(dur) ? ' / <b>' + esc(dur) + '</b>' : ''} bulan ) / ${bd(rekom === 'tidak_diperpanjang', 'Tidak diperpanjang')} / ${bd(rekom === 'karyawan_tetap', 'Diusulkan sebagai karyawan tetap')}, dilengkapi dengan pengisian form sebagaimana terlampir. Balasan internal memo maksimal 30 hari sebelum kontrak karyawan berakhir, jika melebihi batas waktu yang telah ditetapkan maka hal - hal yang berkaitan dengan legalitas karyawan (status kekaryawanan) menjadi tanggungan Departemen.</p>
+      <p>Untuk selanjutnya apabila ${bd(rekom === 'diperpanjang', 'diperpanjang')} ( ${durHtml('3')} / ${durHtml('6')} / ${durHtml('12')} bulan ) / ${bd(rekom === 'tidak_diperpanjang', 'Tidak diperpanjang')} / ${bd(rekom === 'karyawan_tetap', 'Diusulkan sebagai karyawan tetap')}, dilengkapi dengan pengisian form sebagaimana terlampir. Balasan internal memo maksimal 30 hari sebelum kontrak karyawan berakhir, jika melebihi batas waktu yang telah ditetapkan maka hal - hal yang berkaitan dengan legalitas karyawan (status kekaryawanan) menjadi tanggungan Departemen.</p>
       <p>Demikian pemberitahuan dari kami atas perhatian dan kerjasamanya kami sampaikan terima kasih.</p>
 
       <div class="im-sign">
