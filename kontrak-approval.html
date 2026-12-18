@@ -218,12 +218,11 @@
         <label class="rekom-option" data-value="karyawan_tetap"><input type="radio" name="rekom"><span>Diangkat Menjadi Karyawan Tetap</span></label>
       </div>
       <div class="durasi-wrap hidden" id="durasiWrap">
-        <label>Durasi Perpanjangan</label>
-        <select id="fDurasi">
-          <option value="3">3 bulan</option>
-          <option value="6">6 bulan</option>
-          <option value="12">12 bulan</option>
-        </select>
+        <label>Durasi Perpanjangan (bulan)</label>
+        <div style="display:flex;gap:8px;align-items:center">
+          <input type="number" id="fDurasi" min="1" max="36" step="1" value="3" style="flex:1;min-width:0">
+          <button type="button" style="padding:8px 14px;border:1px solid #999;border-radius:8px;background:transparent;color:inherit;cursor:pointer" onclick="document.getElementById('fDurasi').value=3">3</button><button type="button" style="padding:8px 14px;border:1px solid #999;border-radius:8px;background:transparent;color:inherit;cursor:pointer" onclick="document.getElementById('fDurasi').value=6">6</button><button type="button" style="padding:8px 14px;border:1px solid #999;border-radius:8px;background:transparent;color:inherit;cursor:pointer" onclick="document.getElementById('fDurasi').value=12">12</button>
+        </div>
       </div>
     </div>
 
@@ -619,7 +618,12 @@ document.getElementById('btnSubmitPenilai').addEventListener('click', async () =
   const totalText = document.getElementById('totalRataRata').textContent;
   const total = totalText !== '-' ? parseFloat(totalText) : null;
   const rekomValue = selected.dataset.value;
-  const durasi = rekomValue === 'diperpanjang' ? document.getElementById('fDurasi').value : null;
+  const durasi = rekomValue === 'diperpanjang' ? Number(document.getElementById('fDurasi').value) : null;
+  if (rekomValue === 'diperpanjang' && !(Number.isInteger(durasi) && durasi >= 1 && durasi <= 36)) {
+    statusEl.textContent = 'Isi durasi perpanjangan 1 sampai 36 bulan.';
+    statusEl.className = 'status-msg error';
+    return;
+  }
 
   const btn = document.getElementById('btnSubmitPenilai');
   btn.disabled = true; btn.textContent = 'Menyimpan...';
