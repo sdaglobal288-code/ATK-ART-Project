@@ -236,6 +236,7 @@ async function load() {
   data.hcs_penandatangan_nama = hcsRow ? hcsRow.approver_nama : '';
   data.hcs_signature_data = hcsRow ? hcsRow.signature_data : '';
   data.penilai_signature_data = penilaiRow ? penilaiRow.signature_data : '';
+  data.penilai_nama = penilaiRow ? penilaiRow.approver_nama : '';
 
   // Level & Bagian diambil dari Master Karyawan (memo tidak menyimpan snapshot keduanya).
   // Catatan: "Bagian" di Master Karyawan adalah kolom tersendiri, berbeda dari Departemen.
@@ -287,7 +288,7 @@ function render(k) {
   const kriteriaSaranTable = buildKriteriaSaranTable(k, tpl, skorMap);
 
   const tc = KontrakMemo.tc;   // huruf kapital hanya di depan kata
-  const nmAtasan = tc((k.nama_atasan_penilai || '').trim());
+  const nmAtasan = tc((k.nama_atasan_penilai || k.penilai_nama || k.kepada_nama || '').trim());
   const nmHcs = (k.hcs_penandatangan_nama || '').trim();
   const kurung = n => `( ${n ? esc(n) : '&nbsp;'.repeat(34)} )`;
   const sigImg = d => d ? `<img src="${d}" alt="Tanda tangan">` : '';
