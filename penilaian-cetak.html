@@ -190,7 +190,17 @@ async function load(){
   render();
 }
 
+// Judul halaman dipakai browser sebagai nama file saat Simpan PDF
+function setNamaFile(){
+  const { p, members } = DATA;
+  const list = members || [p];
+  const nama = (list[0].nama_snapshot || '') + (list.length > 1 ? ' dkk' : '');
+  document.title = ['Penilaian Kinerja', p.periode, nama].filter(Boolean).join(' - ')
+    .replace(/[\\/:*?"<>|]/g, '-');
+}
+
 function render(){
+  setNamaFile();
   if (DATA.members) return renderA();
   const { p, detail, approvals } = DATA;
   const tipe = FORM_TEMPLATES[p.tipe_form] ? p.tipe_form : 'B';
